@@ -34,6 +34,8 @@ def beta(stock: pd.Series, bench: pd.Series) -> float:
 
 
 def relative_performance(closes: pd.DataFrame, window: int = WINDOW) -> pd.DataFrame:
+    if closes.empty:
+        raise SystemExit("No closes to compare.")
     rets = closes.pct_change()
     out = pd.DataFrame(index=closes.index)
     for t in closes.columns:

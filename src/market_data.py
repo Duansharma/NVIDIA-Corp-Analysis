@@ -8,6 +8,7 @@ Usage:
 """
 
 import argparse
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -21,18 +22,40 @@ PEERS = ["AMD", "AVGO"]
 TICKERS = [STOCK] + BENCHMARKS + PEERS
 
 
+def _download_one(yf, ticker: str, start: str, end: str | None, attempts: int = 3) -> pd.Series:
+    for i in range(attempts):
+        df = yf.download(ticker, start=start, end=end, interval="1d", auto_adjust=True,
+                         progress=False, threads=False)
+        if not df.empty:
+            close = df["Close"]
+            if isinstance(close, pd.DataFrame):  # MultiIndex columns in recent yfinance
+                close = close.iloc[:, 0]
+            close = close.dropna()
+            if not close.empty:
+                return close.rename(ticker)
+        time.sleep(2 * (i + 1))
+    return pd.Series(dtype=float, name=ticker)
+
+
 def fetch_closes(start: str, end: str | None = None, tickers: list[str] = TICKERS) -> pd.DataFrame:
+    """Download one ticker at a time. Parallel multi ticker downloads can lock yfinance's cache
+    ('database is locked') and silently return an empty column."""
     import yfinance as yf
 
-    raw = yf.download(tickers, start=start, end=end, interval="1d",
-                      auto_adjust=True, progress=False, group_by="column")
-    if raw.empty:
-        raise SystemExit("No data returned. Yahoo may be rate limiting; try again later.")
-    closes = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else raw[["Close"]].rename(columns={"Close": tickers[0]})
-    closes = closes[[t for t in tickers if t in closes.columns]]
+    series = {t: _download_one(yf, t, start, end) for t in tickers}
+    missing = [t for t, s in series.items() if s.empty]
+    if STOCK in missing:
+        raise SystemExit(f"No data returned for {STOCK}. Yahoo may be rate limiting; try again later.")
+    if missing:
+        print(f"Warning: no data for {', '.join(missing)}; continuing without them")
+    closes = pd.concat([s for s in series.values() if not s.empty], axis=1)
+    closes.index = pd.to_datetime(closes.index).tz_localize(None)
     closes.index.name = "date"
     # Drop days where any close is missing, such as a bar whose close isn't final yet
-    return closes.dropna(how="any")
+    closes = closes.dropna(how="any")
+    if closes.empty:
+        raise SystemExit("Downloaded closes don't share any complete trading days.")
+    return closes
 
 
 def load_closes(path: Path = CLOSES_CSV) -> pd.DataFrame:
