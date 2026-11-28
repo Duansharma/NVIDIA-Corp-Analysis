@@ -7,11 +7,11 @@ on:
   workflow_dispatch:
     inputs:
       month:
-        description: "One month (YYYY-MM, current, or previous). Leave blank to use the range below."
+        description: "One month: YYYY-MM, current, or previous (ignored when from_month is set)"
         required: false
         default: "previous"
       from_month:
-        description: "Start of a backfill range, YYYY-MM (used only when month is blank)"
+        description: "Start of a backfill range, YYYY-MM (overrides month)"
         required: false
       to_month:
         description: "End of the range, YYYY-MM (blank means the current month)"
@@ -45,10 +45,10 @@ jobs:
           TO_MONTH: ${{ inputs.to_month }}
           TICKER: ${{ inputs.ticker || 'NVDA' }}
         run: |
-          if [ -n "$MONTH" ]; then
-            python src/run_month.py --ticker "$TICKER" --month "$MONTH"
-          elif [ -n "$FROM_MONTH" ]; then
+          if [ -n "$FROM_MONTH" ]; then
             python src/run_month.py --ticker "$TICKER" --from "$FROM_MONTH" ${TO_MONTH:+--to "$TO_MONTH"}
+          elif [ -n "$MONTH" ]; then
+            python src/run_month.py --ticker "$TICKER" --month "$MONTH"
           else
             echo "Give either a month or a from_month" && exit 1
           fi
@@ -58,5 +58,5 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data
           git diff --cached --quiet && echo "No changes" && exit 0
-          git commit -m "Monthly analysis: ${{ inputs.month || inputs.from_month || 'previous' }} (${{ inputs.ticker || 'NVDA' }})"
+          git commit -m "Monthly analysis: ${{ inputs.from_month && format('{0} to {1}', inputs.from_month, inputs.to_month || 'current') || inputs.month || 'previous' }} (${{ inputs.ticker || 'NVDA' }})"
           git pull --rebase && git push

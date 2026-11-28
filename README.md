@@ -43,7 +43,7 @@ python src/run_month.py --month 2026-11 --ticker AMD # other tickers go in data/
 Rerunning a month overwrites its folder and replaces its row in `monthly_summary.csv`, so there are never duplicates. The `complete` column shows whether the month had finished when it was stored.
 
 On GitHub, this runs automatically:
-* **Monthly analysis** (`monthly.yml`) stores the month that just ended, on the 1st of every month. You can also run it by hand from the Actions tab: enter a single month, or clear the month box and enter a `from_month` and `to_month` to backfill.
+* **Monthly analysis** (`monthly.yml`) stores the month that just ended, on the 1st of every month. You can also run it by hand from the Actions tab: enter a single month, or fill in `from_month` and `to_month` to backfill a range (a range overrides the month box).
 * **Daily data refresh** also updates the current month's folder every weekday.
 
 ## Quick start
