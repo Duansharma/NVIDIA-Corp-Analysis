@@ -30,8 +30,12 @@ jobs:
         run: |
           if [ -n "$SEC_USER_AGENT" ]; then python src/fetch_filings.py --since 2026-01-01; fi
       - run: python src/analyze.py --since 2026-09-01
+      - name: Relative performance vs SMH, QQQ, SPY, AMD, AVGO
+        run: python src/compare.py --start 2024-10-01
+      - name: Event study
+        run: python src/event_study.py --closes-file data/market_closes.csv
       - name: Refresh the current month's folder
-        run: python src/run_month.py --month current
+        run: python src/run_month.py --month current --market-file data/market_closes.csv
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"

@@ -38,6 +38,11 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: pytest -q
+      - name: Relative performance and event study (full history)
+        if: ${{ (inputs.ticker || 'NVDA') == 'NVDA' }}
+        run: |
+          python src/compare.py --start 2024-10-01
+          python src/event_study.py --closes-file data/market_closes.csv
       - name: Run analysis
         env:
           MONTH: ${{ github.event_name == 'schedule' && 'previous' || inputs.month }}
@@ -56,7 +61,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data
+          git add data charts
           git diff --cached --quiet && echo "No changes" && exit 0
           git commit -m "Monthly analysis: ${{ inputs.from_month && format('{0} to {1}', inputs.from_month, inputs.to_month || 'current') || inputs.month || 'previous' }} (${{ inputs.ticker || 'NVDA' }})"
           git pull --rebase && git push

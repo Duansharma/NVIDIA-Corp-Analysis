@@ -14,8 +14,28 @@ It started as an analysis of November 2026, one of NVIDIA's most volatile months
 | 8-K filings from SEC EDGAR | `src/fetch_filings.py` | `data/filings.csv` |
 | Daily % change, drawdown from high, 20 day volatility, big move flags | `src/analyze.py` | `data/analysis.csv`, `data/big_moves.csv`, `charts/nvda.png` |
 | Event log tying dates to news, with sources | hand curated | `data/events.csv` |
+| Daily closes for NVDA, SMH, QQQ, SPY, AMD, AVGO | `src/market_data.py` | `data/market_closes.csv` |
+| Relative performance: rolling beta and correlation, monthly returns vs peers | `src/compare.py` | `data/relative_performance.csv`, `data/monthly_vs_peers.csv`, `charts/relative_performance.png` |
+| Event study: reaction to each event, raw and vs the sector | `src/event_study.py` | `data/event_study.csv`, `charts/event_study.png` |
 
 A GitHub Actions workflow (`.github/workflows/daily.yml`) runs the pipeline every weekday after the market closes and commits the updated data.
+
+## Event study
+
+For every event in `data/events.csv` (and every 8-K in `data/filings.csv`), `src/event_study.py` measures NVDA's return on the event day (day 0), over days 0 to 3, and over days 0 to 10. It then subtracts SMH's and QQQ's return over the same window. That difference, the abnormal return, is the part of the move that was specific to NVIDIA rather than the whole chip sector or market moving.
+
+Day 0 is the first trading day on or after the event date. Set `after_close` to `True` for events announced after the market closed, such as earnings, so day 0 becomes the next trading day.
+
+![Event study](charts/event_study.png)
+
+## Relative performance
+
+`src/compare.py` puts NVDA next to the chip sector (SMH), the Nasdaq 100 (QQQ), the S&P 500 (SPY), AMD and Broadcom (AVGO):
+* **Beta:** how much NVDA moves when the benchmark moves 1%, overall and on a rolling 60 trading day window
+* **Correlation:** rolling 60 day correlation with SPY and SMH, which shows when NVDA trades on its own news
+* **Monthly returns vs peers:** every ticker's monthly return, plus NVDA minus SMH and NVDA minus SPY
+
+![Relative performance](charts/relative_performance.png)
 
 ## Any month, stored
 
@@ -28,8 +48,11 @@ data/months/2026-11/
   big_moves.csv    days moving 5% or more, matched to events.csv
   chart.png        price and daily % chart with events marked
   summary.json     the month's headline numbers
+  relative.csv     daily returns, rolling beta and correlation vs SPY and SMH
+  event_study.csv  events whose day 0 falls in the month, with abnormal returns
 data/monthly_summary.csv   one row per month: return, high, low, max drawdown,
-                           best and worst day, realized volatility, big move days
+                           best and worst day, realized volatility, big move days,
+                           peer returns, NVDA minus SMH and SPY, beta and correlation vs SPY
 ```
 
 ```bash
