@@ -52,3 +52,10 @@ def test_upsert_replaces_same_month(tmp_path):
     table = upsert_summary({"ticker": "NVDA", "month": "2026-11", "end_price": 3.0}, path)
     assert list(table["month"]) == ["2026-10", "2026-11"]
     assert table.loc[table["month"] == "2026-11", "end_price"].item() == 3.0
+
+
+def test_incomplete_last_bar_is_ignored(prices, tmp_path):
+    bad = prices.copy()
+    bad.loc[pd.Timestamp("2026-11-30"), "close"] = float("nan")
+    row = run_month(pd.Period("2026-11"), "NVDA", bad, None, 5.0, out_root=tmp_path, today=TODAY)
+    assert row["end_price"] == 150.49

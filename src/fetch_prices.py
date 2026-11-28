@@ -24,6 +24,8 @@ def fetch_prices(ticker: str, start: str, end: str | None = None) -> pd.DataFram
         df.columns = df.columns.get_level_values(0)
     df = df.rename(columns=str.lower).rename(columns={"adj close": "adj_close"})
     df.index.name = "date"
+    # Yahoo sometimes returns today's bar before the close is final; skip it until it is
+    df = df.dropna(subset=["close"])
     return df[["open", "high", "low", "close", "adj_close", "volume"]]
 
 

@@ -105,7 +105,7 @@ def upsert_summary(row: dict, path: Path = SUMMARY_CSV) -> pd.DataFrame:
 def run_month(month: pd.Period, ticker: str, prices: pd.DataFrame, events: pd.DataFrame | None,
               threshold: float, out_root: Path = DATA, today: date | None = None) -> dict | None:
     today = today or date.today()
-    full = add_metrics(prices.loc[: month.end_time])
+    full = add_metrics(prices.dropna(subset=["close"]).loc[: month.end_time])
     view = full.loc[month.start_time: month.end_time]
     if view.empty:
         print(f"{ticker} {month}: no trading days in the data, skipped")
