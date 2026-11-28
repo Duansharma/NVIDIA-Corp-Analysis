@@ -17,6 +17,35 @@ It started as an analysis of November 2026, one of NVIDIA's most volatile months
 
 A GitHub Actions workflow (`.github/workflows/daily.yml`) runs the pipeline every weekday after the market closes and commits the updated data.
 
+## Any month, stored
+
+`src/run_month.py` runs the full analysis for any month, or a range of months, and saves the results in the repo:
+
+```
+data/months/2026-11/
+  prices.csv       daily OHLCV for the month
+  analysis.csv     daily % change, drawdown, 20 day volatility
+  big_moves.csv    days moving 5% or more, matched to events.csv
+  chart.png        price and daily % chart with events marked
+  summary.json     the month's headline numbers
+data/monthly_summary.csv   one row per month: return, high, low, max drawdown,
+                           best and worst day, realized volatility, big move days
+```
+
+```bash
+python src/run_month.py --month 2026-11            # one month
+python src/run_month.py --month previous           # last full month
+python src/run_month.py --month current            # month to date
+python src/run_month.py --from 2025-01 --to 2026-11  # backfill a range (one download)
+python src/run_month.py --month 2026-11 --ticker AMD # other tickers go in data/months/AMD/
+```
+
+Rerunning a month overwrites its folder and replaces its row in `monthly_summary.csv`, so there are never duplicates. The `complete` column shows whether the month had finished when it was stored.
+
+On GitHub, this runs automatically:
+* **Monthly analysis** (`monthly.yml`) stores the month that just ended, on the 1st of every month. You can also run it by hand from the Actions tab: enter a single month, or clear the month box and enter a `from_month` and `to_month` to backfill.
+* **Daily data refresh** also updates the current month's folder every weekday.
+
 ## Quick start
 
 ```bash
@@ -33,6 +62,12 @@ To try the analysis without any network access, run it on the bundled November 2
 
 ```bash
 python src/analyze.py --prices data/sample_nov2026.csv
+```
+
+Or the monthly runner on the same file:
+
+```bash
+python src/run_month.py --month 2026-11 --prices-file data/sample_nov2026.csv
 ```
 
 Run the tests with `pytest -q`.

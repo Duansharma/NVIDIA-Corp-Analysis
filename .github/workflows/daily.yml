@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: data-commits
+  cancel-in-progress: false
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -26,10 +30,13 @@ jobs:
         run: |
           if [ -n "$SEC_USER_AGENT" ]; then python src/fetch_filings.py --since 2026-01-01; fi
       - run: python src/analyze.py --since 2026-09-01
+      - name: Refresh the current month's folder
+        run: python src/run_month.py --month current
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data charts
-          git diff --cached --quiet || git commit -m "Daily data refresh"
-          git push
+          git diff --cached --quiet && echo "No changes" && exit 0
+          git commit -m "Daily data refresh"
+          git pull --rebase && git push

@@ -1,0 +1,62 @@
+name: Monthly analysis
+
+on:
+  schedule:
+    # 23:00 UTC on the 1st of each month: store the month that just ended
+    - cron: "0 23 1 * *"
+  workflow_dispatch:
+    inputs:
+      month:
+        description: "One month (YYYY-MM, current, or previous). Leave blank to use the range below."
+        required: false
+        default: "previous"
+      from_month:
+        description: "Start of a backfill range, YYYY-MM (used only when month is blank)"
+        required: false
+      to_month:
+        description: "End of the range, YYYY-MM (blank means the current month)"
+        required: false
+      ticker:
+        description: "Ticker symbol"
+        required: false
+        default: "NVDA"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-commits
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - name: Run analysis
+        env:
+          MONTH: ${{ github.event_name == 'schedule' && 'previous' || inputs.month }}
+          FROM_MONTH: ${{ inputs.from_month }}
+          TO_MONTH: ${{ inputs.to_month }}
+          TICKER: ${{ inputs.ticker || 'NVDA' }}
+        run: |
+          if [ -n "$MONTH" ]; then
+            python src/run_month.py --ticker "$TICKER" --month "$MONTH"
+          elif [ -n "$FROM_MONTH" ]; then
+            python src/run_month.py --ticker "$TICKER" --from "$FROM_MONTH" ${TO_MONTH:+--to "$TO_MONTH"}
+          else
+            echo "Give either a month or a from_month" && exit 1
+          fi
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && echo "No changes" && exit 0
+          git commit -m "Monthly analysis: ${{ inputs.month || inputs.from_month || 'previous' }} (${{ inputs.ticker || 'NVDA' }})"
+          git pull --rebase && git push
