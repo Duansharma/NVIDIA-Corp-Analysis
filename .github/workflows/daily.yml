@@ -1,0 +1,35 @@
+name: Daily data refresh
+
+on:
+  schedule:
+    # 22:30 UTC on weekdays, after the US market close
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - run: python src/fetch_prices.py --start 2025-01-01
+      - name: Fetch SEC filings
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          if [ -n "$SEC_USER_AGENT" ]; then python src/fetch_filings.py --since 2026-01-01; fi
+      - run: python src/analyze.py --since 2026-09-01
+      - name: Commit updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data charts
+          git diff --cached --quiet || git commit -m "Daily data refresh"
+          git push
