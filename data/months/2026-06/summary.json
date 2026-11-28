@@ -16,5 +16,14 @@
   "avg_abs_daily_move_pct": 2.36,
   "realized_vol_annual_pct": 47.1,
   "big_move_days": 2,
-  "total_volume": 3424306300
+  "total_volume": 3424306300,
+  "SMH_return_pct": 9.51,
+  "QQQ_return_pct": -0.15,
+  "SPY_return_pct": -1.03,
+  "AMD_return_pct": 12.56,
+  "AVGO_return_pct": -15.31,
+  "nvda_minus_SMH_pct": -14.63,
+  "nvda_minus_SPY_pct": -4.09,
+  "beta_vs_SPY": 2.16,
+  "corr_vs_SPY": 0.82
 }
