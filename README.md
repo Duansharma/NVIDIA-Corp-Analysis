@@ -1,4 +1,4 @@
-# NVDA Stock Tracker
+# NVIDIA Corp Analysis
 
 A small data pipeline that collects NVIDIA (NVDA) daily prices and SEC filings, lines them up with major news events, and measures how much the stock is moving.
 
