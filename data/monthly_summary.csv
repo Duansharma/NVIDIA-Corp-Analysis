@@ -1,0 +1,2 @@
+ticker,month,complete,trading_days,start_price,end_price,month_return_pct,high_close,low_close,max_drawdown_pct,best_day,best_day_pct,worst_day,worst_day_pct,avg_abs_daily_move_pct,realized_vol_annual_pct,big_move_days,total_volume
+NVDA,2026-10,True,22,228.38,204.64,-10.39,239.24,204.64,-14.46,2026-10-21,2.54,2026-10-22,-4.4,1.65,31.8,0,2255136300
