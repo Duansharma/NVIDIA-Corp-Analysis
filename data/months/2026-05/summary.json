@@ -1,0 +1,20 @@
+{
+  "ticker": "NVDA",
+  "month": "2026-05",
+  "complete": true,
+  "trading_days": 20,
+  "start_price": 199.57,
+  "end_price": 211.14,
+  "month_return_pct": 5.8,
+  "high_close": 235.74,
+  "low_close": 196.5,
+  "max_drawdown_pct": -10.44,
+  "best_day": "2026-05-06",
+  "best_day_pct": 5.77,
+  "worst_day": "2026-05-15",
+  "worst_day_pct": -4.42,
+  "avg_abs_daily_move_pct": 1.76,
+  "realized_vol_annual_pct": 36.7,
+  "big_move_days": 1,
+  "total_volume": 3324840700
+}

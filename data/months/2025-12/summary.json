@@ -1,0 +1,20 @@
+{
+  "ticker": "NVDA",
+  "month": "2025-12",
+  "complete": true,
+  "trading_days": 22,
+  "start_price": 177.0,
+  "end_price": 186.5,
+  "month_return_pct": 5.37,
+  "high_close": 190.53,
+  "low_close": 170.94,
+  "max_drawdown_pct": -7.87,
+  "best_day": "2025-12-19",
+  "best_day_pct": 3.93,
+  "worst_day": "2025-12-17",
+  "worst_day_pct": -3.81,
+  "avg_abs_daily_move_pct": 1.49,
+  "realized_vol_annual_pct": 29.7,
+  "big_move_days": 0,
+  "total_volume": 3629693700
+}
