@@ -26,6 +26,13 @@ For every event in `data/events.csv` (and every 8-K in `data/filings.csv`), `src
 
 Day 0 is the first trading day on or after the event date. Set `after_close` to `True` for events announced after the market closed, such as earnings, so day 0 becomes the next trading day.
 
+### SEC filings
+
+`src/fetch_filings.py` pulls NVIDIA's 8-K filings from SEC EDGAR every day, and each one becomes an event in the study:
+* **Readable labels:** item codes become plain names, so `2.02,9.01` shows as "8-K: Earnings results" and `5.02` as "8-K: Executive or director change".
+* **Correct reaction day:** EDGAR records when each filing was accepted. Anything accepted at or after 4:00 PM Eastern is measured from the next trading day, which is when the market actually reacts to after hours earnings.
+* **No double counting:** a filing whose day 0 matches a news event in `events.csv` is flagged in `same_day_as_news`, so you can filter it out when counting distinct events.
+
 ![Event study](charts/event_study.png)
 
 ## Relative performance
@@ -97,7 +104,7 @@ Run the tests with `pytest -q`.
 
 ## Turning on the daily refresh
 
-1. In the repo settings, add a secret named `SEC_USER_AGENT` with your name and email (optional; filings are skipped without it).
+1. In the repo settings, add a secret named `SEC_USER_AGENT` with your name and email. SEC EDGAR requires this to identify who is downloading. Filings are skipped without it. (Already set for this repo.)
 2. Under Actions, enable workflows and run **Daily data refresh** once by hand to check it works.
 
 ## Notes and limits

@@ -2,7 +2,9 @@
 
 For every row in data/events.csv (and every 8-K in data/filings.csv, if present):
     day 0 is the first trading day on or after the event date, or the next trading day
-    when the event's after_close column is true (earnings, late announcements)
+    when the event's after_close column is true (earnings, late announcements). For 8-Ks,
+    after_close comes from EDGAR's acceptance time (at or after 4:00 PM Eastern).
+    Filings whose day 0 matches a news event are flagged in same_day_as_news.
     returns are measured from the close before day 0 to the close of day 0, day +3 and day +10
     abnormal return = NVDA return minus the benchmark's return over the same window
     (market adjusted model, against SMH for the chip sector and QQQ for the Nasdaq)
@@ -41,10 +43,12 @@ def load_event_list(events_csv: Path, filings_csv: Path | None = None) -> pd.Dat
     if filings_csv is not None and filings_csv.exists():
         fl = pd.read_csv(filings_csv, parse_dates=["filing_date"])
         for _, r in fl.iterrows():
-            items = r.get("items")
-            label = f"{r['form']} {items}" if isinstance(items, str) and items else r["form"]
-            rows.append({"date": r["filing_date"], "label": label, "detail": r.get("description", ""),
-                         "kind": "filing", "source": r.get("url", ""), "after_close": False})
+            names = r.get("item_names")
+            label = names if isinstance(names, str) and names else f"{r['form']} {r.get('items', '')}".strip()
+            after = str(r.get("after_close", "")).strip().lower() in ("true", "1", "yes")
+            rows.append({"date": r["filing_date"], "label": f"8-K: {label}" if r["form"] == "8-K" else label,
+                         "detail": f"{r['form']} items {r.get('items', '')}", "kind": "filing",
+                         "source": r.get("url", ""), "after_close": after})
     return pd.DataFrame(rows).sort_values("date").reset_index(drop=True) if rows else pd.DataFrame(
         columns=["date", "label", "detail", "kind", "source", "after_close"])
 
@@ -72,6 +76,10 @@ def event_study(closes: pd.DataFrame, events: pd.DataFrame) -> pd.DataFrame:
                 row[f"abn_vs_{b}_{h}d_pct"] = nvda - window_return(closes[b], pos0 - 1, pos0 + h)
         out.append(row)
     df = pd.DataFrame(out)
+    if df.empty:
+        return df
+    news_days = set(df.loc[df["kind"] == "news", "day0"])
+    df["same_day_as_news"] = (df["kind"] == "filing") & df["day0"].isin(news_days)
     num = df.select_dtypes("number").columns
     df[num] = df[num].round(2)
     return df

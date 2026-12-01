@@ -1,0 +1,94 @@
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import fetch_filings  # noqa: E402
+from event_study import event_study, load_event_list  # noqa: E402
+
+FIXTURE = Path(__file__).parent / "fixtures" / "edgar_submissions.json"
+CIK = "0001045810"
+
+
+@pytest.fixture
+def submissions():
+    return json.loads(FIXTURE.read_text())
+
+
+def test_parse_keeps_only_8k_since_date(submissions):
+    df = fetch_filings.parse_filings(submissions, CIK, ["8-K"], "2026-01-01")
+    assert list(df["filing_date"]) == ["2026-11-12", "2026-11-17", "2026-11-23"]
+
+
+def test_after_close_from_acceptance_time(submissions):
+    df = fetch_filings.parse_filings(submissions, CIK, ["8-K"], "2026-01-01").set_index("filing_date")
+    assert bool(df.loc["2026-11-17", "after_close"]) is True    # earnings at 4:21 PM
+    assert bool(df.loc["2026-11-12", "after_close"]) is False   # 8:30 AM, before the open
+    assert df.loc["2026-11-17", "accepted_time_et"] == "16:21:33"
+
+
+def test_item_names_skip_exhibits(submissions):
+    df = fetch_filings.parse_filings(submissions, CIK, ["8-K"], "2026-01-01").set_index("filing_date")
+    assert df.loc["2026-11-17", "item_names"] == "Earnings results"
+    assert df.loc["2026-11-12", "item_names"] == "Executive or director change"
+    assert fetch_filings.describe_items("1.01,2.03,7.01") == "Material agreement; New debt or obligation; Reg FD disclosure"
+    assert fetch_filings.describe_items("6.99") == "Item 6.99"
+
+
+def test_missing_items_and_acceptance_fields(submissions):
+    recent = submissions["filings"]["recent"]
+    del recent["items"], recent["acceptanceDateTime"]
+    df = fetch_filings.parse_filings(submissions, CIK, ["8-K"], "2026-01-01")
+    assert len(df) == 3
+    assert (df["item_names"] == "").all()
+    assert not df["after_close"].any()
+
+
+def test_url_built_from_accession(submissions):
+    df = fetch_filings.parse_filings(submissions, CIK, ["8-K"], "2026-11-12")
+    assert df.iloc[0]["url"] == ("https://www.sec.gov/Archives/edgar/data/1045810/"
+                                 "000104581026000082/nvidiaannouncesceotransiti.htm")
+
+
+def test_retries_on_rate_limit(monkeypatch, submissions):
+    calls = []
+
+    class Resp:
+        def __init__(self, code):
+            self.status_code = code
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise RuntimeError(self.status_code)
+
+        def json(self):
+            return submissions
+
+    def fake_get(url, headers, timeout):
+        calls.append(headers["User-Agent"])
+        return Resp(429 if len(calls) == 1 else 200)
+
+    monkeypatch.setattr(fetch_filings.requests, "get", fake_get)
+    monkeypatch.setattr(fetch_filings.time, "sleep", lambda s: None)
+    assert fetch_filings.get_submissions(CIK, "Test test@example.com")["name"] == "NVIDIA CORP"
+    assert len(calls) == 2
+
+
+def test_filings_flow_into_event_study(submissions, tmp_path):
+    fetch_filings.parse_filings(submissions, CIK, ["8-K"], "2026-01-01").to_csv(tmp_path / "filings.csv", index=False)
+    pd.DataFrame([{"date": "2026-11-17", "short": "Q3 results", "event": "Earnings", "source": "",
+                   "after_close": True}]).to_csv(tmp_path / "events.csv", index=False)
+    idx = pd.bdate_range("2026-10-01", "2026-12-15", name="date")
+    closes = pd.DataFrame({t: np.linspace(100, 120, len(idx)) for t in ["NVDA", "SMH", "QQQ"]}, index=idx)
+
+    study = event_study(closes, load_event_list(tmp_path / "events.csv", tmp_path / "filings.csv"))
+    earn = study[study["label"] == "8-K: Earnings results"].iloc[0]
+    assert str(earn["day0"]) == "2026-11-18"            # filed after the close
+    assert bool(earn["same_day_as_news"]) is True       # same reaction day as the news row
+    ceo = study[study["label"] == "8-K: Executive or director change"]
+    assert set(ceo["day0"].astype(str)) == {"2026-11-12", "2026-11-23"}
+    assert not ceo["same_day_as_news"].any()
