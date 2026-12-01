@@ -30,7 +30,7 @@ Day 0 is the first trading day on or after the event date. Set `after_close` to 
 
 `src/fetch_filings.py` pulls NVIDIA's 8-K filings from SEC EDGAR every day, and each one becomes an event in the study:
 * **Readable labels:** item codes become plain names, so `2.02,9.01` shows as "8-K: Earnings results" and `5.02` as "8-K: Executive or director change".
-* **Correct reaction day:** EDGAR records when each filing was accepted. Anything accepted at or after 4:00 PM Eastern is measured from the next trading day, which is when the market actually reacts to after hours earnings.
+* **Correct reaction day:** EDGAR records when each filing was accepted (in UTC, converted to Eastern time with daylight saving). Anything accepted at or after 4:00 PM Eastern is measured from the next trading day, which is when the market actually reacts to after hours earnings.
 * **No double counting:** a filing whose day 0 matches a news event in `events.csv` is flagged in `same_day_as_news`, so you can filter it out when counting distinct events.
 
 ![Event study](charts/event_study.png)

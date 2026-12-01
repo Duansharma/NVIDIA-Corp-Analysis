@@ -65,11 +65,12 @@ def parse_filings(data: dict, cik: str, forms: list[str], since: str) -> pd.Data
         "primary_doc": _column(recent, "primaryDocument", n),
         "description": _column(recent, "primaryDocDescription", n),
         "items": _column(recent, "items", n),
-        # EDGAR writes Eastern wall clock time here even though the string ends in Z
+        # EDGAR acceptance time in UTC, e.g. 2026-11-17T21:20:51.000Z (4:20 PM Eastern)
         "accepted": _column(recent, "acceptanceDateTime", n),
     })
     df = df[df["form"].isin(forms) & (df["filing_date"] >= since)].copy()
-    df["accepted_time_et"] = df["accepted"].str.slice(11, 19)
+    accepted_et = pd.to_datetime(df["accepted"], utc=True, errors="coerce").dt.tz_convert("America/New_York")
+    df["accepted_time_et"] = accepted_et.dt.strftime("%H:%M:%S")
     df["after_close"] = df["accepted_time_et"].fillna("") >= MARKET_CLOSE
     df["item_names"] = df["items"].map(describe_items)
     cik_int = int(cik)

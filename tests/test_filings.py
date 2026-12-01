@@ -27,8 +27,21 @@ def test_parse_keeps_only_8k_since_date(submissions):
 def test_after_close_from_acceptance_time(submissions):
     df = fetch_filings.parse_filings(submissions, CIK, ["8-K"], "2026-01-01").set_index("filing_date")
     assert bool(df.loc["2026-11-17", "after_close"]) is True    # earnings at 4:21 PM
-    assert bool(df.loc["2026-11-12", "after_close"]) is False   # 8:30 AM, before the open
-    assert df.loc["2026-11-17", "accepted_time_et"] == "16:21:33"
+    assert bool(df.loc["2026-11-12", "after_close"]) is False   # 8:52 AM, before the open
+    assert df.loc["2026-11-17", "accepted_time_et"] == "16:21:33"  # 21:21 UTC in winter
+    assert df.loc["2026-11-12", "accepted_time_et"] == "08:52:41"
+
+
+def test_daylight_saving_and_market_hours():
+    def one(ts):
+        data = {"filings": {"recent": {"accessionNumber": ["0001045810-26-000001"], "filingDate": [ts[:10]],
+                "form": ["8-K"], "primaryDocument": ["x.htm"], "primaryDocDescription": ["8-K"],
+                "items": ["8.01"], "acceptanceDateTime": [ts]}}}
+        return fetch_filings.parse_filings(data, CIK, ["8-K"], "2000-01-01").iloc[0]
+    summer = one("2026-05-20T20:21:19.000Z")       # EDT, UTC minus 4
+    assert summer["accepted_time_et"] == "16:21:19" and bool(summer["after_close"])
+    midday = one("2026-07-02T18:30:00.000Z")       # 2:30 PM ET, market still open
+    assert midday["accepted_time_et"] == "14:30:00" and not bool(midday["after_close"])
 
 
 def test_item_names_skip_exhibits(submissions):
