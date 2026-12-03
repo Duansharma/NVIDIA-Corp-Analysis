@@ -107,6 +107,17 @@ def replace(name: str, df: pd.DataFrame, ticker: str, root: Path = WAREHOUSE) ->
         return _write(con, table, root)
 
 
+def delete_where(name: str, where: str, params: list | None = None, root: Path = WAREHOUSE) -> int:
+    """Delete matching rows, for example data that should never have been stored."""
+    table = TABLES[name]
+    with duckdb.connect() as con:
+        _load_into(con, table, root)
+        removed = con.execute(f'SELECT count(*) FROM "{name}" WHERE {where}', params or []).fetchone()[0]
+        con.execute(f'DELETE FROM "{name}" WHERE {where}', params or [])
+        _write(con, table, root)
+        return removed
+
+
 def read(name: str, where: str = "", params: list | None = None, root: Path = WAREHOUSE) -> pd.DataFrame:
     path = table_path(name, root)
     if not path.exists():

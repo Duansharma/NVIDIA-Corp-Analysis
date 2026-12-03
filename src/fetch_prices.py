@@ -24,6 +24,9 @@ def fetch_prices(ticker: str, start: str, end: str | None = None) -> pd.DataFram
         df.columns = df.columns.get_level_values(0)
     df = df.rename(columns=str.lower).rename(columns={"adj close": "adj_close"})
     df.index.name = "date"
+    # During market hours Yahoo returns today's bar with the live price as its close
+    from quality import completed_only
+    df = completed_only(df)
     # Yahoo sometimes returns today's bar before the close is final; skip it until it is
     df = df.dropna(subset=["close"])
     return df[["open", "high", "low", "close", "adj_close", "volume"]]

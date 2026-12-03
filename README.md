@@ -60,6 +60,7 @@ Every run checks the data before anything is committed. If an error is found, th
 | `bad_bar` | missing, zero or negative close; high or low inconsistent with open and close | error |
 | `stale_close` | the same close 3 sessions in a row (a frozen feed) | error |
 | `stale_feed` | latest row more than 2 sessions behind the last completed session | error |
+| `unfinished_session` | a row for today while the market is still open (Yahoo fills the close with the live price); the download scripts skip these, and this check is the backstop | error |
 | `possible_split` | a day's move matching a split ratio, meaning prices may be unadjusted | error |
 | `spike_reversal` | a 20%+ move that fully reverses the next day, a classic bad print | error |
 | `outlier_move` | a move over 10 robust standard deviations with no logged event and no sector move | error for NVDA, warning for peers |

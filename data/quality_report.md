@@ -4,8 +4,8 @@
 
 | Table | Rows | First | Last |
 |---|---|---|---|
-| prices | 482 | 2025-01-02 | 2026-12-03 |
-| market_closes | 546 | 2024-10-01 | 2026-12-03 |
+| prices | 481 | 2025-01-02 | 2026-12-02 |
+| market_closes | 545 | 2024-10-01 | 2026-12-02 |
 
 | Severity | Check | Ticker | Date | Detail |
 |---|---|---|---|---|

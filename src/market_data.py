@@ -51,8 +51,9 @@ def fetch_closes(start: str, end: str | None = None, tickers: list[str] = TICKER
     closes = pd.concat([s for s in series.values() if not s.empty], axis=1)
     closes.index = pd.to_datetime(closes.index).tz_localize(None)
     closes.index.name = "date"
-    # Drop days where any close is missing, such as a bar whose close isn't final yet
-    closes = closes.dropna(how="any")
+    # Drop days where any close is missing, and today's bar while the market is still open
+    from quality import completed_only
+    closes = completed_only(closes.dropna(how="any"))
     if closes.empty:
         raise SystemExit("Downloaded closes don't share any complete trading days.")
     return closes

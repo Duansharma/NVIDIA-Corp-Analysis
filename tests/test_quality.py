@@ -163,3 +163,20 @@ def test_report_files(clean, tmp_path):
     assert report["status"] == "fail" and report["errors"] == 1
     assert json.loads((tmp_path / "q.json").read_text())["issues"][0]["check"] == "missing_sessions"
     assert "FAIL" in (tmp_path / "q.md").read_text()
+
+
+def test_live_bar_during_market_hours(clean):
+    prices, closes = clean
+    during = pd.Timestamp("2026-12-01T18:00Z")            # Tuesday 1 PM ET, market open
+    live = prices.iloc[[-1]].set_axis([pd.Timestamp("2026-12-01")])
+    issues = quality.run_checks(pd.concat([prices, live]), closes, now=during)
+    assert checks(issues) == ["unfinished_session"]
+    after_close = pd.Timestamp("2026-12-01T22:00Z")
+    assert quality.run_checks(pd.concat([prices, live]), closes, now=after_close) == []
+
+
+def test_completed_only_drops_the_live_bar(clean):
+    prices, _ = clean
+    live = prices.iloc[[-1]].set_axis([pd.Timestamp("2026-12-01")])
+    kept = quality.completed_only(pd.concat([prices, live]), now=pd.Timestamp("2026-12-01T18:00Z"))
+    assert kept.index[-1] == pd.Timestamp("2026-11-30")

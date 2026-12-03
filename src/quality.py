@@ -7,6 +7,8 @@ Checks, per ticker:
     bad_bar             close missing, zero or negative, or high/low inconsistent with open/close
     stale_close         the same close for 3 or more sessions in a row (a frozen feed)
     stale_feed          the latest row is more than 2 sessions behind the last completed session
+    unfinished_session  a row for a session that hasn't closed yet (Yahoo fills the close with the
+                        live price during market hours)
     possible_split      a day's move matches a common split ratio (2:1, 3:1, 4:1, 10:1 or reverse)
     spike_reversal      a 20%+ move that fully reverses the next day (a classic bad tick)
     outlier_move        a move over 10 robust standard deviations with no event on record and no
@@ -81,6 +83,18 @@ def last_completed_session(now: datetime | None = None) -> pd.Timestamp:
     return pd.Timestamp(session).tz_localize(None) if pd.Timestamp(session).tzinfo else pd.Timestamp(session)
 
 
+def completed_only(df: pd.DataFrame, now: datetime | None = None) -> pd.DataFrame:
+    """Drop rows for sessions that haven't closed yet."""
+    if df.empty:
+        return df
+    last_done = last_completed_session(now)
+    idx = pd.DatetimeIndex(pd.to_datetime(df.index))
+    dropped = idx[idx > last_done]
+    if len(dropped):
+        print(f"Skipping {len(dropped)} unfinished session(s): {', '.join(_date(d) for d in dropped)}")
+    return df[(idx <= last_done)]
+
+
 def _date(d) -> str:
     return pd.Timestamp(d).date().isoformat()
 
@@ -132,8 +146,12 @@ def check_series(close: pd.Series, ticker: str, ohlc: pd.DataFrame | None = None
             issues.append(Issue("stale_close", "error", ticker, _date(first),
                                 f"close stuck at {valid[first]} for {int(length) + 1} sessions"))
 
+    last_done = last_completed_session(now)
+    for d in close.index[close.index > last_done]:
+        issues.append(Issue("unfinished_session", "error", ticker, _date(d),
+                            f"session hasn't closed yet (last completed session is {_date(last_done)}); "
+                            "the close is a live price"))
     if check_stale_feed:
-        last_done = last_completed_session(now)
         behind = len(sessions(close.index[-1], last_done)) - 1
         if behind > STALE_SESSIONS:
             issues.append(Issue("stale_feed", "error", ticker, _date(close.index[-1]),
