@@ -110,3 +110,18 @@ def test_rounded_price_noise_changes_nothing(tmp_path):
     jitter = wide + 0.00003
     warehouse.upsert("market_closes", warehouse.closes_long(jitter.round(4)), tmp_path)
     assert digest(warehouse.table_path("market_closes", tmp_path)) == before
+
+
+def test_tolerance_ignores_provider_noise_but_keeps_real_corrections(tmp_path):
+    wide = pd.DataFrame({"SPY": [600.1234, 601.5]}, index=pd.DatetimeIndex(["2025-01-06", "2025-01-07"], name="date"))
+    warehouse.upsert("market_closes", warehouse.closes_long(wide), tmp_path)
+    before = digest(warehouse.table_path("market_closes", tmp_path))
+    noisy = wide.copy()
+    noisy.iloc[0, 0] += 0.0002          # 0.00003%: Yahoo style revision, ignored
+    warehouse.upsert("market_closes", warehouse.closes_long(noisy), tmp_path)
+    assert digest(warehouse.table_path("market_closes", tmp_path)) == before
+    corrected = wide.copy()
+    corrected.iloc[1, 0] -= 0.40        # 0.07%: a dividend adjustment, stored
+    warehouse.upsert("market_closes", warehouse.closes_long(corrected), tmp_path)
+    assert warehouse.closes_wide(tmp_path)["SPY"].iloc[1] == pytest.approx(601.1)
+    assert warehouse.closes_wide(tmp_path)["SPY"].iloc[0] == pytest.approx(600.1234)

@@ -17,6 +17,10 @@ class Table:
     key: tuple[str, ...]
     mode: str = "upsert"
     description: str = ""
+    # Relative change below which an existing numeric value is kept as is (0 means any change counts).
+    # Yahoo revises adjusted prices by about 0.0001% from day to day; real corrections such as
+    # dividend adjustments are far larger.
+    tolerance: float = 0.0
 
     def ddl(self, name: str | None = None) -> str:
         cols = ",\n  ".join(f'"{c}" {t}' for c, t in self.columns.items())
@@ -33,12 +37,14 @@ TABLES: dict[str, Table] = {t.name: t for t in [
          "close": "DOUBLE", "adj_close": "DOUBLE", "volume": "BIGINT"},
         key=("ticker", "date"),
         description="Daily OHLCV for the tracked stock",
+        tolerance=5e-6,
     ),
     Table(
         "market_closes",
         {"date": "DATE", "ticker": "VARCHAR", "close": "DOUBLE"},
         key=("date", "ticker"),
         description="Daily adjusted closes for the stock, benchmarks and peers, in long format",
+        tolerance=5e-6,
     ),
     Table(
         "events",

@@ -56,10 +56,38 @@ def _write(con: duckdb.DuckDBPyConnection, table: Table, root: Path) -> int:
     return con.execute(f'SELECT count(*) FROM "{table.name}"').fetchone()[0]
 
 
+def _drop_unchanged(table: Table, incoming: pd.DataFrame, root: Path) -> pd.DataFrame:
+    """Remove incoming rows that match the stored row within the table's tolerance."""
+    path = table_path(table.name, root)
+    if not table.tolerance or not path.exists() or incoming.empty:
+        return incoming
+    existing = read(table.name, root=root)
+    key = list(table.key)
+    for k in key:  # compare keys with matching types
+        if table.columns[k] == "DATE":
+            existing[k] = pd.to_datetime(existing[k]).dt.date
+            incoming[k] = pd.to_datetime(incoming[k]).dt.date
+    merged = incoming.merge(existing, on=key, how="left", suffixes=("", "_old"), indicator=True)
+    changed = merged["_merge"] == "left_only"
+    for col, typ in table.columns.items():
+        if col in key:
+            continue
+        new, old = merged[col], merged[f"{col}_old"]
+        if typ == "DOUBLE":
+            n, o = pd.to_numeric(new), pd.to_numeric(old)
+            diff = (n - o).abs() > table.tolerance * o.abs().clip(lower=1e-9)
+            changed |= diff.fillna(n.isna() != o.isna())
+        else:
+            changed |= ~((new == old) | (new.isna() & old.isna()))
+    return incoming[changed.to_numpy()]
+
+
 def upsert(name: str, df: pd.DataFrame, root: Path = WAREHOUSE) -> int:
-    """Insert rows; a row whose key already exists replaces the old one. Running it twice changes nothing."""
+    """Insert rows; a row whose key already exists replaces the old one. Running it twice changes nothing.
+    Tables with a tolerance keep the stored row when the new values differ by less than it."""
     table = TABLES[name]
     incoming = _align(table, df).drop_duplicates(subset=list(table.key), keep="last")
+    incoming = _drop_unchanged(table, incoming, root)
     with duckdb.connect() as con:
         _load_into(con, table, root)
         con.register("incoming", incoming)
