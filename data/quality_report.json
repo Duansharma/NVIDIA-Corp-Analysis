@@ -4,14 +4,14 @@
   "warnings": 4,
   "tables": {
     "prices": {
-      "rows": 481,
+      "rows": 482,
       "first": "2025-01-02",
-      "last": "2026-12-02"
+      "last": "2026-12-03"
     },
     "market_closes": {
-      "rows": 545,
+      "rows": 546,
       "first": "2024-10-01",
-      "last": "2026-12-02"
+      "last": "2026-12-03"
     }
   },
   "issues": [
