@@ -58,6 +58,15 @@ def fetch_closes(start: str, end: str | None = None, tickers: list[str] = TICKER
     return closes
 
 
+def save_closes(closes: pd.DataFrame, csv_path: Path = CLOSES_CSV) -> pd.DataFrame:
+    """Upsert into the warehouse, then write the CSV view from the full table."""
+    import warehouse
+    warehouse.upsert("market_closes", warehouse.closes_long(closes))
+    full = warehouse.closes_wide(tickers=TICKERS)
+    full.round(4).to_csv(csv_path)
+    return full
+
+
 def load_closes(path: Path = CLOSES_CSV) -> pd.DataFrame:
     return pd.read_csv(path, index_col="date", parse_dates=True).sort_index()
 
@@ -68,8 +77,7 @@ def main() -> None:
     p.add_argument("--end", default=None)
     p.add_argument("--out", default=str(CLOSES_CSV))
     args = p.parse_args()
-    closes = fetch_closes(args.start, args.end)
-    closes.round(4).to_csv(args.out)
+    closes = save_closes(fetch_closes(args.start, args.end), Path(args.out))
     print(f"Saved {len(closes)} days x {len(closes.columns)} tickers to {args.out}")
 
 

@@ -38,9 +38,13 @@ def main() -> None:
     args = p.parse_args()
 
     df = fetch_prices(args.ticker, args.start, args.end)
+    import warehouse
+    rows = df.reset_index()
+    rows["date"] = pd.to_datetime(rows["date"]).dt.date
+    warehouse.upsert("prices", rows.assign(ticker=args.ticker))
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(out)
+    warehouse.prices_wide(args.ticker).to_csv(out)  # CSV view of the warehouse table
     print(f"Saved {len(df)} rows for {args.ticker} to {out} (last close {df['close'].iloc[-1]:.2f} on {df.index[-1].date()})")
 
 

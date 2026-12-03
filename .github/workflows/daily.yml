@@ -36,6 +36,8 @@ jobs:
         run: python src/event_study.py --closes-file data/market_closes.csv
       - name: Refresh the current month's folder
         run: python src/run_month.py --month current --market-file data/market_closes.csv
+      - name: Warehouse summary
+        run: python src/warehouse.py info
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"

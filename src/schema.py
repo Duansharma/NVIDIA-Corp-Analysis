@@ -1,0 +1,84 @@
+"""Table definitions for the warehouse.
+
+Each table is stored as one Parquet file in data/warehouse/<name>.parquet and queried with DuckDB.
+`key` is the primary key used for upserts; `mode` says how each run writes to the table:
+
+    upsert   new rows are added, rows with an existing key are replaced (history is kept)
+    replace  all rows for the given ticker are replaced (the table is recomputed in full each run)
+"""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Table:
+    name: str
+    columns: dict[str, str]   # column name -> DuckDB type, in storage order
+    key: tuple[str, ...]
+    mode: str = "upsert"
+    description: str = ""
+
+    def ddl(self, name: str | None = None) -> str:
+        cols = ",\n  ".join(f'"{c}" {t}' for c, t in self.columns.items())
+        pk = ", ".join(f'"{k}"' for k in self.key)
+        return f'CREATE TABLE "{name or self.name}" (\n  {cols},\n  PRIMARY KEY ({pk})\n)'
+
+
+PCT = "DOUBLE"
+
+TABLES: dict[str, Table] = {t.name: t for t in [
+    Table(
+        "prices",
+        {"ticker": "VARCHAR", "date": "DATE", "open": "DOUBLE", "high": "DOUBLE", "low": "DOUBLE",
+         "close": "DOUBLE", "adj_close": "DOUBLE", "volume": "BIGINT"},
+        key=("ticker", "date"),
+        description="Daily OHLCV for the tracked stock",
+    ),
+    Table(
+        "market_closes",
+        {"date": "DATE", "ticker": "VARCHAR", "close": "DOUBLE"},
+        key=("date", "ticker"),
+        description="Daily adjusted closes for the stock, benchmarks and peers, in long format",
+    ),
+    Table(
+        "events",
+        {"ticker": "VARCHAR", "date": "DATE", "short": "VARCHAR", "event": "VARCHAR",
+         "source": "VARCHAR", "after_close": "BOOLEAN"},
+        key=("ticker", "date", "short"),
+        mode="replace",
+        description="Hand curated news events, synced from data/events.csv",
+    ),
+    Table(
+        "filings",
+        {"accession": "VARCHAR", "filing_date": "DATE", "accepted_time_et": "VARCHAR",
+         "after_close": "BOOLEAN", "form": "VARCHAR", "items": "VARCHAR", "item_names": "VARCHAR",
+         "description": "VARCHAR", "url": "VARCHAR"},
+        key=("accession",),
+        description="SEC filings from EDGAR",
+    ),
+    Table(
+        "event_study",
+        {"ticker": "VARCHAR", "event_date": "DATE", "day0": "DATE", "label": "VARCHAR",
+         "kind": "VARCHAR", "detail": "VARCHAR", "source": "VARCHAR",
+         "nvda_0d_pct": PCT, "abn_vs_SMH_0d_pct": PCT, "abn_vs_QQQ_0d_pct": PCT,
+         "nvda_3d_pct": PCT, "abn_vs_SMH_3d_pct": PCT, "abn_vs_QQQ_3d_pct": PCT,
+         "nvda_10d_pct": PCT, "abn_vs_SMH_10d_pct": PCT, "abn_vs_QQQ_10d_pct": PCT,
+         "same_day_as_news": "BOOLEAN"},
+        key=("ticker", "event_date", "kind", "label"),
+        mode="replace",
+        description="Reaction to each event, raw and abnormal vs SMH and QQQ",
+    ),
+    Table(
+        "monthly_summary",
+        {"ticker": "VARCHAR", "month": "VARCHAR", "complete": "BOOLEAN", "trading_days": "INTEGER",
+         "start_price": "DOUBLE", "end_price": "DOUBLE", "month_return_pct": PCT,
+         "high_close": "DOUBLE", "low_close": "DOUBLE", "max_drawdown_pct": PCT,
+         "best_day": "DATE", "best_day_pct": PCT, "worst_day": "DATE", "worst_day_pct": PCT,
+         "avg_abs_daily_move_pct": PCT, "realized_vol_annual_pct": PCT, "big_move_days": "INTEGER",
+         "total_volume": "BIGINT", "SMH_return_pct": PCT, "QQQ_return_pct": PCT, "SPY_return_pct": PCT,
+         "AMD_return_pct": PCT, "AVGO_return_pct": PCT, "nvda_minus_SMH_pct": PCT,
+         "nvda_minus_SPY_pct": PCT, "beta_vs_SPY": "DOUBLE", "corr_vs_SPY": "DOUBLE"},
+        key=("ticker", "month"),
+        description="One row per ticker and month",
+    ),
+]}

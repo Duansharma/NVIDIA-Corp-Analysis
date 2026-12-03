@@ -20,6 +20,34 @@ It started as an analysis of November 2026, one of NVIDIA's most volatile months
 
 A GitHub Actions workflow (`.github/workflows/daily.yml`) runs the pipeline every weekday after the market closes and commits the updated data.
 
+## Warehouse (DuckDB)
+
+All data lives in a small warehouse: one Parquet file per table in `data/warehouse/`, queried with DuckDB.
+
+| Table | Key | How it's written |
+|---|---|---|
+| `prices` | ticker, date | upsert: new days added, corrected days replaced |
+| `market_closes` | date, ticker | upsert, long format (one row per ticker per day) |
+| `events` | ticker, date, short | replaced from `data/events.csv` each run |
+| `filings` | accession | upsert |
+| `event_study` | ticker, event_date, kind, label | replaced per ticker each run, so removed events disappear |
+| `monthly_summary` | ticker, month | upsert |
+
+Every load is idempotent: running the same load twice leaves the files byte for byte identical. The schema lives in `src/schema.py`, and a load with an unknown column fails instead of silently changing the table.
+
+**Why Parquet files instead of one `.duckdb` file:** a DuckDB database file is a single binary blob that gets rewritten on every change, so each daily commit would store a full new copy in git history. Per table Parquet files are compressed, written in sorted key order, and only change when their data does. DuckDB reads them directly, so you still get full SQL.
+
+The CSVs in `data/` are now generated from these tables, so anything that read them before still works.
+
+```bash
+python src/query.py                      # example queries
+python src/query.py --list
+python src/query.py --sql "SELECT month, month_return_pct, nvda_minus_SMH_pct FROM monthly_summary ORDER BY month DESC LIMIT 6"
+python src/warehouse.py info             # row counts and sizes
+```
+
+Example queries in `src/query.py` include the events ranked by how much of the move was NVIDIA specific, months where NVDA trailed the chip sector, every earnings reaction joined to its filing time, and the worst days next to SPY and SMH.
+
 ## Event study
 
 For every event in `data/events.csv` (and every 8-K in `data/filings.csv`), `src/event_study.py` measures NVDA's return on the event day (day 0), over days 0 to 3, and over days 0 to 10. It then subtracts SMH's and QQQ's return over the same window. That difference, the abnormal return, is the part of the move that was specific to NVIDIA rather than the whole chip sector or market moving.

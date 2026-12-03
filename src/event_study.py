@@ -25,7 +25,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from market_data import CLOSES_CSV, STOCK, fetch_closes, load_closes
+from market_data import STOCK, fetch_closes, load_closes, save_closes
 
 ROOT = Path(__file__).resolve().parents[1]
 HORIZONS = [0, 3, 10]
@@ -120,12 +120,14 @@ def main() -> None:
     p.add_argument("--filings", default=str(ROOT / "data" / "filings.csv"))
     args = p.parse_args()
 
-    closes = load_closes(Path(args.closes_file)) if args.closes_file else fetch_closes(args.start)
-    if not args.closes_file:
-        closes.round(4).to_csv(CLOSES_CSV)
+    closes = load_closes(Path(args.closes_file)) if args.closes_file else save_closes(fetch_closes(args.start))
     events = load_event_list(Path(args.events), Path(args.filings))
     study = event_study(closes, events)
-    study.to_csv(ROOT / "data" / "event_study.csv", index=False)
+
+    import warehouse
+    warehouse.sync_events(Path(args.events), STOCK)
+    warehouse.replace("event_study", study, STOCK)
+    warehouse.export_csvs()  # event_study.csv is written from the table
     plot(study, ROOT / "charts" / "event_study.png")
 
     cols = ["day0", "label"] + [c for c in study.columns if c.endswith("_pct") and ("_0d" in c or "SMH_3d" in c)]

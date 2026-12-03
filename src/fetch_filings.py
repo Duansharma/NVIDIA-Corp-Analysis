@@ -99,7 +99,12 @@ def main() -> None:
     args = p.parse_args()
 
     df = fetch_filings(args.cik, args.forms, args.since)
-    df.to_csv(args.out, index=False)
+    import warehouse
+    rows = df.copy()
+    rows["filing_date"] = pd.to_datetime(rows["filing_date"]).dt.date
+    warehouse.upsert("filings", rows)
+    full = warehouse.read("filings").sort_values("filing_date")
+    full[list(df.columns)].to_csv(args.out, index=False)  # CSV view of the warehouse table
     print(f"Saved {len(df)} filings to {args.out}")
 
 

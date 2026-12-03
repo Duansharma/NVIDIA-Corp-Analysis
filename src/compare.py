@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from market_data import CLOSES_CSV, STOCK, fetch_closes, load_closes
+from market_data import STOCK, fetch_closes, load_closes, save_closes
 
 ROOT = Path(__file__).resolve().parents[1]
 WINDOW = 60
@@ -111,8 +111,7 @@ def main() -> None:
     if args.closes_file:
         closes = load_closes(Path(args.closes_file))
     else:
-        closes = fetch_closes(args.start)
-        closes.round(4).to_csv(CLOSES_CSV)
+        closes = save_closes(fetch_closes(args.start))
 
     rel = relative_performance(closes)
     rel.to_csv(ROOT / "data" / "relative_performance.csv")

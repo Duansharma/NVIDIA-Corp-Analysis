@@ -98,15 +98,14 @@ def summarize(month: pd.Period, ticker: str, full: pd.DataFrame, view: pd.DataFr
 
 
 def upsert_summary(row: dict, path: Path = SUMMARY_CSV) -> pd.DataFrame:
-    new = pd.DataFrame([row])
-    if path.exists():
-        old = pd.read_csv(path, dtype={"month": str})
-        old = old[~((old["ticker"] == row["ticker"]) & (old["month"] == row["month"]))]
-        new = pd.concat([old, new], ignore_index=True)
-    new = new.sort_values(["ticker", "month"]).reset_index(drop=True)
+    """Upsert the month into the warehouse table, then write the CSV view from the table."""
+    import warehouse
+    root = path.parent / "warehouse"
+    warehouse.upsert("monthly_summary", pd.DataFrame([row]), root)
+    table = warehouse.read("monthly_summary", root=root)
     path.parent.mkdir(parents=True, exist_ok=True)
-    new.to_csv(path, index=False)
-    return new
+    table.to_csv(path, index=False)
+    return table
 
 
 def market_stats(month: pd.Period, market: pd.DataFrame) -> dict:

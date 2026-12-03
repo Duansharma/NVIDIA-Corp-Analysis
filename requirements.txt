@@ -4,3 +4,4 @@ matplotlib>=3.7
 yfinance>=0.2.40
 requests>=2.31
 pytest>=7.0
+duckdb>=1.1
