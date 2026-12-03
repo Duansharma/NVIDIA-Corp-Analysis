@@ -23,6 +23,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: data-commits
@@ -44,6 +45,7 @@ jobs:
           python src/compare.py --start 2024-10-01
           python src/event_study.py --closes-file data/market_closes.csv
       - name: Run analysis
+        id: run
         env:
           MONTH: ${{ github.event_name == 'schedule' && 'previous' || inputs.month }}
           FROM_MONTH: ${{ inputs.from_month }}
@@ -57,6 +59,9 @@ jobs:
           else
             echo "Give either a month or a from_month" && exit 1
           fi
+      - name: Data quality checks
+        id: quality
+        run: python src/quality.py
       - name: Warehouse summary
         run: python src/warehouse.py info
       - name: Commit results
@@ -67,3 +72,19 @@ jobs:
           git diff --cached --quiet && echo "No changes" && exit 0
           git commit -m "Monthly analysis: ${{ inputs.from_month && format('{0} to {1}', inputs.from_month, inputs.to_month || 'current') || inputs.month || 'previous' }} (${{ inputs.ticker || 'NVDA' }})"
           git pull --rebase && git push
+      - name: Open an issue when quality checks fail
+        if: failure() && (steps.quality.outcome == 'failure' || steps.run.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -f data/quality_report.md ] || exit 0
+          grep -q "FAIL" data/quality_report.md || exit 0
+          gh label create data-quality --color B60205 --description "Data quality check failed" --force
+          body="$(printf 'Quality checks failed in [%s run](%s). Nothing from this run was saved.\n\n' "${{ github.workflow }}" "$RUN_URL"; cat data/quality_report.md)"
+          existing=$(gh issue list --label data-quality --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "Data quality check failed" --label data-quality --body "$body"
+          fi

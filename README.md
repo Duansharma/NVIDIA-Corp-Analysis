@@ -48,6 +48,27 @@ python src/warehouse.py info             # row counts and sizes
 
 Example queries in `src/query.py` include the events ranked by how much of the move was NVIDIA specific, months where NVDA trailed the chip sector, every earnings reaction joined to its filing time, and the worst days next to SPY and SMH.
 
+## Data quality checks
+
+Every run checks the data before anything is committed. If an error is found, the run stops, nothing from it is saved, and a GitHub issue labeled `data-quality` is opened with the report. A repeat failure adds a comment to the same open issue instead of opening a new one.
+
+| Check | What it catches | Severity |
+|---|---|---|
+| `missing_sessions` | an NYSE trading day with no row (uses the real NYSE calendar, holidays included) | error |
+| `extra_dates` | a row on a weekend or market holiday | error |
+| `duplicate_dates` | the same date twice | error |
+| `bad_bar` | missing, zero or negative close; high or low inconsistent with open and close | error |
+| `stale_close` | the same close 3 sessions in a row (a frozen feed) | error |
+| `stale_feed` | latest row more than 2 sessions behind the last completed session | error |
+| `possible_split` | a day's move matching a split ratio, meaning prices may be unadjusted | error |
+| `spike_reversal` | a 20%+ move that fully reverses the next day, a classic bad print | error |
+| `outlier_move` | a move over 10 robust standard deviations with no logged event and no sector move | error for NVDA, warning for peers |
+| `source_mismatch` | NVDA's two separate downloads disagree on a day's return by over 1% | error |
+
+A real but unexplained big NVDA move fails the check until it's added to `data/events.csv`, which keeps the event log complete. Moves the chip sector shared are reported as warnings.
+
+The latest result is always in `data/quality_report.md`. Run the checks yourself with `python src/quality.py`. The monthly runner also checks the prices it downloads before analyzing any month.
+
 ## Event study
 
 For every event in `data/events.csv` (and every 8-K in `data/filings.csv`), `src/event_study.py` measures NVDA's return on the event day (day 0), over days 0 to 3, and over days 0 to 10. It then subtracts SMH's and QQQ's return over the same window. That difference, the abnormal return, is the part of the move that was specific to NVIDIA rather than the whole chip sector or market moving.

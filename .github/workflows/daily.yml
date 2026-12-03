@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: data-commits
@@ -36,6 +37,9 @@ jobs:
         run: python src/event_study.py --closes-file data/market_closes.csv
       - name: Refresh the current month's folder
         run: python src/run_month.py --month current --market-file data/market_closes.csv
+      - name: Data quality checks
+        id: quality
+        run: python src/quality.py
       - name: Warehouse summary
         run: python src/warehouse.py info
       - name: Commit updated data
@@ -46,3 +50,19 @@ jobs:
           git diff --cached --quiet && echo "No changes" && exit 0
           git commit -m "Daily data refresh"
           git pull --rebase && git push
+      - name: Open an issue when quality checks fail
+        if: failure() && (steps.quality.outcome == 'failure' || steps.run.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -f data/quality_report.md ] || exit 0
+          grep -q "FAIL" data/quality_report.md || exit 0
+          gh label create data-quality --color B60205 --description "Data quality check failed" --force
+          body="$(printf 'Quality checks failed in [%s run](%s). Nothing from this run was saved.\n\n' "${{ github.workflow }}" "$RUN_URL"; cat data/quality_report.md)"
+          existing=$(gh issue list --label data-quality --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "Data quality check failed" --label data-quality --body "$body"
+          fi

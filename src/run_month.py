@@ -212,6 +212,16 @@ def main() -> None:
             print(f"Peer data unavailable, skipping relative performance and event study: {e}")
             market = None
 
+    # Quality gate: stop before writing anything if the downloaded data looks wrong
+    import quality
+    gate_closes = market if market is not None else pd.DataFrame()
+    issues = quality.run_checks(prices.dropna(subset=["close"]), gate_closes, events,
+                                stock=args.ticker, check_stale_feed=False)
+    if any(i.severity == "error" for i in issues):
+        quality.write_report(issues)
+        print(quality.REPORT_MD.read_text())
+        raise SystemExit("Data quality checks failed; nothing was saved. See data/quality_report.md")
+
     for m in months:
         run_month(m, args.ticker, prices, events, args.threshold, today=today,
                   market=market, event_list=event_list)
