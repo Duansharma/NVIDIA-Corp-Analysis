@@ -61,7 +61,8 @@ def fetch_closes(start: str, end: str | None = None, tickers: list[str] = TICKER
 def save_closes(closes: pd.DataFrame, csv_path: Path = CLOSES_CSV) -> pd.DataFrame:
     """Upsert into the warehouse, then write the CSV view from the full table."""
     import warehouse
-    warehouse.upsert("market_closes", warehouse.closes_long(closes))
+    # Rounded so Yahoo's tiny daily revisions to adjusted prices don't rewrite unchanged rows
+    warehouse.upsert("market_closes", warehouse.closes_long(closes.round(4)))
     full = warehouse.closes_wide(tickers=TICKERS)
     full.round(4).to_csv(csv_path)
     return full

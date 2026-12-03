@@ -41,6 +41,10 @@ def main() -> None:
     import warehouse
     rows = df.reset_index()
     rows["date"] = pd.to_datetime(rows["date"]).dt.date
+    # Yahoo recomputes adjusted prices slightly every day; 4 decimals stops that noise from
+    # rewriting hundreds of unchanged rows on each run
+    price_cols = ["open", "high", "low", "close", "adj_close"]
+    rows[price_cols] = rows[price_cols].round(4)
     warehouse.upsert("prices", rows.assign(ticker=args.ticker))
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

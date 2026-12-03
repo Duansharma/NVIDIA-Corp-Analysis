@@ -100,3 +100,13 @@ def test_every_table_has_a_key_in_its_columns():
     for t in TABLES.values():
         assert set(t.key) <= set(t.columns), t.name
         assert t.mode in ("upsert", "replace")
+
+
+def test_rounded_price_noise_changes_nothing(tmp_path):
+    """Yahoo's tiny daily revisions to adjusted closes must not rewrite the table once rounded."""
+    wide = pd.DataFrame({"NVDA": [149.04040527]}, index=pd.DatetimeIndex(["2025-01-06"], name="date"))
+    warehouse.upsert("market_closes", warehouse.closes_long(wide.round(4)), tmp_path)
+    before = digest(warehouse.table_path("market_closes", tmp_path))
+    jitter = wide + 0.00003
+    warehouse.upsert("market_closes", warehouse.closes_long(jitter.round(4)), tmp_path)
+    assert digest(warehouse.table_path("market_closes", tmp_path)) == before
