@@ -20,7 +20,7 @@ market_benchmark: SPY          # beta and correlation are measured against this
 event_benchmarks: [SMH, QQQ]   # event study abnormal returns are measured against these
 
 thresholds:
-  big_move_pct: 5              # a "big move" day in the monthly analysis
+  big_move_pct: 5              # a "big move" day (monthly analysis and unexplained move issues)
   rolling_window_days: 60      # rolling beta and correlation
   quality:
     split_tolerance: 0.02      # a move within 2% of a split ratio
@@ -30,6 +30,11 @@ thresholds:
     stale_run: 3               # identical closes in a row
     stale_sessions: 2          # sessions the feed may lag behind
     source_tolerance: 0.01     # disagreement between the two price downloads
+
+# Unexplained big moves (src/unexplained.py)
+unexplained:
+  window_sessions: 1           # an event or filing within this many trading days explains a move
+  recent_sessions: 5           # moves this recent get their own issue; older ones go in one backlog issue
 
 tickers:
   NVDA:

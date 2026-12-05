@@ -105,6 +105,18 @@ A real but unexplained big NVDA move fails the check until it's added to `data/e
 
 The latest result is always in `data/quality_report.md`. Run the checks yourself with `python src/quality.py`. The monthly runner also checks the prices it downloads before analyzing any month.
 
+## Unexplained big moves
+
+Every daily run lists each day the stock moved 5% or more and checks it against the event log and the SEC filings. A move counts as explained when an event or filing has its day 0 within 1 trading day of it (same day 0 rule as the event study, so after hours news counts for the next session). The full list, explained or not, is in each ticker's `unexplained_moves.csv`.
+
+Moves nothing explains become GitHub issues labeled `unexplained-move`:
+* **New moves** (the last 5 sessions) get one issue each, with the move, the sector's move, the abnormal move vs the sector, and a ready to fill row for the events file.
+* **Older moves** go in a single backlog issue per ticker, edited in place each day, instead of dozens of issues.
+* **Logging the event closes the issue** on the next run, and the backlog shrinks the same way.
+* Every issue carries a hidden marker, so reruns never open duplicates and an issue you close by hand is never reopened.
+
+Issues are only opened for the tickers a run covers (everything in `tracked`, or the workflow's `tickers` box). Preview what would change with `python src/unexplained.py --issues --dry-run`. The 5% threshold, the 1 session window and the 5 session cutoff are in `config.yaml`.
+
 ## Event study
 
 For every event in `data/events.csv` (and every 8-K in `data/filings.csv`), `src/event_study.py` measures NVDA's return on the event day (day 0), over days 0 to 3, and over days 0 to 10. It then subtracts SMH's and QQQ's return over the same window. That difference, the abnormal return, is the part of the move that was specific to NVIDIA rather than the whole chip sector or market moving.

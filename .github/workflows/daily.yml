@@ -40,6 +40,13 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           TICKERS: ${{ inputs.tickers }}
         run: python src/pipeline.py daily ${TICKERS:+--tickers $TICKERS}
+      - name: Open, update or close unexplained move issues
+        # an API hiccup here shouldn't stop the day's data from being saved
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TICKERS: ${{ inputs.tickers }}
+        run: python src/unexplained.py --issues ${TICKERS:+--tickers $TICKERS}
       - name: Warehouse summary
         run: python src/warehouse.py info
       - name: Commit updated data

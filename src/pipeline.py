@@ -1,7 +1,7 @@
 """Run the whole pipeline for one or more tickers from config.yaml.
 
     daily     prices, SEC filings, market closes, relative performance, event study, charts,
-              the current month's folder, then the data quality checks
+              the current month's folder, unexplained big moves, then the data quality checks
     monthly   a month or a range of months, plus a full refresh of relative performance and
               the event study
 
@@ -27,6 +27,7 @@ import fetch_filings
 import fetch_prices
 import quality
 import run_month
+import unexplained
 import warehouse
 from market_data import fetch_closes, save_closes
 
@@ -64,6 +65,7 @@ def daily(cfg) -> str:
     analyze.run(cfg, prices, since=(date.today() - timedelta(days=120)).isoformat())
     run_month.run(cfg, month="current", market_file=str(cfg.path("market_closes.csv")))
     warehouse.export_csvs(cfg)
+    unexplained.run(cfg)
     report = quality.run(cfg)
     print(f"{cfg.symbol} quality: {report['status'].upper()} "
           f"({report['errors']} errors, {report['warnings']} warnings)")

@@ -73,7 +73,7 @@ def test_daily_pipeline_for_another_ticker(world, symbol):
     cfg = config.get(symbol)
     assert pipeline.daily(cfg) == "pass"
 
-    for name in ["prices.csv", "market_closes.csv", "analysis.csv", "big_moves.csv", "relative_performance.csv",
+    for name in ["prices.csv", "market_closes.csv", "analysis.csv", "big_moves.csv", "relative_performance.csv", "unexplained_moves.csv",
                  "monthly_vs_peers.csv", "event_study.csv", "monthly_summary.csv", "quality_report.md"]:
         assert cfg.path(name).exists(), name
     for chart in [f"{symbol.lower()}.png", "relative_performance.png", "event_study.png"]:
