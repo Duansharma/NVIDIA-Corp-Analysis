@@ -17,13 +17,18 @@
   "realized_vol_annual_pct": 59.0,
   "big_move_days": 6,
   "total_volume": 6177950300,
-  "SMH_return_pct": -9.15,
-  "QQQ_return_pct": -7.59,
-  "SPY_return_pct": -5.57,
-  "AMD_return_pct": 2.88,
-  "AVGO_return_pct": -15.79,
-  "nvda_minus_SMH_pct": -4.08,
-  "nvda_minus_SPY_pct": -7.66,
-  "beta_vs_SPY": 2.01,
-  "corr_vs_SPY": 0.7
+  "sector": "SMH",
+  "sector_return_pct": -9.15,
+  "market_return_pct": -5.57,
+  "stock_minus_sector_pct": -4.08,
+  "stock_minus_market_pct": -7.66,
+  "beta_vs_market": 2.01,
+  "corr_vs_market": 0.7,
+  "returns": {
+    "SMH": -9.15,
+    "QQQ": -7.59,
+    "SPY": -5.57,
+    "AMD": 2.88,
+    "AVGO": -15.79
+  }
 }

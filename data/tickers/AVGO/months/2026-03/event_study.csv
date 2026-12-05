@@ -1,0 +1,3 @@
+event_date,day0,label,kind,detail,source,stock_0d_pct,abn_vs_SMH_0d_pct,abn_vs_QQQ_0d_pct,stock_3d_pct,abn_vs_SMH_3d_pct,abn_vs_QQQ_3d_pct,stock_10d_pct,abn_vs_SMH_10d_pct,abn_vs_QQQ_10d_pct,same_day_as_news
+2026-03-02,2026-03-03,8-K: Executive or director change,filing,8-K items 5.02,https://www.sec.gov/Archives/edgar/data/1730168/000119312526085656/d305325d8k.htm,-1.56,2.21,-0.49,3.66,10.01,5.03,0.78,3.12,1.57,False
+2026-03-04,2026-03-05,8-K: Earnings results; Other event,filing,"8-K items 2.02,8.01,9.01",https://www.sec.gov/Archives/edgar/data/1730168/000173016826000011/avgo-20260304.htm,4.8,5.74,5.1,7.89,8.33,8.38,0.73,1.77,3.63,False

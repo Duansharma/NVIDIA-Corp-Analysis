@@ -1,0 +1,2 @@
+event_date,day0,label,kind,detail,source,stock_0d_pct,abn_vs_SMH_0d_pct,abn_vs_QQQ_0d_pct,stock_3d_pct,abn_vs_SMH_3d_pct,abn_vs_QQQ_3d_pct,stock_10d_pct,abn_vs_SMH_10d_pct,abn_vs_QQQ_10d_pct,same_day_as_news
+2026-07-06,2026-07-06,8-K: Other event,filing,8-K items 8.01,https://www.sec.gov/Archives/edgar/data/1730168/000119312526295589/d84378d8k.htm,3.73,1.7,2.3,11.28,8.67,9.78,4.91,10.56,7.23,False
