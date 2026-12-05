@@ -1,0 +1,47 @@
+{
+  "status": "pass",
+  "errors": 0,
+  "warnings": 4,
+  "tables": {
+    "prices": {
+      "rows": 483,
+      "first": "2025-01-02",
+      "last": "2026-12-04"
+    },
+    "market_closes": {
+      "rows": 547,
+      "first": "2024-10-01",
+      "last": "2026-12-04"
+    }
+  },
+  "issues": [
+    {
+      "check": "outlier_move",
+      "severity": "warning",
+      "ticker": "AVGO (market_closes)",
+      "date": "2024-12-13",
+      "detail": "+24.4% (z 12), explained: event on record"
+    },
+    {
+      "check": "outlier_move",
+      "severity": "warning",
+      "ticker": "NVDA (market_closes)",
+      "date": "2026-11-23",
+      "detail": "+31.5% (z 12), explained: sector moved +15.0%"
+    },
+    {
+      "check": "outlier_move",
+      "severity": "warning",
+      "ticker": "AMD (market_closes)",
+      "date": "2025-04-09",
+      "detail": "+23.8% (z 10), explained: sector moved +17.2%"
+    },
+    {
+      "check": "outlier_move",
+      "severity": "warning",
+      "ticker": "AMD (market_closes)",
+      "date": "2025-10-06",
+      "detail": "+23.7% (z 10) with no event on record and no sector move; add it to the ticker's events file (config.yaml) if it is real"
+    }
+  ]
+}
