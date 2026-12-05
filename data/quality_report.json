@@ -4,14 +4,14 @@
   "warnings": 5,
   "tables": {
     "prices": {
-      "rows": 482,
+      "rows": 483,
       "first": "2025-01-02",
-      "last": "2026-12-03"
+      "last": "2026-12-04"
     },
     "market_closes": {
-      "rows": 546,
+      "rows": 547,
       "first": "2024-10-01",
-      "last": "2026-12-03"
+      "last": "2026-12-04"
     }
   },
   "issues": [
@@ -41,14 +41,14 @@
       "severity": "warning",
       "ticker": "AMD (market_closes)",
       "date": "2025-10-06",
-      "detail": "+23.7% (z 10) with no event on record and no sector move; add the event to data/events.csv if it is real"
+      "detail": "+23.7% (z 10) with no event on record and no sector move; add it to the ticker's events file (config.yaml) if it is real"
     },
     {
       "check": "outlier_move",
       "severity": "warning",
       "ticker": "AVGO (market_closes)",
       "date": "2024-12-13",
-      "detail": "+24.4% (z 12) with no event on record and no sector move; add the event to data/events.csv if it is real"
+      "detail": "+24.4% (z 12) with no event on record and no sector move; add it to the ticker's events file (config.yaml) if it is real"
     }
   ]
 }
