@@ -1,6 +1,6 @@
 # NVIDIA Corp Analysis
 
-A small data pipeline that collects NVIDIA (NVDA) daily prices and SEC filings, lines them up with major news events, and measures how much the stock is moving.
+A small data pipeline that collects daily prices and SEC filings for a stock, lines them up with major news events, and measures how much the stock is moving against its sector and the market. NVIDIA (NVDA) is the main subject; any ticker can be added in `config.yaml`, and AMD and AVGO are already configured.
 
 It started as an analysis of November 2026, one of NVIDIA's most volatile months: seven straight weekly losses, the CEO resigning and being reinstated 11 days later, a 14% one day drop on Nov 20, and a 31% one day jump on Nov 23.
 
@@ -18,7 +18,38 @@ It started as an analysis of November 2026, one of NVIDIA's most volatile months
 | Relative performance: rolling beta and correlation, monthly returns vs peers | `src/compare.py` | `data/relative_performance.csv`, `data/monthly_vs_peers.csv`, `charts/relative_performance.png` |
 | Event study: reaction to each event, raw and vs the sector | `src/event_study.py` | `data/event_study.csv`, `charts/event_study.png` |
 
-A GitHub Actions workflow (`.github/workflows/daily.yml`) runs the pipeline every weekday after the market closes and commits the updated data.
+A GitHub Actions workflow (`.github/workflows/daily.yml`) runs the pipeline every weekday after the market closes and commits the updated data. The paths above are NVDA's; other tickers write the same files to their own folders (see below).
+
+## Configuration: any ticker
+
+Everything about a stock lives in `config.yaml`: its SEC CIK, sector benchmark, peers, events file and output folders, plus the shared benchmarks (SPY for beta, SMH and QQQ for the event study), history windows and every threshold. No script hard codes a ticker.
+
+```yaml
+tracked: [NVDA]              # what the workflows run every day
+tickers:
+  AMD:
+    name: Advanced Micro Devices
+    cik: "0000002488"
+    sector: SMH
+    peers: [NVDA, AVGO]
+    events: data/tickers/AMD/events.csv
+    data_dir: data/tickers/AMD
+    charts_dir: charts/AMD
+```
+
+NVDA keeps its original locations (`data/`, `charts/`). AMD and AVGO write the same set of files to `data/tickers/<TICKER>/` and `charts/<TICKER>/`. All tickers share the one warehouse, and every table has a `ticker` column.
+
+`src/pipeline.py` runs every step for one or more tickers:
+
+```bash
+python src/pipeline.py daily                       # everything in `tracked`
+python src/pipeline.py daily --tickers AMD AVGO
+python src/pipeline.py monthly --from 2025-01 --to 2026-11 --tickers AVGO
+```
+
+Each script also takes `--ticker`, for example `python src/run_month.py --month 2026-11 --ticker AMD`. Both workflows have a `tickers` box when run by hand.
+
+**To add a stock:** add it under `tickers` with its CIK from [EDGAR](https://www.sec.gov/search-filings), create its events file (`date,short,event,source,after_close`), and run `python src/pipeline.py daily --tickers SYMBOL`. Add it to `tracked` to run it every day. The quality checks will fail on any big move the events file doesn't explain, so seed it with the stock's major days.
 
 ## Warehouse (DuckDB)
 
@@ -28,10 +59,11 @@ All data lives in a small warehouse: one Parquet file per table in `data/warehou
 |---|---|---|
 | `prices` | ticker, date | upsert: new days added, corrected days replaced |
 | `market_closes` | date, ticker | upsert, long format (one row per ticker per day) |
-| `events` | ticker, date, short | replaced from `data/events.csv` each run |
-| `filings` | accession | upsert |
+| `events` | ticker, date, short | replaced from each ticker's events file each run |
+| `filings` | accession | upsert, with the ticker it belongs to |
 | `event_study` | ticker, event_date, kind, label | replaced per ticker each run, so removed events disappear |
-| `monthly_summary` | ticker, month | upsert |
+| `monthly_summary` | ticker, month | upsert: the stock vs its sector and the market |
+| `monthly_returns` | ticker, month, symbol | upsert: every comparison symbol's return that month |
 
 Every load is idempotent: running the same load twice leaves the files byte for byte identical. The schema lives in `src/schema.py`, and a load with an unknown column fails instead of silently changing the table.
 
@@ -42,11 +74,14 @@ The CSVs in `data/` are now generated from these tables, so anything that read t
 ```bash
 python src/query.py                      # example queries
 python src/query.py --list
-python src/query.py --sql "SELECT month, month_return_pct, nvda_minus_SMH_pct FROM monthly_summary ORDER BY month DESC LIMIT 6"
+python src/query.py --ticker AMD             # the same examples for another ticker
+python src/query.py --sql "SELECT ticker, month, month_return_pct, stock_minus_sector_pct FROM monthly_summary ORDER BY month DESC LIMIT 6"
 python src/warehouse.py info             # row counts and sizes
 ```
 
-Example queries in `src/query.py` include the events ranked by how much of the move was NVIDIA specific, months where NVDA trailed the chip sector, every earnings reaction joined to its filing time, and the worst days next to SPY and SMH.
+Example queries in `src/query.py` include the events ranked by how much of the move was specific to the stock, months where it trailed its sector, every earnings reaction joined to its filing time, peer returns by month, and the worst days next to SPY and SMH.
+
+**Column names are generic** so the same tables hold every ticker: the stock's own event returns are `stock_0d_pct`, `stock_3d_pct` and `stock_10d_pct` (these were `nvda_..._pct` before), and the monthly summary has `stock_minus_sector_pct`, `stock_minus_market_pct`, `beta_vs_market` and `corr_vs_market`. Each ticker's `monthly_summary.csv` still shows every comparison symbol's return as a `{SYMBOL}_return_pct` column. Tables written before this change are converted with `python src/warehouse.py upgrade`.
 
 ## Data quality checks
 
@@ -90,7 +125,7 @@ Day 0 is the first trading day on or after the event date. Set `after_close` to 
 `src/compare.py` puts NVDA next to the chip sector (SMH), the Nasdaq 100 (QQQ), the S&P 500 (SPY), AMD and Broadcom (AVGO):
 * **Beta:** how much NVDA moves when the benchmark moves 1%, overall and on a rolling 60 trading day window
 * **Correlation:** rolling 60 day correlation with SPY and SMH, which shows when NVDA trades on its own news
-* **Monthly returns vs peers:** every ticker's monthly return, plus NVDA minus SMH and NVDA minus SPY
+* **Monthly returns vs peers:** every ticker's monthly return, plus the stock minus its sector and minus SPY
 
 ![Relative performance](charts/relative_performance.png)
 
@@ -104,12 +139,12 @@ data/months/2026-11/
   analysis.csv     daily % change, drawdown, 20 day volatility
   big_moves.csv    days moving 5% or more, matched to events.csv
   chart.png        price and daily % chart with events marked
-  summary.json     the month's headline numbers
-  relative.csv     daily returns, rolling beta and correlation vs SPY and SMH
+  summary.json     the month's headline numbers and every comparison symbol's return
+  relative.csv     daily returns, rolling beta and correlation vs the market and sector
   event_study.csv  events whose day 0 falls in the month, with abnormal returns
 data/monthly_summary.csv   one row per month: return, high, low, max drawdown,
                            best and worst day, realized volatility, big move days,
-                           peer returns, NVDA minus SMH and SPY, beta and correlation vs SPY
+                           peer returns, stock minus sector and market, beta and correlation vs SPY
 ```
 
 ```bash
@@ -117,7 +152,7 @@ python src/run_month.py --month 2026-11            # one month
 python src/run_month.py --month previous           # last full month
 python src/run_month.py --month current            # month to date
 python src/run_month.py --from 2025-01 --to 2026-11  # backfill a range (one download)
-python src/run_month.py --month 2026-11 --ticker AMD # other tickers go in data/months/AMD/
+python src/run_month.py --month 2026-11 --ticker AMD # goes to data/tickers/AMD/months/2026-11/
 ```
 
 Rerunning a month overwrites its folder and replaces its row in `monthly_summary.csv`, so there are never duplicates. The `complete` column shows whether the month had finished when it was stored.
@@ -132,19 +167,11 @@ On GitHub, this runs automatically:
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-python src/fetch_prices.py --start 2025-01-01
 export SEC_USER_AGENT="Your Name your.email@example.com"   # SEC requires this
-python src/fetch_filings.py --since 2026-01-01
-python src/analyze.py --since 2026-09-01 --threshold 5
+python src/pipeline.py daily                                # every step for every tracked ticker
 ```
 
 To try the analysis without any network access, run it on the bundled November 2026 closes:
-
-```bash
-python src/analyze.py --prices data/sample_nov2026.csv
-```
-
-Or the monthly runner on the same file:
 
 ```bash
 python src/run_month.py --month 2026-11 --prices-file data/sample_nov2026.csv

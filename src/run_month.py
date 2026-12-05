@@ -1,18 +1,20 @@
 """Run the analysis for any month (or a range of months) and store the results.
 
-Each month gets its own folder, and one summary row per month is kept in a master table:
+Each month gets its own folder under the ticker's data_dir (config.yaml), and one summary row per
+ticker and month is kept in the warehouse. For NVDA, data_dir is data/:
 
     data/months/2026-11/prices.csv      daily OHLCV for the month
     data/months/2026-11/analysis.csv    daily % change, drawdown, volatility
     data/months/2026-11/big_moves.csv   days with |move| >= threshold, matched to events
     data/months/2026-11/chart.png       price and daily % chart with events marked
-    data/months/2026-11/summary.json    the month's headline numbers
-    data/months/2026-11/relative.csv    daily returns, rolling beta and correlation vs SPY and SMH
+    data/months/2026-11/summary.json    the month's headline numbers and comparison returns
+    data/months/2026-11/relative.csv    daily returns, rolling beta and correlation vs market and sector
     data/months/2026-11/event_study.csv events whose day 0 falls in the month, with abnormal returns
-    data/monthly_summary.csv            one row per ticker and month (rerunning a month replaces its row)
+    data/monthly_summary.csv            one row per month (rerunning a month replaces its row)
 
 Usage:
     python src/run_month.py --month 2026-11
+    python src/run_month.py --month 2026-11 --ticker AMD   # data/tickers/AMD/months/2026-11/
     python src/run_month.py --month current          # month to date
     python src/run_month.py --month previous         # last full month
     python src/run_month.py --from 2025-01 --to 2026-11
@@ -28,13 +30,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import config
 from analyze import add_metrics, big_moves, load_events, plot
 from compare import beta, relative_performance
 from event_study import event_study, load_event_list
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
-SUMMARY_CSV = DATA / "monthly_summary.csv"
+SUMMARY_CSV = config.get().path("monthly_summary.csv")
 # Extra calendar days fetched before the month: gives the prior close for day 1's % change
 # and enough history to warm up the 20 day volatility.
 WARMUP_DAYS = 45
@@ -97,44 +100,65 @@ def summarize(month: pd.Period, ticker: str, full: pd.DataFrame, view: pd.DataFr
     }
 
 
-def upsert_summary(row: dict, path: Path = SUMMARY_CSV) -> pd.DataFrame:
-    """Upsert the month into the warehouse table, then write the CSV view from the table."""
+def _warehouse_root(out_root: Path) -> Path:
+    """The shared warehouse for output inside the repo's data folder; a private one anywhere else
+    (tests and scratch runs never touch the real tables)."""
     import warehouse
-    root = path.parent / "warehouse"
+    try:
+        out_root.resolve().relative_to(warehouse.WAREHOUSE.resolve().parent)
+        return warehouse.WAREHOUSE
+    except ValueError:
+        return out_root / "warehouse"
+
+
+def upsert_summary(row: dict, path: Path = SUMMARY_CSV, returns: dict | None = None,
+                   root: Path | None = None) -> pd.DataFrame:
+    """Upsert the month into the warehouse tables, then write the CSV view from them."""
+    import warehouse
+    root = root or _warehouse_root(path.parent)
     warehouse.upsert("monthly_summary", pd.DataFrame([row]), root)
-    table = warehouse.read("monthly_summary", root=root)
+    if returns:
+        warehouse.upsert("monthly_returns", pd.DataFrame(
+            [{"ticker": row["ticker"], "month": row["month"], "symbol": s, "return_pct": r}
+             for s, r in returns.items()]), root)
+    table = warehouse.monthly_summary_wide(row["ticker"], root)
     path.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(path, index=False)
     return table
 
 
-def market_stats(month: pd.Period, market: pd.DataFrame) -> dict:
-    """Each benchmark's and peer's return for the month, plus NVDA's beta and correlation vs SPY."""
+def market_stats(month: pd.Period, market: pd.DataFrame, sector: str = "SMH",
+                 market_bench: str = "SPY") -> tuple[dict, dict]:
+    """The stock (first column) against its sector and the market for the month, plus every
+    comparison symbol's return. Returns (summary fields, {symbol: return_pct})."""
+    stock = market.columns[0]
     upto = market.loc[: month.end_time]
     before = upto.loc[: month.start_time - pd.Timedelta(days=1)]
     inside = upto.loc[month.start_time:]
     if inside.empty:
-        return {}
+        return {}, {}
     base = before.iloc[-1] if not before.empty else inside.iloc[0]
-    stats = {}
-    for t in market.columns:
-        if t == "NVDA":
-            continue
-        stats[f"{t}_return_pct"] = round(float((inside[t].iloc[-1] / base[t] - 1) * 100), 2)
-    nvda_ret = float((inside["NVDA"].iloc[-1] / base["NVDA"] - 1) * 100)
-    for b in ["SMH", "SPY"]:
-        if f"{b}_return_pct" in stats:
-            stats[f"nvda_minus_{b}_pct"] = round(nvda_ret - stats[f"{b}_return_pct"], 2)
+    returns = {t: round(float((inside[t].iloc[-1] / base[t] - 1) * 100), 2)
+               for t in market.columns if t != stock}
+    stock_ret = float((inside[stock].iloc[-1] / base[stock] - 1) * 100)
+    fields = {"sector": sector if sector in returns else None,
+              "sector_return_pct": returns.get(sector), "market_return_pct": returns.get(market_bench)}
+    if sector in returns:
+        fields["stock_minus_sector_pct"] = round(stock_ret - returns[sector], 2)
+    if market_bench in returns:
+        fields["stock_minus_market_pct"] = round(stock_ret - returns[market_bench], 2)
     rets = upto.pct_change().loc[month.start_time:]
-    if "SPY" in rets and len(rets) > 2:
-        stats["beta_vs_SPY"] = round(beta(rets["NVDA"], rets["SPY"]), 2)
-        stats["corr_vs_SPY"] = round(float(rets["NVDA"].corr(rets["SPY"])), 2)
-    return stats
+    if market_bench in rets and len(rets) > 2:
+        fields["beta_vs_market"] = round(beta(rets[stock], rets[market_bench]), 2)
+        fields["corr_vs_market"] = round(float(rets[stock].corr(rets[market_bench])), 2)
+    return fields, returns
 
 
 def run_month(month: pd.Period, ticker: str, prices: pd.DataFrame, events: pd.DataFrame | None,
               threshold: float, out_root: Path = DATA, today: date | None = None,
-              market: pd.DataFrame | None = None, event_list: pd.DataFrame | None = None) -> dict | None:
+              market: pd.DataFrame | None = None, event_list: pd.DataFrame | None = None,
+              sector: str = "SMH", market_bench: str = "SPY", warehouse_root: Path | None = None) -> dict | None:
+    """out_root is the ticker's data_dir; months go in out_root/months/YYYY-MM."""
     today = today or date.today()
     full = add_metrics(prices.dropna(subset=["close"]).loc[: month.end_time])
     view = full.loc[month.start_time: month.end_time]
@@ -142,7 +166,7 @@ def run_month(month: pd.Period, ticker: str, prices: pd.DataFrame, events: pd.Da
         print(f"{ticker} {month}: no trading days in the data, skipped")
         return None
 
-    folder = out_root / "months" / str(month) if ticker == "NVDA" else out_root / "months" / ticker / str(month)
+    folder = out_root / "months" / str(month)
     folder.mkdir(parents=True, exist_ok=True)
     price_cols = [c for c in ["open", "high", "low", "close", "adj_close", "volume"] if c in view]
     view[price_cols].to_csv(folder / "prices.csv")
@@ -151,18 +175,21 @@ def run_month(month: pd.Period, ticker: str, prices: pd.DataFrame, events: pd.Da
     plot(view, events, folder / "chart.png", f"{ticker} {month.strftime('%B %Y')}: daily close and daily % change")
 
     row = summarize(month, ticker, full, view, threshold, today)
-    if market is not None and ticker == "NVDA" and not market.loc[month.start_time: month.end_time].empty:
+    returns = {}
+    if market is not None and not market.loc[month.start_time: month.end_time].empty:
         upto = market.loc[: month.end_time]
-        relative_performance(upto).loc[month.start_time:].to_csv(folder / "relative.csv")
+        relative_performance(upto, benches=[market_bench, sector]).loc[month.start_time:].to_csv(
+            folder / "relative.csv")
         if event_list is not None and not event_list.empty:
             study = event_study(upto, event_list)
             if not study.empty:
                 day0 = pd.to_datetime(study["day0"])
                 study[(day0 >= month.start_time) & (day0 <= month.end_time)].to_csv(
                     folder / "event_study.csv", index=False)
-        row.update(market_stats(month, market))
-    (folder / "summary.json").write_text(json.dumps(row, indent=2) + "\n")
-    upsert_summary(row, out_root / "monthly_summary.csv")
+        fields, returns = market_stats(month, market, sector, market_bench)
+        row.update(fields)
+    (folder / "summary.json").write_text(json.dumps({**row, "returns": returns}, indent=2) + "\n")
+    upsert_summary(row, out_root / "monthly_summary.csv", returns, warehouse_root or _warehouse_root(out_root))
     status = "" if row["complete"] else " (month to date)"
     print(f"{ticker} {month}{status}: {row['month_return_pct']:+.2f}%, "
           f"{row['big_move_days']} big move days, saved to {folder}")
@@ -174,58 +201,74 @@ def main() -> None:
     p.add_argument("--month", help="YYYY-MM, 'current' or 'previous'")
     p.add_argument("--from", dest="start", help="First month of a range, YYYY-MM")
     p.add_argument("--to", dest="end", help="Last month of a range, YYYY-MM (default: current)")
-    p.add_argument("--ticker", default="NVDA")
-    p.add_argument("--threshold", type=float, default=5.0, help="Big move cutoff in percent")
+    p.add_argument("--ticker", help="Ticker in config.yaml (default: default_ticker)")
+    p.add_argument("--threshold", type=float, default=None, help="Big move cutoff in percent")
     p.add_argument("--prices-file", help="Use a local CSV instead of downloading")
-    p.add_argument("--events", default=str(DATA / "events.csv"))
-    p.add_argument("--filings", default=str(DATA / "filings.csv"))
-    p.add_argument("--market-file", help="Saved peer closes (data/market_closes.csv) instead of downloading")
+    p.add_argument("--market-file", help="Saved closes (the ticker's market_closes.csv) instead of downloading")
     p.add_argument("--no-market", action="store_true", help="Skip the peer comparison and event study")
     args = p.parse_args()
+    cfg = config.get(args.ticker)
+    run(cfg, args.month, args.start, args.end, args.threshold, args.prices_file, args.market_file, args.no_market)
 
+
+def run(cfg, month: str | None = None, start: str | None = None, end: str | None = None,
+        threshold: float | None = None, prices_file: str | None = None, market_file: str | None = None,
+        no_market: bool = False) -> list[dict]:
+    threshold = threshold if threshold is not None else config.threshold("big_move_pct")
     today = date.today()
-    if args.month:
-        months = [parse_month(args.month, today)]
-    elif args.start:
-        months = month_range(parse_month(args.start, today), parse_month(args.end or "current", today))
+    if month:
+        months = [parse_month(month, today)]
+    elif start:
+        months = month_range(parse_month(start, today), parse_month(end or "current", today))
     else:
-        p.error("give --month or --from")
+        raise SystemExit("give --month or --from")
 
     # One download covers the whole range, so backfills don't hit the data source once per month
     fetch_start = months[0].start_time.date() - timedelta(days=WARMUP_DAYS)
     fetch_end = min(months[-1].end_time.date(), today) + timedelta(days=1)
-    prices = load_prices(args.prices_file, args.ticker, fetch_start, fetch_end)
-    events = load_events(Path(args.events)) if args.ticker == "NVDA" else None
+    prices = load_prices(prices_file, cfg.symbol, fetch_start, fetch_end)
+    events = load_events(cfg.events)
 
     market, event_list = None, None
-    if args.ticker == "NVDA" and not args.no_market:
+    if not no_market:
         try:
-            if args.market_file:
+            if market_file:
                 from market_data import load_closes
-                market = load_closes(Path(args.market_file))
-            elif not args.prices_file:
+                market = load_closes(Path(market_file))
+            elif not prices_file:
                 from market_data import fetch_closes
                 m_start = months[0].start_time.date() - timedelta(days=MARKET_WARMUP_DAYS)
-                market = fetch_closes(m_start.isoformat(), fetch_end.isoformat())
-            event_list = load_event_list(Path(args.events), Path(args.filings))
+                market = fetch_closes(m_start.isoformat(), fetch_end.isoformat(), cfg.market_tickers)
+            if market is not None:
+                market = market[[t for t in cfg.market_tickers if t in market.columns]]
+            event_list = load_event_list(cfg.events, cfg.path("filings.csv"))
         except (Exception, SystemExit) as e:  # the core monthly analysis still runs without peers
             print(f"Peer data unavailable, skipping relative performance and event study: {e}")
             market = None
 
-    # Quality gate: stop before writing anything if the downloaded data looks wrong
+    # Quality gate: stop before writing anything if the downloaded data looks wrong. The outlier check
+    # needs 20 sessions of history, so it can't judge the first weeks of this download; the daily
+    # quality check over the full warehouse history covers those.
     import quality
     gate_closes = market if market is not None else pd.DataFrame()
     issues = quality.run_checks(prices.dropna(subset=["close"]), gate_closes, events,
-                                stock=args.ticker, check_stale_feed=False)
+                                stock=cfg.symbol, sector=cfg.sector, check_stale_feed=False)
     if any(i.severity == "error" for i in issues):
-        quality.write_report(issues)
-        print(quality.REPORT_MD.read_text())
-        raise SystemExit("Data quality checks failed; nothing was saved. See data/quality_report.md")
+        cfg.ensure_dirs()
+        report_md = cfg.path("quality_report.md")
+        quality.write_report(issues, cfg.path("quality_report.json"), report_md)
+        print(report_md.read_text())
+        raise SystemExit(f"Data quality checks failed for {cfg.symbol}; nothing was saved. See {report_md}")
 
+    rows = []
     for m in months:
-        run_month(m, args.ticker, prices, events, args.threshold, today=today,
-                  market=market, event_list=event_list)
-    print(f"Summary table: {SUMMARY_CSV}")
+        row = run_month(m, cfg.symbol, prices, events, threshold, out_root=cfg.data_dir, today=today,
+                        market=market, event_list=event_list, sector=cfg.sector,
+                        market_bench=cfg.market_benchmark)
+        if row:
+            rows.append(row)
+    print(f"Summary table: {cfg.path('monthly_summary.csv')}")
+    return rows
 
 
 if __name__ == "__main__":

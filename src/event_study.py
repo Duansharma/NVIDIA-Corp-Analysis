@@ -1,18 +1,19 @@
-"""Event study: how NVDA reacted to each event, and how much of that was NVDA specific.
+"""Event study: how a stock reacted to each event, and how much of that was specific to it.
 
-For every row in data/events.csv (and every 8-K in data/filings.csv, if present):
+For every row in the ticker's events file (and every 8-K in its filings.csv, if present):
     day 0 is the first trading day on or after the event date, or the next trading day
     when the event's after_close column is true (earnings, late announcements). For 8-Ks,
     after_close comes from EDGAR's acceptance time (at or after 4:00 PM Eastern).
     Filings whose day 0 matches a news event are flagged in same_day_as_news.
     returns are measured from the close before day 0 to the close of day 0, day +3 and day +10
-    abnormal return = NVDA return minus the benchmark's return over the same window
-    (market adjusted model, against SMH for the chip sector and QQQ for the Nasdaq)
+    abnormal return = the stock's return minus the benchmark's return over the same window
+    (market adjusted model, against each of event_benchmarks in config.yaml)
 
-Writes data/event_study.csv and charts/event_study.png.
+The stock is the first column of the closes table. Writes event_study.csv and event_study.png
+to the ticker's data_dir and charts_dir.
 
 Usage:
-    python src/event_study.py
+    python src/event_study.py --ticker AMD
     python src/event_study.py --closes-file data/market_closes.csv
 """
 
@@ -25,11 +26,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from market_data import STOCK, fetch_closes, load_closes, save_closes
+import config
+from market_data import fetch_closes, load_closes, save_closes
+from schema import HORIZONS
 
-ROOT = Path(__file__).resolve().parents[1]
-HORIZONS = [0, 3, 10]
-BENCHES = ["SMH", "QQQ"]
+BENCHES = list(config.settings()["event_benchmarks"])
 
 
 def load_event_list(events_csv: Path, filings_csv: Path | None = None) -> pd.DataFrame:
@@ -59,7 +60,9 @@ def window_return(closes: pd.Series, start_pos: int, end_pos: int) -> float:
     return float((closes.iloc[end_pos] / closes.iloc[start_pos] - 1) * 100)
 
 
-def event_study(closes: pd.DataFrame, events: pd.DataFrame) -> pd.DataFrame:
+def event_study(closes: pd.DataFrame, events: pd.DataFrame, benches: list[str] | None = None) -> pd.DataFrame:
+    stock = closes.columns[0]
+    benches = benches or BENCHES
     dates = closes.index
     out = []
     for _, ev in events.iterrows():
@@ -70,10 +73,10 @@ def event_study(closes: pd.DataFrame, events: pd.DataFrame) -> pd.DataFrame:
         row = {"event_date": ev["date"].date(), "day0": dates[pos0].date(), "label": ev["label"],
                "kind": ev["kind"], "detail": ev["detail"], "source": ev["source"]}
         for h in HORIZONS:
-            nvda = window_return(closes[STOCK], pos0 - 1, pos0 + h)
-            row[f"nvda_{h}d_pct"] = nvda
-            for b in [b for b in BENCHES if b in closes]:
-                row[f"abn_vs_{b}_{h}d_pct"] = nvda - window_return(closes[b], pos0 - 1, pos0 + h)
+            ret = window_return(closes[stock], pos0 - 1, pos0 + h)
+            row[f"stock_{h}d_pct"] = ret
+            for b in [b for b in benches if b in closes and b != stock]:
+                row[f"abn_vs_{b}_{h}d_pct"] = ret - window_return(closes[b], pos0 - 1, pos0 + h)
         out.append(row)
     df = pd.DataFrame(out)
     if df.empty:
@@ -85,7 +88,7 @@ def event_study(closes: pd.DataFrame, events: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def plot(study: pd.DataFrame, out: Path) -> None:
+def plot(study: pd.DataFrame, out: Path, symbol: str = "Stock", sector: str = "SMH") -> None:
     news = study[study["kind"] == "news"] if "kind" in study else study
     if news.empty:
         return
@@ -93,9 +96,9 @@ def plot(study: pd.DataFrame, out: Path) -> None:
     x = np.arange(len(news))
     width = 0.27
     fig, ax = plt.subplots(figsize=(max(8, len(news) * 1.3), 5))
-    series = [("nvda_0d_pct", "NVDA day 0", "#2a6fdb"),
-              ("abn_vs_SMH_0d_pct", "Abnormal vs SMH, day 0", "#f0ad4e"),
-              ("abn_vs_SMH_3d_pct", "Abnormal vs SMH, days 0 to 3", "#d9534f")]
+    series = [("stock_0d_pct", f"{symbol} day 0", "#2a6fdb"),
+              (f"abn_vs_{sector}_0d_pct", f"Abnormal vs {sector}, day 0", "#f0ad4e"),
+              (f"abn_vs_{sector}_3d_pct", f"Abnormal vs {sector}, days 0 to 3", "#d9534f")]
     for i, (col, name, color) in enumerate(series):
         if col in news:
             ax.bar(x + (i - 1) * width, news[col].fillna(0), width, label=name, color=color)
@@ -103,7 +106,7 @@ def plot(study: pd.DataFrame, out: Path) -> None:
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=7)
     ax.set_ylabel("Return (%)")
-    ax.set_title("NVDA event study: raw and sector adjusted reaction")
+    ax.set_title(f"{symbol} event study: raw and sector adjusted reaction")
     ax.legend(fontsize=8)
     ax.grid(axis="y", alpha=0.3)
     fig.tight_layout()
@@ -112,26 +115,33 @@ def plot(study: pd.DataFrame, out: Path) -> None:
     plt.close(fig)
 
 
+def run(cfg, closes: pd.DataFrame) -> pd.DataFrame:
+    import warehouse
+    closes = closes[[t for t in cfg.market_tickers if t in closes.columns]]
+    study = event_study(closes, load_event_list(cfg.events, cfg.path("filings.csv")))
+    warehouse.sync_events(cfg)
+    warehouse.replace("event_study", study, cfg.symbol)
+    warehouse.export_csvs(cfg)  # event_study.csv is written from the table
+    plot(study, cfg.chart("event_study.png"), cfg.symbol, cfg.sector)
+    return study
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--ticker")
     p.add_argument("--closes-file", help="Use saved closes instead of downloading")
-    p.add_argument("--start", default="2024-10-01")
-    p.add_argument("--events", default=str(ROOT / "data" / "events.csv"))
-    p.add_argument("--filings", default=str(ROOT / "data" / "filings.csv"))
+    p.add_argument("--start", default=None)
     args = p.parse_args()
-
-    closes = load_closes(Path(args.closes_file)) if args.closes_file else save_closes(fetch_closes(args.start))
-    events = load_event_list(Path(args.events), Path(args.filings))
-    study = event_study(closes, events)
-
-    import warehouse
-    warehouse.sync_events(Path(args.events), STOCK)
-    warehouse.replace("event_study", study, STOCK)
-    warehouse.export_csvs()  # event_study.csv is written from the table
-    plot(study, ROOT / "charts" / "event_study.png")
-
-    cols = ["day0", "label"] + [c for c in study.columns if c.endswith("_pct") and ("_0d" in c or "SMH_3d" in c)]
-    print(study[cols].to_string(index=False))
+    cfg = config.get(args.ticker)
+    if args.closes_file:
+        closes = load_closes(Path(args.closes_file))
+    else:
+        start = args.start or config.settings()["history_start"]
+        closes = save_closes(fetch_closes(start, tickers=cfg.market_tickers), cfg)
+    study = run(cfg, closes)
+    if not study.empty:
+        cols = ["day0", "label"] + [c for c in study.columns if c.endswith("_pct") and "_0d" in c]
+        print(study[cols].to_string(index=False))
 
 
 if __name__ == "__main__":

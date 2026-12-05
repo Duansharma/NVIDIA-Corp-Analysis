@@ -5,6 +5,11 @@ on:
     # 22:30 UTC on weekdays, after the US market close
     - cron: "30 22 * * 1-5"
   workflow_dispatch:
+    inputs:
+      tickers:
+        description: "Tickers from config.yaml, space separated (blank means everything in `tracked`)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -29,22 +34,12 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: pytest -q
-      - run: python src/fetch_prices.py --start 2025-01-01
-      - name: Fetch SEC filings
+      - name: Run the pipeline, ending with the data quality checks
+        id: quality
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-        run: |
-          if [ -n "$SEC_USER_AGENT" ]; then python src/fetch_filings.py --since 2026-01-01; fi
-      - run: python src/analyze.py --since 2026-09-01
-      - name: Relative performance vs SMH, QQQ, SPY, AMD, AVGO
-        run: python src/compare.py --start 2024-10-01
-      - name: Event study
-        run: python src/event_study.py --closes-file data/market_closes.csv
-      - name: Refresh the current month's folder
-        run: python src/run_month.py --month current --market-file data/market_closes.csv
-      - name: Data quality checks
-        id: quality
-        run: python src/quality.py
+          TICKERS: ${{ inputs.tickers }}
+        run: python src/pipeline.py daily ${TICKERS:+--tickers $TICKERS}
       - name: Warehouse summary
         run: python src/warehouse.py info
       - name: Commit updated data
@@ -53,18 +48,19 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data charts
           git diff --cached --quiet && echo "No changes" && exit 0
-          git commit -m "Daily data refresh"
+          git commit -m "Daily data refresh${{ inputs.tickers && format(' ({0})', inputs.tickers) || '' }}"
           git pull --rebase && git push
       - name: Open an issue when quality checks fail
-        if: failure() && (steps.quality.outcome == 'failure' || steps.run.outcome == 'failure')
+        if: failure() && steps.quality.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          [ -f data/quality_report.md ] || exit 0
-          grep -q "FAIL" data/quality_report.md || exit 0
+          failed=$(grep -l "Status: FAIL" data/quality_report.md data/tickers/*/quality_report.md 2>/dev/null || true)
+          [ -n "$failed" ] || exit 0
           gh label create data-quality --color B60205 --description "Data quality check failed" --force
-          body="$(printf 'Quality checks failed in [%s run](%s). Nothing from this run was saved.\n\n' "${{ github.workflow }}" "$RUN_URL"; cat data/quality_report.md)"
+          body="$(printf 'Quality checks failed in [%s run](%s). Nothing from this run was saved.\n' "${{ github.workflow }}" "$RUN_URL"
+                  for f in $failed; do printf '\n### %s\n\n' "$f"; cat "$f"; done)"
           existing=$(gh issue list --label data-quality --state open --json number --jq '.[0].number')
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body "$body"

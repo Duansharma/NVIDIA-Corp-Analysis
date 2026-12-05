@@ -1,10 +1,10 @@
 """Compute daily moves, drawdown and volatility, flag big days, and chart them with events.
 
-Reads data/prices.csv (from fetch_prices.py) and data/events.csv (hand curated).
-Writes data/analysis.csv, data/big_moves.csv and charts/nvda.png.
+Reads the ticker's prices.csv and events file, and writes analysis.csv, big_moves.csv and
+<ticker>.png to its data_dir and charts_dir (config.yaml).
 
 Usage:
-    python src/analyze.py --threshold 5
+    python src/analyze.py --ticker AMD --since 2026-09-01
 """
 
 import argparse
@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+import config
 
 
 def add_metrics(prices: pd.DataFrame, vol_window: int = 20) -> pd.DataFrame:
@@ -69,30 +69,29 @@ def load_events(path: Path) -> pd.DataFrame | None:
     return ev
 
 
+def run(cfg, prices: pd.DataFrame, since: str | None = None, threshold: float | None = None) -> pd.DataFrame:
+    threshold = threshold if threshold is not None else config.threshold("big_move_pct")
+    events = load_events(cfg.events)
+    df = add_metrics(prices)
+    view = df.loc[since:] if since else df
+    cfg.ensure_dirs()
+    df.to_csv(cfg.path("analysis.csv"))
+    moves = big_moves(view, events, threshold)
+    moves.to_csv(cfg.path("big_moves.csv"))
+    plot(view, events, cfg.chart(f"{cfg.symbol.lower()}.png"), f"{cfg.symbol} daily close and daily % change")
+    return moves
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--prices", default=str(ROOT / "data" / "prices.csv"))
-    p.add_argument("--events", default=str(ROOT / "data" / "events.csv"))
-    p.add_argument("--threshold", type=float, default=5.0, help="Flag days with |move| >= this percent")
+    p.add_argument("--ticker")
+    p.add_argument("--threshold", type=float, default=None, help="Flag days with |move| >= this percent")
     p.add_argument("--since", default=None, help="Only chart from this date, YYYY-MM-DD")
     args = p.parse_args()
-
-    prices = pd.read_csv(args.prices, index_col="date", parse_dates=True)
-    events = load_events(Path(args.events))
-    df = add_metrics(prices)
-    view = df.loc[args.since:] if args.since else df
-
-    df.to_csv(ROOT / "data" / "analysis.csv")
-    moves = big_moves(view, events, args.threshold)
-    moves.to_csv(ROOT / "data" / "big_moves.csv")
-    plot(view, events, ROOT / "charts" / "nvda.png", "NVDA daily close and daily % change")
-
-    last = df.iloc[-1]
-    print(f"Last close: {last['close']:.2f} ({df.index[-1].date()})")
-    print(f"Drawdown from high: {last['drawdown_pct']:.1f}%")
-    vol = last["vol_annual_pct"]
-    print("20 day annualized volatility: " + ("not enough data" if pd.isna(vol) else f"{vol:.0f}%"))
-    print(f"\nDays with |move| >= {args.threshold}%:")
+    cfg = config.get(args.ticker)
+    prices = pd.read_csv(cfg.path("prices.csv"), index_col="date", parse_dates=True)
+    moves = run(cfg, prices, args.since, args.threshold)
+    print(f"{cfg.symbol}: last close {prices['close'].iloc[-1]:.2f} ({prices.index[-1].date()})")
     print(moves.round(2).to_string())
 
 

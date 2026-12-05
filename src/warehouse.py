@@ -7,9 +7,9 @@ byte for byte identical and git records no change, and a run that adds a day onl
 that changed. DuckDB queries the Parquet files directly, so nothing is lost.
 
 Usage:
-    python src/warehouse.py migrate      # load the existing CSVs into the warehouse (one time)
-    python src/warehouse.py export       # regenerate the legacy CSVs from the tables
-    python src/warehouse.py info         # row counts and date ranges per table
+    python src/warehouse.py export --ticker AMD   # regenerate a ticker's CSVs from the tables
+    python src/warehouse.py info                  # row counts and sizes per table
+    python src/warehouse.py upgrade               # convert tables written before config.yaml (one time)
 """
 
 import argparse
@@ -25,7 +25,8 @@ DATA = ROOT / "data"
 WAREHOUSE = DATA / "warehouse"
 
 
-def table_path(name: str, root: Path = WAREHOUSE) -> Path:
+def table_path(name: str, root: Path | None = None) -> Path:
+    root = root or WAREHOUSE
     return root / f"{name}.parquet"
 
 
@@ -45,7 +46,7 @@ def _load_into(con: duckdb.DuckDBPyConnection, table: Table, root: Path) -> None
     con.execute(table.ddl())
     path = table_path(table.name, root)
     if path.exists():
-        con.execute(f'INSERT INTO "{table.name}" SELECT * FROM read_parquet(?)', [str(path)])
+        con.execute(f'INSERT INTO "{table.name}" BY NAME SELECT * FROM read_parquet(?)', [str(path)])
 
 
 def _write(con: duckdb.DuckDBPyConnection, table: Table, root: Path) -> int:
@@ -82,9 +83,10 @@ def _drop_unchanged(table: Table, incoming: pd.DataFrame, root: Path) -> pd.Data
     return incoming[changed.to_numpy()]
 
 
-def upsert(name: str, df: pd.DataFrame, root: Path = WAREHOUSE) -> int:
+def upsert(name: str, df: pd.DataFrame, root: Path | None = None) -> int:
     """Insert rows; a row whose key already exists replaces the old one. Running it twice changes nothing.
     Tables with a tolerance keep the stored row when the new values differ by less than it."""
+    root = root or WAREHOUSE
     table = TABLES[name]
     incoming = _align(table, df).drop_duplicates(subset=list(table.key), keep="last")
     incoming = _drop_unchanged(table, incoming, root)
@@ -95,8 +97,9 @@ def upsert(name: str, df: pd.DataFrame, root: Path = WAREHOUSE) -> int:
         return _write(con, table, root)
 
 
-def replace(name: str, df: pd.DataFrame, ticker: str, root: Path = WAREHOUSE) -> int:
+def replace(name: str, df: pd.DataFrame, ticker: str, root: Path | None = None) -> int:
     """Delete every row for the ticker, then insert the new rows (for tables recomputed in full)."""
+    root = root or WAREHOUSE
     table = TABLES[name]
     incoming = _align(table, df.assign(ticker=ticker)).drop_duplicates(subset=list(table.key), keep="last")
     with duckdb.connect() as con:
@@ -107,8 +110,9 @@ def replace(name: str, df: pd.DataFrame, ticker: str, root: Path = WAREHOUSE) ->
         return _write(con, table, root)
 
 
-def delete_where(name: str, where: str, params: list | None = None, root: Path = WAREHOUSE) -> int:
+def delete_where(name: str, where: str, params: list | None = None, root: Path | None = None) -> int:
     """Delete matching rows, for example data that should never have been stored."""
+    root = root or WAREHOUSE
     table = TABLES[name]
     with duckdb.connect() as con:
         _load_into(con, table, root)
@@ -118,7 +122,8 @@ def delete_where(name: str, where: str, params: list | None = None, root: Path =
         return removed
 
 
-def read(name: str, where: str = "", params: list | None = None, root: Path = WAREHOUSE) -> pd.DataFrame:
+def read(name: str, where: str = "", params: list | None = None, root: Path | None = None) -> pd.DataFrame:
+    root = root or WAREHOUSE
     path = table_path(name, root)
     if not path.exists():
         return pd.DataFrame(columns=list(TABLES[name].columns))
@@ -128,8 +133,9 @@ def read(name: str, where: str = "", params: list | None = None, root: Path = WA
         return con.execute(sql, [str(path)] + (params or [])).df()
 
 
-def connect(root: Path = WAREHOUSE) -> duckdb.DuckDBPyConnection:
+def connect(root: Path | None = None) -> duckdb.DuckDBPyConnection:
     """An in-memory DuckDB connection with a view per table, for ad hoc SQL."""
+    root = root or WAREHOUSE
     con = duckdb.connect()
     for name in TABLES:
         path = table_path(name, root)
@@ -138,18 +144,22 @@ def connect(root: Path = WAREHOUSE) -> duckdb.DuckDBPyConnection:
     return con
 
 
-# Legacy CSV views of the tables, so existing scripts, charts and readers keep working
+# CSV views of the tables, written to each ticker's data_dir, so scripts and readers keep working
 
-def prices_wide(ticker: str = "NVDA", root: Path = WAREHOUSE) -> pd.DataFrame:
+def prices_wide(ticker: str, root: Path | None = None) -> pd.DataFrame:
+    root = root or WAREHOUSE
     df = read("prices", "ticker = ?", [ticker], root).drop(columns="ticker")
     df["date"] = pd.to_datetime(df["date"])
     return df.set_index("date")
 
 
-def closes_wide(root: Path = WAREHOUSE, tickers: list[str] | None = None) -> pd.DataFrame:
+def closes_wide(root: Path | None = None, tickers: list[str] | None = None) -> pd.DataFrame:
+    root = root or WAREHOUSE
     df = read("market_closes", root=root)
     if df.empty:
         return pd.DataFrame()
+    if tickers:
+        df = df[df["ticker"].isin(tickers)]
     wide = df.pivot(index="date", columns="ticker", values="close")
     wide.index = pd.to_datetime(wide.index)
     wide.index.name = "date"
@@ -163,85 +173,141 @@ def closes_long(closes: pd.DataFrame) -> pd.DataFrame:
     return long.dropna(subset=["close"])
 
 
-def export_csvs(root: Path = WAREHOUSE, data: Path = DATA) -> list[str]:
+FILINGS_CSV_COLUMNS = ["filing_date", "accepted_time_et", "after_close", "form", "items", "item_names",
+                       "description", "accession", "url"]
+
+
+def monthly_summary_wide(ticker: str, root: Path | None = None) -> pd.DataFrame:
+    """The summary rows for one ticker, with each comparison symbol's return as a {SYMBOL}_return_pct column."""
+    root = root or WAREHOUSE
+    summary = read("monthly_summary", "ticker = ?", [ticker], root)
+    returns = read("monthly_returns", "ticker = ?", [ticker], root)
+    if summary.empty or returns.empty:
+        return summary
+    wide = returns.pivot(index="month", columns="symbol", values="return_pct")
+    wide.columns = [f"{c}_return_pct" for c in wide.columns]
+    out = summary.merge(wide, left_on="month", right_index=True, how="left")
+    core = [c for c in summary.columns if c not in ("sector_return_pct", "market_return_pct",
+            "stock_minus_sector_pct", "stock_minus_market_pct", "beta_vs_market", "corr_vs_market")]
+    tail = ["sector_return_pct", "market_return_pct", "stock_minus_sector_pct", "stock_minus_market_pct",
+            "beta_vs_market", "corr_vs_market"]
+    return out[core + list(wide.columns) + tail]
+
+
+def export_csvs(cfg, root: Path | None = None) -> list[str]:
+    """Write the ticker's CSV views into its data_dir."""
+    root = root or WAREHOUSE
+    cfg.ensure_dirs()
     written = []
+
+    def save(df: pd.DataFrame, name: str, index: bool = False) -> None:
+        if not df.empty:
+            df.to_csv(cfg.path(name), index=index)
+            written.append(name)
+
     if table_path("prices", root).exists():
-        prices_wide("NVDA", root).to_csv(data / "prices.csv")
-        written.append("prices.csv")
+        save(prices_wide(cfg.symbol, root), "prices.csv", index=True)
     if table_path("market_closes", root).exists():
-        from market_data import TICKERS
-        closes_wide(root, TICKERS).round(4).to_csv(data / "market_closes.csv")
-        written.append("market_closes.csv")
+        save(closes_wide(root, cfg.market_tickers).round(4), "market_closes.csv", index=True)
     if table_path("filings", root).exists():
-        cols = ["filing_date", "accepted_time_et", "after_close", "form", "items", "item_names",
-                "description", "accession", "url"]
-        read("filings", root=root).sort_values("filing_date")[cols].to_csv(data / "filings.csv", index=False)
-        written.append("filings.csv")
+        f = read("filings", "ticker = ?", [cfg.symbol], root)
+        save(f.sort_values("filing_date")[FILINGS_CSV_COLUMNS] if not f.empty else f, "filings.csv")
     if table_path("event_study", root).exists():
-        es = read("event_study", "ticker = 'NVDA'", root=root).drop(columns="ticker")
-        es.sort_values(["day0", "kind"], ascending=[True, False]).to_csv(data / "event_study.csv", index=False)
-        written.append("event_study.csv")
+        es = read("event_study", "ticker = ?", [cfg.symbol], root).drop(columns="ticker")
+        save(es.sort_values(["day0", "kind"], ascending=[True, False]) if not es.empty else es, "event_study.csv")
     if table_path("monthly_summary", root).exists():
-        read("monthly_summary", root=root).to_csv(data / "monthly_summary.csv", index=False)
-        written.append("monthly_summary.csv")
+        save(monthly_summary_wide(cfg.symbol, root), "monthly_summary.csv")
     return written
 
 
-def sync_events(events_csv: Path = DATA / "events.csv", ticker: str = "NVDA", root: Path = WAREHOUSE) -> int:
-    if not events_csv.exists():
+def sync_events(cfg, root: Path | None = None) -> int:
+    """Replace the ticker's rows in the events table with its events file."""
+    root = root or WAREHOUSE
+    if not cfg.events.exists():
         return 0
-    ev = pd.read_csv(events_csv, parse_dates=["date"])
-    ev["date"] = ev["date"].dt.date
+    ev = pd.read_csv(cfg.events)
+    ev["date"] = pd.to_datetime(ev["date"]).dt.date  # works for an empty file too
     if "after_close" not in ev:
         ev["after_close"] = False
     ev["after_close"] = ev["after_close"].astype(str).str.lower().isin(["true", "1", "yes"])
-    return replace("events", ev, ticker, root)
+    return replace("events", ev, cfg.symbol, root)
 
 
-def migrate(data: Path = DATA, root: Path = WAREHOUSE) -> dict:
-    """Load the existing CSV outputs into the warehouse. Safe to run more than once."""
-    counts = {}
-    if (data / "prices.csv").exists():
-        p = pd.read_csv(data / "prices.csv", parse_dates=["date"])
-        p["date"] = p["date"].dt.date
-        counts["prices"] = upsert("prices", p.assign(ticker="NVDA"), root)
-    if (data / "market_closes.csv").exists():
-        mc = pd.read_csv(data / "market_closes.csv", index_col="date", parse_dates=True)
-        counts["market_closes"] = upsert("market_closes", closes_long(mc), root)
-    counts["events"] = sync_events(data / "events.csv", "NVDA", root)
-    if (data / "filings.csv").exists():
-        f = pd.read_csv(data / "filings.csv", dtype={"items": str, "item_names": str, "accepted_time_et": str})
-        f["filing_date"] = pd.to_datetime(f["filing_date"]).dt.date
-        counts["filings"] = upsert("filings", f, root)
-    if (data / "event_study.csv").exists():
-        es = pd.read_csv(data / "event_study.csv", parse_dates=["event_date", "day0"])
-        es["event_date"], es["day0"] = es["event_date"].dt.date, es["day0"].dt.date
-        counts["event_study"] = replace("event_study", es, "NVDA", root)
-    if (data / "monthly_summary.csv").exists():
-        ms = pd.read_csv(data / "monthly_summary.csv", dtype={"month": str})
-        counts["monthly_summary"] = upsert("monthly_summary", ms, root)
-    return counts
+# One time upgrade of tables written before config.yaml existed (NVDA only, NVDA specific column names)
+LEGACY_EVENT_RENAMES = {f"nvda_{h}d_pct": f"stock_{h}d_pct" for h in (0, 3, 10)}
 
 
-def info(root: Path = WAREHOUSE) -> pd.DataFrame:
+def upgrade(root: Path | None = None, legacy_ticker: str | None = None) -> list[str]:
+    """Convert legacy tables in place. Safe to run more than once: tables already upgraded are skipped."""
+    root = root or WAREHOUSE
+    import config
+    legacy_ticker = legacy_ticker or config.get().symbol
+    done = []
+    with duckdb.connect() as con:
+        def cols(name):
+            path = table_path(name, root)
+            return [r[0] for r in con.execute("DESCRIBE SELECT * FROM read_parquet(?)", [str(path)]).fetchall()] \
+                if path.exists() else []
+
+        fc = cols("filings")
+        if fc and "ticker" not in fc:
+            df = con.execute("SELECT * FROM read_parquet(?)", [str(table_path("filings", root))]).df()
+            table_path("filings", root).unlink()
+            upsert("filings", df.assign(ticker=legacy_ticker), root)
+            done.append("filings: added ticker")
+
+        ec = cols("event_study")
+        if any(c in ec for c in LEGACY_EVENT_RENAMES):
+            df = con.execute("SELECT * FROM read_parquet(?)", [str(table_path("event_study", root))]).df()
+            table_path("event_study", root).unlink()
+            df = df.rename(columns=LEGACY_EVENT_RENAMES)
+            for t, part in df.groupby("ticker"):
+                replace("event_study", part, t, root)
+            done.append("event_study: nvda_ columns renamed to stock_")
+
+        mc = cols("monthly_summary")
+        if "nvda_minus_SMH_pct" in mc:
+            df = con.execute("SELECT * FROM read_parquet(?)", [str(table_path("monthly_summary", root))]).df()
+            symbols = [c[:-len("_return_pct")] for c in df.columns
+                       if c.endswith("_return_pct") and c != "month_return_pct"]
+            returns = df.melt(id_vars=["ticker", "month"], value_vars=[f"{s}_return_pct" for s in symbols],
+                              var_name="symbol", value_name="return_pct").dropna(subset=["return_pct"])
+            returns["symbol"] = returns["symbol"].str.replace("_return_pct", "", regex=False)
+            df = df.assign(sector="SMH", sector_return_pct=df["SMH_return_pct"],
+                           market_return_pct=df["SPY_return_pct"]).rename(columns={
+                "nvda_minus_SMH_pct": "stock_minus_sector_pct", "nvda_minus_SPY_pct": "stock_minus_market_pct",
+                "beta_vs_SPY": "beta_vs_market", "corr_vs_SPY": "corr_vs_market"})
+            df = df.drop(columns=[f"{s}_return_pct" for s in symbols])
+            df.loc[df["sector_return_pct"].isna(), "sector"] = None
+            table_path("monthly_summary", root).unlink()
+            upsert("monthly_summary", df, root)
+            upsert("monthly_returns", returns, root)
+            done.append("monthly_summary: split peer returns into monthly_returns")
+    return done
+
+
+def info(root: Path | None = None) -> pd.DataFrame:
+    root = root or WAREHOUSE
     rows = []
     for name, t in TABLES.items():
         path = table_path(name, root)
-        n = len(read(name, root=root)) if path.exists() else 0
-        size = path.stat().st_size if path.exists() else 0
-        rows.append({"table": name, "rows": n, "kb": round(size / 1024, 1), "key": ", ".join(t.key),
-                     "mode": t.mode})
+        df = read(name, root=root) if path.exists() else pd.DataFrame()
+        tickers = ", ".join(sorted(df["ticker"].dropna().unique())) if "ticker" in df and not df.empty else ""
+        rows.append({"table": name, "rows": len(df), "kb": round(path.stat().st_size / 1024, 1) if path.exists() else 0,
+                     "tickers": tickers, "key": ", ".join(t.key), "mode": t.mode})
     return pd.DataFrame(rows)
 
 
 def main() -> None:
+    import config
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["migrate", "export", "info"])
+    p.add_argument("command", choices=["export", "info", "upgrade"])
+    p.add_argument("--ticker", help="Ticker in config.yaml (default: default_ticker)")
     args = p.parse_args()
-    if args.command == "migrate":
-        print(migrate())
+    if args.command == "upgrade":
+        print(upgrade() or "Nothing to upgrade")
     elif args.command == "export":
-        print("Wrote", ", ".join(export_csvs()))
+        print("Wrote", ", ".join(export_csvs(config.get(args.ticker))))
     print(info().to_string(index=False))
 
 

@@ -1,20 +1,20 @@
-"""Download daily NVDA price history and save it to data/prices.csv.
+"""Download a ticker's daily price history into the warehouse and its prices.csv.
 
 Usage:
-    python src/fetch_prices.py --start 2026-10-01
-    python src/fetch_prices.py --ticker AMD --start 2026-01-01 --out data/amd.csv
+    python src/fetch_prices.py                  # default ticker from config.yaml
+    python src/fetch_prices.py --ticker AMD --start 2026-01-01
 """
 
 import argparse
 from pathlib import Path
 
 import pandas as pd
-import yfinance as yf
 
-ROOT = Path(__file__).resolve().parents[1]
+import config
 
 
 def fetch_prices(ticker: str, start: str, end: str | None = None) -> pd.DataFrame:
+    import yfinance as yf  # imported here so the rest of the pipeline works offline
     df = yf.download(ticker, start=start, end=end, interval="1d",
                      auto_adjust=False, progress=False)
     if df.empty:
@@ -32,27 +32,32 @@ def fetch_prices(ticker: str, start: str, end: str | None = None) -> pd.DataFram
     return df[["open", "high", "low", "close", "adj_close", "volume"]]
 
 
-def main() -> None:
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--ticker", default="NVDA")
-    p.add_argument("--start", default="2025-01-01")
-    p.add_argument("--end", default=None, help="Exclusive end date, YYYY-MM-DD")
-    p.add_argument("--out", default=str(ROOT / "data" / "prices.csv"))
-    args = p.parse_args()
-
-    df = fetch_prices(args.ticker, args.start, args.end)
+def run(cfg, start: str | None = None, end: str | None = None) -> pd.DataFrame:
     import warehouse
+    df = fetch_prices(cfg.symbol, start or config.settings()["prices_start"], end)
     rows = df.reset_index()
     rows["date"] = pd.to_datetime(rows["date"]).dt.date
     # Yahoo recomputes adjusted prices slightly every day; 4 decimals stops that noise from
     # rewriting hundreds of unchanged rows on each run
     price_cols = ["open", "high", "low", "close", "adj_close"]
     rows[price_cols] = rows[price_cols].round(4)
-    warehouse.upsert("prices", rows.assign(ticker=args.ticker))
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    warehouse.prices_wide(args.ticker).to_csv(out)  # CSV view of the warehouse table
-    print(f"Saved {len(df)} rows for {args.ticker} to {out} (last close {df['close'].iloc[-1]:.2f} on {df.index[-1].date()})")
+    warehouse.upsert("prices", rows.assign(ticker=cfg.symbol))
+    cfg.ensure_dirs()
+    full = warehouse.prices_wide(cfg.symbol)
+    full.to_csv(cfg.path("prices.csv"))  # CSV view of the warehouse table
+    return full
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--ticker")
+    p.add_argument("--start", default=None)
+    p.add_argument("--end", default=None, help="Exclusive end date, YYYY-MM-DD")
+    args = p.parse_args()
+    cfg = config.get(args.ticker)
+    df = run(cfg, args.start, args.end)
+    print(f"Saved {len(df)} rows for {cfg.symbol} to {cfg.path('prices.csv')} "
+          f"(last close {df['close'].iloc[-1]:.2f} on {df.index[-1].date()})")
 
 
 if __name__ == "__main__":

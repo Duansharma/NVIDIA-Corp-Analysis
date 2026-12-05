@@ -4,6 +4,7 @@ Uses synthetic closes built so the right answers are known in advance:
 NVDA's daily return is exactly 2x SMH's, except on 2026-11-10 when NVDA jumps 10% while SMH is flat.
 """
 
+import json
 import sys
 from datetime import date
 from pathlib import Path
@@ -75,7 +76,7 @@ def test_event_study_abnormal_return(market, events):
     assert len(study) == 3  # the future event is dropped
     assert str(study[study["label"] == "Earnings"].iloc[0]["day0"]) == "2026-11-18"
     jump = study[study["label"] == "Jump"].iloc[0]
-    assert jump["nvda_0d_pct"] == pytest.approx(10.0, abs=0.01)
+    assert jump["stock_0d_pct"] == pytest.approx(10.0, abs=0.01)
     assert jump["abn_vs_SMH_0d_pct"] == pytest.approx(10.0, abs=0.01)  # SMH flat that day
     weekend = study[study["label"] == "Weekend"].iloc[0]
     assert str(weekend["day0"]) == "2026-11-09"
@@ -85,8 +86,8 @@ def test_event_near_data_end_has_blank_long_window(market, events):
     late = events.copy()
     late.loc[0, "date"] = pd.Timestamp("2026-11-24")
     study = event_study(market, late.iloc[[0]])
-    assert not np.isnan(study.loc[0, "nvda_3d_pct"])
-    assert np.isnan(study.loc[0, "nvda_10d_pct"])
+    assert not np.isnan(study.loc[0, "stock_3d_pct"])
+    assert np.isnan(study.loc[0, "stock_10d_pct"])
 
 
 def test_run_month_writes_peer_outputs(market, events, tmp_path):
@@ -97,7 +98,13 @@ def test_run_month_writes_peer_outputs(market, events, tmp_path):
     assert (folder / "relative.csv").exists()
     study = pd.read_csv(folder / "event_study.csv")
     assert set(study["label"]) == {"Jump", "Weekend", "Earnings"}
-    assert row["nvda_minus_SMH_pct"] == pytest.approx(market_stats(pd.Period("2026-11"), market)["nvda_minus_SMH_pct"])
-    assert "beta_vs_SPY" in row and "AMD_return_pct" in row
+    fields, returns = market_stats(pd.Period("2026-11"), market)
+    assert row["stock_minus_sector_pct"] == pytest.approx(fields["stock_minus_sector_pct"])
+    assert row["sector"] == "SMH" and "beta_vs_market" in row
+    assert set(returns) == {"SMH", "QQQ", "SPY", "AMD", "AVGO"}
+    saved = json.loads((folder / "summary.json").read_text())
+    assert saved["returns"]["AMD"] == returns["AMD"]
     summary = pd.read_csv(tmp_path / "monthly_summary.csv")
-    assert "nvda_minus_SMH_pct" in summary.columns
+    # the CSV view pivots the comparison returns back into columns
+    for col in ["stock_minus_sector_pct", "SMH_return_pct", "AMD_return_pct", "beta_vs_market"]:
+        assert col in summary.columns

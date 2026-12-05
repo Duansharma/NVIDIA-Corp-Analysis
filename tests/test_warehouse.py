@@ -46,7 +46,7 @@ def test_tickers_are_kept_apart(tmp_path):
 def test_replace_drops_stale_rows_for_that_ticker_only(tmp_path):
     def study(labels):
         return pd.DataFrame({"event_date": date(2026, 11, 20), "day0": date(2026, 11, 20),
-                             "label": labels, "kind": "news", "nvda_0d_pct": 1.0})
+                             "label": labels, "kind": "news", "stock_0d_pct": 1.0})
     warehouse.replace("event_study", study(["A", "B"]), "NVDA", tmp_path)
     warehouse.replace("event_study", study(["X"]), "AMD", tmp_path)
     warehouse.replace("event_study", study(["A"]), "NVDA", tmp_path)  # B was removed from the event log
@@ -63,7 +63,7 @@ def test_missing_columns_become_null(tmp_path):
     warehouse.upsert("monthly_summary", pd.DataFrame([{"ticker": "NVDA", "month": "2026-11",
                                                        "month_return_pct": -26.46}]), tmp_path)
     row = warehouse.read("monthly_summary", root=tmp_path).iloc[0]
-    assert row["month_return_pct"] == -26.46 and pd.isna(row["beta_vs_SPY"])
+    assert row["month_return_pct"] == -26.46 and pd.isna(row["beta_vs_market"])
 
 
 def test_closes_round_trip_and_sql(tmp_path):
@@ -78,22 +78,37 @@ def test_closes_round_trip_and_sql(tmp_path):
     assert ret == pytest.approx(0.10)
 
 
-def test_migrate_then_export_reproduces_csvs(tmp_path):
-    """The real repo CSVs survive a trip through the warehouse unchanged."""
-    repo_data = Path(__file__).resolve().parents[1] / "data"
-    if not (repo_data / "monthly_summary.csv").exists():
-        pytest.skip("no stored data yet")
-    data = tmp_path / "data"
-    data.mkdir()
-    for name in ["prices", "market_closes", "events", "filings", "event_study", "monthly_summary"]:
-        if (repo_data / f"{name}.csv").exists():
-            (data / f"{name}.csv").write_bytes((repo_data / f"{name}.csv").read_bytes())
-    root = tmp_path / "warehouse"
-    warehouse.migrate(data, root)
-    originals = {f: pd.read_csv(data / f) for f in ["prices.csv", "filings.csv", "monthly_summary.csv"]}
-    warehouse.export_csvs(root, data)
-    for f, original in originals.items():
-        pd.testing.assert_frame_equal(pd.read_csv(data / f), original, check_dtype=False)
+def test_upgrade_converts_legacy_tables(tmp_path):
+    """Tables written before config.yaml (NVDA specific columns) convert in place, once."""
+    import duckdb
+    legacy = {
+        "filings": pd.DataFrame({"accession": ["a1"], "filing_date": [date(2026, 11, 17)], "form": ["8-K"]}),
+        "event_study": pd.DataFrame({"ticker": ["NVDA"], "event_date": [date(2026, 11, 23)],
+                                     "day0": [date(2026, 11, 23)], "label": ["Huang reinstated"],
+                                     "kind": ["news"], "nvda_0d_pct": [31.48], "abn_vs_SMH_0d_pct": [16.45]}),
+        "monthly_summary": pd.DataFrame({"ticker": ["NVDA"], "month": ["2026-11"], "month_return_pct": [-25.45],
+                                         "SMH_return_pct": [-14.02], "SPY_return_pct": [-3.02],
+                                         "AMD_return_pct": [-15.26], "nvda_minus_SMH_pct": [-11.43],
+                                         "nvda_minus_SPY_pct": [-22.43], "beta_vs_SPY": [3.28],
+                                         "corr_vs_SPY": [0.7]}),
+    }
+    with duckdb.connect() as con:
+        for name, df in legacy.items():
+            con.register("df", df)
+            con.execute(f"COPY df TO '{warehouse.table_path(name, tmp_path)}' (FORMAT parquet)")
+            con.unregister("df")
+    done = warehouse.upgrade(tmp_path, "NVDA")
+    assert len(done) == 3
+    assert warehouse.upgrade(tmp_path, "NVDA") == []               # second run does nothing
+    assert warehouse.read("filings", root=tmp_path)["ticker"].tolist() == ["NVDA"]
+    assert warehouse.read("event_study", root=tmp_path)["stock_0d_pct"].tolist() == [31.48]
+    s = warehouse.read("monthly_summary", root=tmp_path).iloc[0]
+    assert (s["sector"], s["sector_return_pct"], s["stock_minus_sector_pct"], s["beta_vs_market"]) == \
+        ("SMH", -14.02, -11.43, 3.28)
+    r = warehouse.read("monthly_returns", root=tmp_path).set_index("symbol")["return_pct"]
+    assert r.to_dict() == {"AMD": -15.26, "SMH": -14.02, "SPY": -3.02}
+    wide = warehouse.monthly_summary_wide("NVDA", tmp_path)
+    assert wide.loc[0, "AMD_return_pct"] == -15.26
 
 
 def test_every_table_has_a_key_in_its_columns():

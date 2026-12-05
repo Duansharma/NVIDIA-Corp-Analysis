@@ -29,6 +29,19 @@ class Table:
 
 
 PCT = "DOUBLE"
+HORIZONS = (0, 3, 10)
+
+
+def _event_columns() -> list[str]:
+    from config import settings
+    cols = []
+    for h in HORIZONS:
+        cols.append(f"stock_{h}d_pct")
+        cols += [f"abn_vs_{b}_{h}d_pct" for b in settings()["event_benchmarks"]]
+    return cols
+
+
+EVENT_COLUMNS = _event_columns()
 
 TABLES: dict[str, Table] = {t.name: t for t in [
     Table(
@@ -56,7 +69,7 @@ TABLES: dict[str, Table] = {t.name: t for t in [
     ),
     Table(
         "filings",
-        {"accession": "VARCHAR", "filing_date": "DATE", "accepted_time_et": "VARCHAR",
+        {"accession": "VARCHAR", "ticker": "VARCHAR", "filing_date": "DATE", "accepted_time_et": "VARCHAR",
          "after_close": "BOOLEAN", "form": "VARCHAR", "items": "VARCHAR", "item_names": "VARCHAR",
          "description": "VARCHAR", "url": "VARCHAR"},
         key=("accession",),
@@ -66,13 +79,11 @@ TABLES: dict[str, Table] = {t.name: t for t in [
         "event_study",
         {"ticker": "VARCHAR", "event_date": "DATE", "day0": "DATE", "label": "VARCHAR",
          "kind": "VARCHAR", "detail": "VARCHAR", "source": "VARCHAR",
-         "nvda_0d_pct": PCT, "abn_vs_SMH_0d_pct": PCT, "abn_vs_QQQ_0d_pct": PCT,
-         "nvda_3d_pct": PCT, "abn_vs_SMH_3d_pct": PCT, "abn_vs_QQQ_3d_pct": PCT,
-         "nvda_10d_pct": PCT, "abn_vs_SMH_10d_pct": PCT, "abn_vs_QQQ_10d_pct": PCT,
+         **{c: PCT for c in EVENT_COLUMNS},
          "same_day_as_news": "BOOLEAN"},
         key=("ticker", "event_date", "kind", "label"),
         mode="replace",
-        description="Reaction to each event, raw and abnormal vs SMH and QQQ",
+        description="Reaction to each event, raw (stock_) and abnormal vs each event benchmark",
     ),
     Table(
         "monthly_summary",
@@ -81,10 +92,16 @@ TABLES: dict[str, Table] = {t.name: t for t in [
          "high_close": "DOUBLE", "low_close": "DOUBLE", "max_drawdown_pct": PCT,
          "best_day": "DATE", "best_day_pct": PCT, "worst_day": "DATE", "worst_day_pct": PCT,
          "avg_abs_daily_move_pct": PCT, "realized_vol_annual_pct": PCT, "big_move_days": "INTEGER",
-         "total_volume": "BIGINT", "SMH_return_pct": PCT, "QQQ_return_pct": PCT, "SPY_return_pct": PCT,
-         "AMD_return_pct": PCT, "AVGO_return_pct": PCT, "nvda_minus_SMH_pct": PCT,
-         "nvda_minus_SPY_pct": PCT, "beta_vs_SPY": "DOUBLE", "corr_vs_SPY": "DOUBLE"},
+         "total_volume": "BIGINT", "sector": "VARCHAR", "sector_return_pct": PCT,
+         "market_return_pct": PCT, "stock_minus_sector_pct": PCT, "stock_minus_market_pct": PCT,
+         "beta_vs_market": "DOUBLE", "corr_vs_market": "DOUBLE"},
         key=("ticker", "month"),
         description="One row per ticker and month",
+    ),
+    Table(
+        "monthly_returns",
+        {"ticker": "VARCHAR", "month": "VARCHAR", "symbol": "VARCHAR", "return_pct": PCT},
+        key=("ticker", "month", "symbol"),
+        description="Each comparison symbol's return in the month, from the point of view of ticker",
     ),
 ]}

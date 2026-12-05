@@ -16,10 +16,10 @@ on:
       to_month:
         description: "End of the range, YYYY-MM (blank means the current month)"
         required: false
-      ticker:
-        description: "Ticker symbol"
+      tickers:
+        description: "Tickers from config.yaml, space separated (blank means everything in `tracked`)"
         required: false
-        default: "NVDA"
+        default: ""
 
 permissions:
   contents: write
@@ -44,29 +44,23 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: pytest -q
-      - name: Relative performance and event study (full history)
-        if: ${{ (inputs.ticker || 'NVDA') == 'NVDA' }}
-        run: |
-          python src/compare.py --start 2024-10-01
-          python src/event_study.py --closes-file data/market_closes.csv
-      - name: Run analysis
-        id: run
+      - name: Run the monthly pipeline, ending with the data quality checks
+        id: quality
         env:
           MONTH: ${{ github.event_name == 'schedule' && 'previous' || inputs.month }}
           FROM_MONTH: ${{ inputs.from_month }}
           TO_MONTH: ${{ inputs.to_month }}
-          TICKER: ${{ inputs.ticker || 'NVDA' }}
+          TICKERS: ${{ inputs.tickers }}
         run: |
+          args=""
           if [ -n "$FROM_MONTH" ]; then
-            python src/run_month.py --ticker "$TICKER" --from "$FROM_MONTH" ${TO_MONTH:+--to "$TO_MONTH"}
+            args="--from $FROM_MONTH ${TO_MONTH:+--to $TO_MONTH}"
           elif [ -n "$MONTH" ]; then
-            python src/run_month.py --ticker "$TICKER" --month "$MONTH"
+            args="--month $MONTH"
           else
             echo "Give either a month or a from_month" && exit 1
           fi
-      - name: Data quality checks
-        id: quality
-        run: python src/quality.py
+          python src/pipeline.py monthly $args ${TICKERS:+--tickers $TICKERS}
       - name: Warehouse summary
         run: python src/warehouse.py info
       - name: Commit results
@@ -75,18 +69,19 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data charts
           git diff --cached --quiet && echo "No changes" && exit 0
-          git commit -m "Monthly analysis: ${{ inputs.from_month && format('{0} to {1}', inputs.from_month, inputs.to_month || 'current') || inputs.month || 'previous' }} (${{ inputs.ticker || 'NVDA' }})"
+          git commit -m "Monthly analysis: ${{ inputs.from_month && format('{0} to {1}', inputs.from_month, inputs.to_month || 'current') || inputs.month || 'previous' }}${{ inputs.tickers && format(' ({0})', inputs.tickers) || '' }}"
           git pull --rebase && git push
       - name: Open an issue when quality checks fail
-        if: failure() && (steps.quality.outcome == 'failure' || steps.run.outcome == 'failure')
+        if: failure() && steps.quality.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          [ -f data/quality_report.md ] || exit 0
-          grep -q "FAIL" data/quality_report.md || exit 0
+          failed=$(grep -l "Status: FAIL" data/quality_report.md data/tickers/*/quality_report.md 2>/dev/null || true)
+          [ -n "$failed" ] || exit 0
           gh label create data-quality --color B60205 --description "Data quality check failed" --force
-          body="$(printf 'Quality checks failed in [%s run](%s). Nothing from this run was saved.\n\n' "${{ github.workflow }}" "$RUN_URL"; cat data/quality_report.md)"
+          body="$(printf 'Quality checks failed in [%s run](%s). Nothing from this run was saved.\n' "${{ github.workflow }}" "$RUN_URL"
+                  for f in $failed; do printf '\n### %s\n\n' "$f"; cat "$f"; done)"
           existing=$(gh issue list --label data-quality --state open --json number --jq '.[0].number')
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body "$body"

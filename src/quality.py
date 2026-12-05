@@ -19,7 +19,7 @@ Checks, per ticker:
 Severity "error" stops the workflow; "warning" is reported but doesn't block.
 
 Usage:
-    python src/quality.py                 # check the warehouse, write data/quality_report.{json,md}
+    python src/quality.py --ticker AMD    # check the warehouse, write the ticker's quality_report.{json,md}
     python src/quality.py --no-stale      # skip the stale feed check (for historical data)
 Exit code 1 when any error is found.
 """
@@ -34,18 +34,20 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-REPORT_JSON = ROOT / "data" / "quality_report.json"
-REPORT_MD = ROOT / "data" / "quality_report.md"
+import config
 
+REPORT_JSON = config.get().path("quality_report.json")   # default ticker; main() uses the ticker's own
+REPORT_MD = config.get().path("quality_report.md")
+
+# Thresholds come from config.yaml (thresholds.quality)
 SPLIT_RATIOS = [2, 3, 4, 5, 10, 1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 10]
-SPLIT_TOLERANCE = 0.02       # a move within 2% of a split ratio
-SPIKE_MOVE = 0.20            # spike reversal threshold
-OUTLIER_Z = 10.0             # robust z score for an outlier move
-OUTLIER_MIN_MOVE = 0.15      # and at least a 15% move
-STALE_RUN = 3                # identical closes in a row
-STALE_SESSIONS = 2           # sessions the feed may lag behind
-SOURCE_TOLERANCE = 0.01      # 1% disagreement between the two price sources
+SPLIT_TOLERANCE = config.quality_threshold("split_tolerance")
+SPIKE_MOVE = config.quality_threshold("spike_move")
+OUTLIER_Z = config.quality_threshold("outlier_z")
+OUTLIER_MIN_MOVE = config.quality_threshold("outlier_min_move")
+STALE_RUN = config.quality_threshold("stale_run")
+STALE_SESSIONS = config.quality_threshold("stale_sessions")
+SOURCE_TOLERANCE = config.quality_threshold("source_tolerance")
 
 
 @dataclass
@@ -173,8 +175,11 @@ def check_series(close: pd.Series, ticker: str, ohlc: pd.DataFrame | None = None
             issues.append(Issue("spike_reversal", "error", ticker, _date(ret.index[i - 1]),
                                 f"{a:+.1%} then {b:+.1%} the next day, likely a bad print"))
 
-    med = ret.rolling(60, min_periods=20).median().shift(1)
-    mad = (ret - med).abs().rolling(60, min_periods=20).median().shift(1)
+    # Robust spread from the previous 60 sessions (at least 20): median and median absolute deviation
+    # of the same window, so the check works once 20 sessions exist
+    window = ret.rolling(60, min_periods=20)
+    med = window.median().shift(1)
+    mad = window.apply(lambda x: np.median(np.abs(x - np.median(x))), raw=True).shift(1)
     z = (ret - med) / (1.4826 * mad)
     sector_ret = sector.pct_change() if sector is not None else None
     for d in z.index[(z.abs() > OUTLIER_Z) & (ret.abs() > OUTLIER_MIN_MOVE)]:
@@ -188,11 +193,11 @@ def check_series(close: pd.Series, ticker: str, ohlc: pd.DataFrame | None = None
         else:
             issues.append(Issue("outlier_move", "error" if strict_outliers else "warning", ticker, _date(d),
                                 f"{ret[d]:+.1%} (z {z[d]:.0f}) with no event on record and no sector move; "
-                                "add the event to data/events.csv if it is real"))
+                                "add it to the ticker's events file (config.yaml) if it is real"))
     return issues
 
 
-def check_sources(prices: pd.DataFrame, closes: pd.DataFrame, ticker: str = "NVDA") -> list[Issue]:
+def check_sources(prices: pd.DataFrame, closes: pd.DataFrame, ticker: str) -> list[Issue]:
     """Compare the two independent downloads of the stock's adjusted close."""
     if prices.empty or closes.empty or ticker not in closes:
         return []
@@ -209,8 +214,13 @@ def check_sources(prices: pd.DataFrame, closes: pd.DataFrame, ticker: str = "NVD
 
 
 def run_checks(prices: pd.DataFrame, closes: pd.DataFrame, events: pd.DataFrame | None = None,
-               stock: str = "NVDA", sector: str = "SMH", now: datetime | None = None,
+               stock: str | None = None, sector: str | None = None, now: datetime | None = None,
                check_stale_feed: bool = True) -> list[Issue]:
+    """stock defaults to the first column of closes; sector to the stock's sector in config.yaml."""
+    stock = stock or (closes.columns[0] if not closes.empty else config.get().symbol)
+    if sector is None:
+        tickers = config.settings()["tickers"]
+        sector = tickers[stock]["sector"] if stock in tickers else config.get().sector
     event_dates = set(pd.to_datetime(events["date"])) if events is not None and not events.empty else set()
     issues: list[Issue] = []
     if not prices.empty:
@@ -252,24 +262,29 @@ def write_report(issues: list[Issue], json_path: Path = REPORT_JSON, md_path: Pa
     return report
 
 
-def main() -> None:
+def run(cfg, check_stale_feed: bool = True) -> dict:
     import warehouse
-    from market_data import TICKERS
-
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--no-stale", action="store_true", help="Skip the stale feed check")
-    args = p.parse_args()
-
-    prices = warehouse.prices_wide("NVDA")
-    closes = warehouse.closes_wide(tickers=TICKERS)
-    events = warehouse.read("events")
-    issues = run_checks(prices, closes, events, check_stale_feed=not args.no_stale)
+    prices = warehouse.prices_wide(cfg.symbol)
+    closes = warehouse.closes_wide(tickers=cfg.market_tickers)
+    events = warehouse.read("events", "ticker = ?", [cfg.symbol])
+    issues = run_checks(prices, closes, events, stock=cfg.symbol, sector=cfg.sector,
+                        check_stale_feed=check_stale_feed)
     tables = {}
-    for name, df, col in [("prices", prices, None), ("market_closes", closes, None)]:
+    for name, df in [("prices", prices), ("market_closes", closes)]:
         if not df.empty:
             tables[name] = {"rows": len(df), "first": _date(df.index[0]), "last": _date(df.index[-1])}
-    report = write_report(issues, tables=tables)
-    print(REPORT_MD.read_text())
+    cfg.ensure_dirs()
+    return write_report(issues, cfg.path("quality_report.json"), cfg.path("quality_report.md"), tables)
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--ticker")
+    p.add_argument("--no-stale", action="store_true", help="Skip the stale feed check")
+    args = p.parse_args()
+    cfg = config.get(args.ticker)
+    report = run(cfg, check_stale_feed=not args.no_stale)
+    print(cfg.path("quality_report.md").read_text())
     raise SystemExit(1 if report["status"] == "fail" else 0)
 
 

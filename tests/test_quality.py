@@ -180,3 +180,11 @@ def test_completed_only_drops_the_live_bar(clean):
     live = prices.iloc[[-1]].set_axis([pd.Timestamp("2026-12-01")])
     kept = quality.completed_only(pd.concat([prices, live]), now=pd.Timestamp("2026-12-01T18:00Z"))
     assert kept.index[-1] == pd.Timestamp("2026-11-30")
+
+
+def test_outlier_check_needs_only_20_sessions_of_history(clean):
+    prices, closes = clean
+    short = prices.iloc[-25:].copy()
+    short.iloc[-2:, :5] *= 1.30                 # a jump with 23 sessions before it
+    issues = quality.check_series(short["close"], "NVDA", now=NOW, check_stale_feed=False)
+    assert "outlier_move" in checks(issues)

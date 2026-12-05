@@ -1,0 +1,60 @@
+# Pipeline configuration. Every script reads this file; nothing about a ticker is hard coded.
+#
+# To track a new stock: add it under `tickers`, create its events file (columns: date, short,
+# event, source, after_close), then run `python src/pipeline.py daily --tickers SYMBOL` or add it
+# to `tracked` so the workflows run it every day.
+
+# Ticker used when a script is run without --ticker
+default_ticker: NVDA
+
+# Tickers the daily and monthly workflows run, in this order
+tracked: [NVDA]
+
+# History windows
+history_start: "2024-10-01"    # market closes (gives the 60 day rolling stats room to warm up)
+prices_start: "2025-01-01"     # daily OHLCV for the tracked stock
+filings_since: "2026-01-01"    # SEC filings
+
+# Benchmarks shared by every ticker
+market_benchmark: SPY          # beta and correlation are measured against this
+event_benchmarks: [SMH, QQQ]   # event study abnormal returns are measured against these
+
+thresholds:
+  big_move_pct: 5              # a "big move" day in the monthly analysis
+  rolling_window_days: 60      # rolling beta and correlation
+  quality:
+    split_tolerance: 0.02      # a move within 2% of a split ratio
+    spike_move: 0.20           # spike reversal size
+    outlier_z: 10.0            # robust z score for an outlier move
+    outlier_min_move: 0.15     # and at least this large a move
+    stale_run: 3               # identical closes in a row
+    stale_sessions: 2          # sessions the feed may lag behind
+    source_tolerance: 0.01     # disagreement between the two price downloads
+
+tickers:
+  NVDA:
+    name: NVIDIA
+    cik: "0001045810"
+    sector: SMH                # the sector benchmark for this stock
+    peers: [AMD, AVGO]
+    events: data/events.csv
+    data_dir: data             # NVDA keeps the original locations
+    charts_dir: charts
+
+  AMD:
+    name: Advanced Micro Devices
+    cik: "0000002488"
+    sector: SMH
+    peers: [NVDA, AVGO]
+    events: data/tickers/AMD/events.csv
+    data_dir: data/tickers/AMD
+    charts_dir: charts/AMD
+
+  AVGO:
+    name: Broadcom
+    cik: "0001730168"
+    sector: SMH
+    peers: [NVDA, AMD]
+    events: data/tickers/AVGO/events.csv
+    data_dir: data/tickers/AVGO
+    charts_dir: charts/AVGO

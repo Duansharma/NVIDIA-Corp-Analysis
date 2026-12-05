@@ -1,10 +1,11 @@
-"""Pull NVIDIA's recent SEC filings (8-K by default) from EDGAR into data/filings.csv.
+"""Pull a company's recent SEC filings (8-K by default) from EDGAR into the warehouse and its
+filings.csv. The company's CIK comes from config.yaml.
 
 SEC requires a descriptive User-Agent with contact info. Set it with:
     export SEC_USER_AGENT="Your Name your.email@example.com"
 
 Usage:
-    python src/fetch_filings.py --forms 8-K --since 2026-10-01
+    python src/fetch_filings.py --ticker AMD --forms 8-K --since 2026-10-01
 """
 
 import argparse
@@ -15,8 +16,7 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-ROOT = Path(__file__).resolve().parents[1]
-NVIDIA_CIK = "0001045810"
+import config
 
 
 # Plain English names for 8-K item numbers (SEC Form 8-K instructions)
@@ -87,25 +87,32 @@ def fetch_filings(cik: str, forms: list[str], since: str) -> pd.DataFrame:
     ua = os.environ.get("SEC_USER_AGENT")
     if not ua:
         raise SystemExit("Set SEC_USER_AGENT to 'Your Name your.email@example.com' (SEC requirement).")
-    return parse_filings(get_submissions(cik, ua), cik, forms, since)
+    data = get_submissions(cik, ua)
+    print(f"EDGAR company for CIK {cik}: {data.get('name', 'unknown')}")
+    return parse_filings(data, cik, forms, since)
+
+
+def run(cfg, forms: list[str] | None = None, since: str | None = None) -> pd.DataFrame:
+    import warehouse
+    if not cfg.cik:
+        raise SystemExit(f"{cfg.symbol} has no cik in config.yaml")
+    df = fetch_filings(cfg.cik, forms or ["8-K"], since or config.settings()["filings_since"])
+    rows = df.copy()
+    rows["filing_date"] = pd.to_datetime(rows["filing_date"]).dt.date
+    warehouse.upsert("filings", rows.assign(ticker=cfg.symbol))
+    warehouse.export_csvs(cfg)  # filings.csv is written from the table
+    return df
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--cik", default=NVIDIA_CIK)
+    p.add_argument("--ticker")
     p.add_argument("--forms", nargs="+", default=["8-K"])
-    p.add_argument("--since", default="2026-01-01")
-    p.add_argument("--out", default=str(ROOT / "data" / "filings.csv"))
+    p.add_argument("--since", default=None)
     args = p.parse_args()
-
-    df = fetch_filings(args.cik, args.forms, args.since)
-    import warehouse
-    rows = df.copy()
-    rows["filing_date"] = pd.to_datetime(rows["filing_date"]).dt.date
-    warehouse.upsert("filings", rows)
-    full = warehouse.read("filings").sort_values("filing_date")
-    full[list(df.columns)].to_csv(args.out, index=False)  # CSV view of the warehouse table
-    print(f"Saved {len(df)} filings to {args.out}")
+    cfg = config.get(args.ticker)
+    df = run(cfg, args.forms, args.since)
+    print(f"Saved {len(df)} filings for {cfg.symbol} to {cfg.path('filings.csv')}")
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 Usage:
     python src/query.py                         # run the example queries below
     python src/query.py --list                  # list the examples
-    python src/query.py --example lagging_months
+    python src/query.py --example lagging_months --ticker AMD
     python src/query.py --sql "SELECT month, month_return_pct FROM monthly_summary ORDER BY month DESC LIMIT 5"
 """
 
@@ -11,39 +11,52 @@ import argparse
 
 import pandas as pd
 
+import config
 import warehouse
 
+# {ticker}, {sector} and {market} are filled in from config.yaml for the chosen ticker
 EXAMPLES = {
     "biggest_reactions": (
-        "News events ranked by how much of the day 0 move was NVIDIA specific (abnormal vs SMH)",
+        "News events ranked by how much of the day 0 move was specific to the stock (abnormal vs sector)",
         """
-        SELECT day0, label, round(nvda_0d_pct, 2) AS nvda_pct,
-               round(abn_vs_SMH_0d_pct, 2) AS nvidia_specific_pct,
-               round(nvda_0d_pct - abn_vs_SMH_0d_pct, 2) AS sector_pct
+        SELECT day0, label, round(stock_0d_pct, 2) AS stock_pct,
+               round(abn_vs_{sector}_0d_pct, 2) AS stock_specific_pct,
+               round(stock_0d_pct - abn_vs_{sector}_0d_pct, 2) AS sector_pct
         FROM event_study
-        WHERE kind = 'news'
-        ORDER BY abs(abn_vs_SMH_0d_pct) DESC
+        WHERE ticker = '{ticker}' AND kind = 'news'
+        ORDER BY abs(abn_vs_{sector}_0d_pct) DESC
         """,
     ),
     "lagging_months": (
-        "Months where NVDA trailed the chip sector by more than 5 points",
+        "Months where the stock trailed its sector by more than 5 points",
         """
-        SELECT month, month_return_pct AS nvda_pct, SMH_return_pct AS smh_pct,
-               nvda_minus_SMH_pct AS gap_pct, beta_vs_SPY
+        SELECT month, month_return_pct AS stock_pct, sector_return_pct AS sector_pct,
+               stock_minus_sector_pct AS gap_pct, beta_vs_market
         FROM monthly_summary
-        WHERE nvda_minus_SMH_pct < -5
-        ORDER BY nvda_minus_SMH_pct
+        WHERE ticker = '{ticker}' AND stock_minus_sector_pct < -5
+        ORDER BY stock_minus_sector_pct
         """,
     ),
     "earnings_reactions": (
         "Next day reaction to every earnings 8-K, joined to the filing's acceptance time",
         """
         SELECT f.filing_date, f.accepted_time_et, e.day0,
-               round(e.nvda_0d_pct, 2) AS nvda_pct, round(e.abn_vs_SMH_0d_pct, 2) AS abnormal_pct
+               round(e.stock_0d_pct, 2) AS stock_pct, round(e.abn_vs_{sector}_0d_pct, 2) AS abnormal_pct
         FROM filings f
-        JOIN event_study e ON e.kind = 'filing' AND e.event_date = f.filing_date
-        WHERE f.items LIKE '%2.02%'
+        JOIN event_study e ON e.ticker = f.ticker AND e.kind = 'filing' AND e.event_date = f.filing_date
+        WHERE f.ticker = '{ticker}' AND f.items LIKE '%2.02%'
         ORDER BY f.filing_date
+        """,
+    ),
+    "peer_months": (
+        "Every comparison symbol's monthly return next to the stock's, from monthly_returns",
+        """
+        PIVOT (
+            SELECT r.month, r.symbol, r.return_pct FROM monthly_returns r WHERE r.ticker = '{ticker}'
+            UNION ALL
+            SELECT month, '{ticker}', month_return_pct FROM monthly_summary WHERE ticker = '{ticker}'
+        ) ON symbol USING first(return_pct)
+        ORDER BY month DESC LIMIT 6
         """,
     ),
     "monthly_from_daily": (
@@ -61,18 +74,22 @@ EXAMPLES = {
         """,
     ),
     "worst_days": (
-        "The 10 worst NVDA days, with the S&P 500 and chip sector on the same day",
+        "The 10 worst days for the stock, with the market and sector on the same day",
         """
         WITH r AS (
             SELECT date, ticker, close / lag(close) OVER (PARTITION BY ticker ORDER BY date) - 1 AS ret
             FROM market_closes
         )
         PIVOT (SELECT date, ticker, round(ret * 100, 2) AS ret FROM r WHERE ret IS NOT NULL)
-        ON ticker IN ('NVDA', 'SMH', 'SPY') USING first(ret)
-        ORDER BY NVDA LIMIT 10
+        ON ticker IN ('{ticker}', '{sector}', '{market}') USING first(ret)
+        ORDER BY "{ticker}" LIMIT 10
         """,
     ),
 }
+
+
+def fill(sql: str, cfg) -> str:
+    return sql.replace("{ticker}", cfg.symbol).replace("{sector}", cfg.sector).replace("{market}", cfg.market_benchmark)
 
 
 def run(sql: str) -> pd.DataFrame:
@@ -85,7 +102,9 @@ def main() -> None:
     p.add_argument("--sql")
     p.add_argument("--example", choices=list(EXAMPLES))
     p.add_argument("--list", action="store_true")
+    p.add_argument("--ticker", help="Ticker the examples are about (default: default_ticker)")
     args = p.parse_args()
+    cfg = config.get(args.ticker)
     pd.set_option("display.width", 200)
 
     if args.list:
@@ -97,7 +116,7 @@ def main() -> None:
         for name in [args.example] if args.example else EXAMPLES:
             desc, sql = EXAMPLES[name]
             print(f"\n== {name}: {desc}")
-            print(run(sql).to_string(index=False))
+            print(run(fill(sql, cfg)).to_string(index=False))
 
 
 if __name__ == "__main__":
