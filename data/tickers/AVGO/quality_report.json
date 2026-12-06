@@ -9,8 +9,8 @@
       "last": "2026-12-04"
     },
     "market_closes": {
-      "rows": 547,
-      "first": "2024-10-01",
+      "rows": 674,
+      "first": "2024-04-01",
       "last": "2026-12-04"
     }
   },
@@ -20,7 +20,7 @@
       "severity": "warning",
       "ticker": "AVGO (market_closes)",
       "date": "2024-12-13",
-      "detail": "+24.4% (z 12), explained: event on record"
+      "detail": "+24.4% (z 11), explained: event on record"
     },
     {
       "check": "outlier_move",

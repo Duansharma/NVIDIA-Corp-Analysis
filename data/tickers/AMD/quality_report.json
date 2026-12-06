@@ -9,8 +9,8 @@
       "last": "2026-12-04"
     },
     "market_closes": {
-      "rows": 547,
-      "first": "2024-10-01",
+      "rows": 674,
+      "first": "2024-04-01",
       "last": "2026-12-04"
     }
   },
@@ -55,7 +55,7 @@
       "severity": "warning",
       "ticker": "AVGO (market_closes)",
       "date": "2024-12-13",
-      "detail": "+24.4% (z 12) with no event on record and no sector move; add it to the ticker's events file (config.yaml) if it is real"
+      "detail": "+24.4% (z 11) with no event on record and no sector move; add it to the ticker's events file (config.yaml) if it is real"
     }
   ]
 }
