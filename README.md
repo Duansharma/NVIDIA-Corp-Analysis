@@ -119,9 +119,18 @@ Issues are only opened for the tickers a run covers (everything in `tracked`, or
 
 ## Event study
 
-For every event in `data/events.csv` (and every 8-K in `data/filings.csv`), `src/event_study.py` measures NVDA's return on the event day (day 0), over days 0 to 3, and over days 0 to 10. It then subtracts SMH's and QQQ's return over the same window. That difference, the abnormal return, is the part of the move that was specific to NVIDIA rather than the whole chip sector or market moving.
+For every event in a ticker's events file (and every 8-K in its `filings.csv`), `src/event_study.py` measures the stock's return on the event day (day 0), over days 0 to 3, and over days 0 to 10, and asks how much of it was specific to the company. It answers two ways:
 
-Day 0 is the first trading day on or after the event date. Set `after_close` to `True` for events announced after the market closed, such as earnings, so day 0 becomes the next trading day.
+* **Market adjusted** (`abn_vs_SMH_*`, `abn_vs_QQQ_*`): the stock's return minus the benchmark's over the same window. Simple, but it assumes the stock moves one for one with the benchmark.
+* **Market model** (`mm_sector_*`, `mm_market_*`): the standard approach in finance research. For each event it fits `stock return = alpha + beta x benchmark return` on the 120 trading days that end 10 days before day 0, separately against the stock's sector (SMH) and the market (SPY). Days around other news events and earnings are left out of the fit, so one shock doesn't distort the next event's baseline. The abnormal return is what actually happened minus what the fit predicts. These are summed into cumulative abnormal returns (CAR) for days [0,0], [0,3] and [0,10].
+
+Each CAR has a **t statistic** and a **significance flag at 5%** (`mm_sector_sig_0d` and so on). The variance includes the uncertainty from estimating alpha and beta, not just the day to day noise. A test on synthetic data with no real events confirms that about 5% of placebo events come out significant, as they should. `mm_sector_n` shows how many days went into the fit; an event needs at least 60, which is why the history now starts in April 2024.
+
+In the chart, significant abnormal returns are solid with a star and the rest are faded.
+
+**Reading the longer windows:** when events cluster, as NVIDIA's did in November 2026, the [0,3] and [0,10] windows of one event contain the next event. For example, the 3 day window after the Nov 18 earnings includes the Nov 23 reinstatement, so its +10% CAR is mostly that later news. Day 0 is the cleanest read for clustered events.
+
+Day 0 is the first trading day on or after the event date. Set `after_close` to `True` for events announced after the market closed, such as earnings, so day 0 becomes the next trading day. The estimation settings are under `market_model` in `config.yaml`.
 
 ### SEC filings
 

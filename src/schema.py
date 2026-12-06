@@ -43,6 +43,23 @@ def _event_columns() -> list[str]:
 
 EVENT_COLUMNS = _event_columns()
 
+
+def _market_model_columns() -> dict[str, str]:
+    """Market model results, fitted against the sector and against the market benchmark."""
+    cols = {}
+    for k in ("sector", "market"):
+        cols[f"mm_{k}_alpha_pct"] = "DOUBLE"
+        cols[f"mm_{k}_beta"] = "DOUBLE"
+        cols[f"mm_{k}_n"] = "INTEGER"
+        for h in HORIZONS:
+            cols[f"mm_{k}_car_{h}d_pct"] = PCT
+            cols[f"mm_{k}_t_{h}d"] = "DOUBLE"
+            cols[f"mm_{k}_sig_{h}d"] = "BOOLEAN"
+    return cols
+
+
+MARKET_MODEL_COLUMNS = _market_model_columns()
+
 TABLES: dict[str, Table] = {t.name: t for t in [
     Table(
         "prices",
@@ -80,10 +97,11 @@ TABLES: dict[str, Table] = {t.name: t for t in [
         {"ticker": "VARCHAR", "event_date": "DATE", "day0": "DATE", "label": "VARCHAR",
          "kind": "VARCHAR", "detail": "VARCHAR", "source": "VARCHAR",
          **{c: PCT for c in EVENT_COLUMNS},
-         "same_day_as_news": "BOOLEAN"},
+         "same_day_as_news": "BOOLEAN",
+         **MARKET_MODEL_COLUMNS},
         key=("ticker", "event_date", "kind", "label"),
         mode="replace",
-        description="Reaction to each event, raw (stock_) and abnormal vs each event benchmark",
+        description="Reaction to each event: raw (stock_), market adjusted (abn_vs_) and market model (mm_)",
     ),
     Table(
         "monthly_summary",
