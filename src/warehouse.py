@@ -130,7 +130,12 @@ def read(name: str, where: str = "", params: list | None = None, root: Path | No
     order = ", ".join(f'"{k}"' for k in TABLES[name].key)
     sql = f"SELECT * FROM read_parquet(?) {('WHERE ' + where) if where else ''} ORDER BY {order}"
     with duckdb.connect() as con:
-        return con.execute(sql, [str(path)] + (params or [])).df()
+        df = con.execute(sql, [str(path)] + (params or [])).df()
+    # a file written before a column was added to the schema comes back with that column empty
+    for col in TABLES[name].columns:
+        if col not in df:
+            df[col] = None
+    return df
 
 
 def connect(root: Path | None = None) -> duckdb.DuckDBPyConnection:

@@ -140,3 +140,14 @@ def test_tolerance_ignores_provider_noise_but_keeps_real_corrections(tmp_path):
     warehouse.upsert("market_closes", warehouse.closes_long(corrected), tmp_path)
     assert warehouse.closes_wide(tmp_path)["SPY"].iloc[1] == pytest.approx(601.1)
     assert warehouse.closes_wide(tmp_path)["SPY"].iloc[0] == pytest.approx(600.1234)
+
+
+def test_tables_written_before_a_new_column_still_read(tmp_path):
+    import duckdb
+    old = pd.DataFrame({"ticker": ["NVDA"], "month": ["2026-11"], "month_return_pct": [-25.45]})
+    with duckdb.connect() as con:
+        con.register("old", old)
+        con.execute(f"COPY old TO '{warehouse.table_path('monthly_summary', tmp_path)}' (FORMAT parquet)")
+    df = warehouse.read("monthly_summary", root=tmp_path)
+    assert "vol_regime" in df.columns and df["vol_regime"].isna().all()
+    assert not warehouse.monthly_summary_wide("NVDA", tmp_path).empty
