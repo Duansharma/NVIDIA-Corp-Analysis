@@ -1,4 +1,102 @@
 filing_date,accepted_time_et,after_close,form,items,item_names,description,accession,url
+2018-01-30,16:06:35,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-18-000014,https://www.sec.gov/Archives/edgar/data/2488/000000248818000014/a20180130q417earnings8-k.htm
+2018-02-12,16:07:48,True,8-K,5.02,Executive or director change,8-K NEO 2017 EIP,0000002488-18-000026,https://www.sec.gov/Archives/edgar/data/2488/000000248818000026/amd-form8xk2017eip0218.htm
+2018-02-27,16:31:08,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-18-000043,https://www.sec.gov/Archives/edgar/data/2488/000000248818000043/a6form8-kasc606disclosurev.htm
+2018-03-05,16:09:41,True,8-K,5.02,Executive or director change,8-K,0000002488-18-000047,https://www.sec.gov/Archives/edgar/data/2488/000000248818000047/form8-kndonofrio3218.htm
+2018-04-25,16:17:16,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-18-000058,https://www.sec.gov/Archives/edgar/data/2488/000000248818000058/a20180425q118earnings8-k.htm
+2018-05-08,16:09:34,True,8-K,5.07,Shareholder vote results,8-K,0000002488-18-000086,https://www.sec.gov/Archives/edgar/data/2488/000000248818000086/amd2018annualmeeting8-k.htm
+2018-07-02,16:28:29,True,8-K,5.02,Executive or director change,8-K,0000002488-18-000112,https://www.sec.gov/Archives/edgar/data/2488/000000248818000112/form8-kneosalaries2018forf.htm
+2018-07-25,16:41:54,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-18-000124,https://www.sec.gov/Archives/edgar/data/2488/000000248818000124/a20180725q218earnings8-k.htm
+2018-08-06,16:38:26,True,8-K,5.02,Executive or director change,8-K,0000002488-18-000130,https://www.sec.gov/Archives/edgar/data/2488/000000248818000130/amd_form8-kneolti2018.htm
+2018-08-27,16:19:09,True,8-K,"5.02,7.01",Executive or director change; Reg FD disclosure,8-K,0000002488-18-000166,https://www.sec.gov/Archives/edgar/data/2488/000000248818000166/amd_form8-svp82718.htm
+2018-10-24,16:32:31,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-18-000186,https://www.sec.gov/Archives/edgar/data/2488/000000248818000186/a20181024q318earnings8-k.htm
+2019-01-29,16:19:00,True,8-K,"1.01,2.02,7.01,9.01",Material agreement; Earnings results; Reg FD disclosure,8-K,0000002488-19-000004,https://www.sec.gov/Archives/edgar/data/2488/000000248819000004/a20190129q418earnings8-k.htm
+2019-02-14,16:28:13,True,8-K,3.02,Unregistered share sale,8-K,0000002488-19-000018,https://www.sec.gov/Archives/edgar/data/2488/000000248819000018/a201902form8-kwarrantshare.htm
+2019-02-22,16:07:07,True,8-K,5.02,Executive or director change,8-K,0000002488-19-000022,https://www.sec.gov/Archives/edgar/data/2488/000000248819000022/form8-kneoeipandsalaries21.htm
+2019-04-30,16:21:37,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-19-000043,https://www.sec.gov/Archives/edgar/data/2488/000000248819000043/a20190430q119earnings8-k.htm
+2019-05-17,16:09:45,True,8-K,5.07,Shareholder vote results,8-K,0000002488-19-000059,https://www.sec.gov/Archives/edgar/data/2488/000000248819000059/amd2019annualmeeting8-k515.htm
+2019-06-10,17:26:34,True,8-K,"1.01,2.03,9.01",Material agreement; New debt or obligation,8-K,0000002488-19-000088,https://www.sec.gov/Archives/edgar/data/2488/000000248819000088/form8-kcreditfacility060719.htm
+2019-06-27,16:23:45,True,8-K,5.02,Executive or director change,8-K,0000002488-19-000096,https://www.sec.gov/Archives/edgar/data/2488/000000248819000096/a8-kneosalariesandlti2019.htm
+2019-07-30,16:21:33,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-19-000102,https://www.sec.gov/Archives/edgar/data/2488/000000248819000102/a20190730q219earnings8-k.htm
+2019-08-08,16:09:58,True,8-K,5.02,Executive or director change,8-K,0000002488-19-000113,https://www.sec.gov/Archives/edgar/data/2488/000000248819000113/amdform8k08082019.htm
+2019-09-06,16:11:27,True,8-K,"3.02,7.01",Unregistered share sale; Reg FD disclosure,8-K,0000002488-19-000144,https://www.sec.gov/Archives/edgar/data/2488/000000248819000144/amdform8kequitysalesse.htm
+2019-10-29,17:11:27,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-19-000157,https://www.sec.gov/Archives/edgar/data/2488/000000248819000157/a20191029q319earnings8.htm
+2019-11-12,07:25:55,False,8-K,"3.02,7.01",Unregistered share sale; Reg FD disclosure,8-K,0000002488-19-000165,https://www.sec.gov/Archives/edgar/data/2488/000000248819000165/amdform8kequitysales11.htm
+2019-12-02,16:50:50,True,8-K,"3.02,7.01",Unregistered share sale; Reg FD disclosure,8-K,0000002488-19-000178,https://www.sec.gov/Archives/edgar/data/2488/000000248819000178/amdform8kequitysales11.htm
+2019-12-16,16:19:30,True,8-K,"5.02,9.01",Executive or director change,8-K,0000002488-19-000186,https://www.sec.gov/Archives/edgar/data/2488/000000248819000186/appointmentofnewdirect.htm
+2020-01-28,16:17:02,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-20-000006,https://www.sec.gov/Archives/edgar/data/2488/000000248820000006/a20200128q419earnings8.htm
+2020-02-18,16:59:10,True,8-K,5.02,Executive or director change,8-K,0000002488-20-000019,https://www.sec.gov/Archives/edgar/data/2488/000000248820000019/amd8k-kneoeip2x11x2020.htm
+2020-03-12,16:53:05,True,8-K,"5.03,9.01",Bylaw or charter change,8-K,0000002488-20-000034,https://www.sec.gov/Archives/edgar/data/2488/000000248820000034/a8kamendmenttobylaws36.htm
+2020-04-28,16:29:49,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-20-000048,https://www.sec.gov/Archives/edgar/data/2488/000000248820000048/a2020q1earnings8-k.htm
+2020-05-12,16:15:08,True,8-K,5.07,Shareholder vote results,8-K,0000002488-20-000068,https://www.sec.gov/Archives/edgar/data/2488/000000248820000068/a8-kxannualmeeting2020.htm
+2020-07-28,16:20:25,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-20-000101,https://www.sec.gov/Archives/edgar/data/2488/000000248820000101/amd-20200728.htm
+2020-08-11,16:12:01,True,8-K,5.02,Executive or director change,8-K,0000002488-20-000110,https://www.sec.gov/Archives/edgar/data/2488/000000248820000110/amd-20200806.htm
+2020-10-27,17:02:40,True,8-K,"7.01,9.01",Reg FD disclosure,8-K,0001193125-20-278572,https://www.sec.gov/Archives/edgar/data/2488/000119312520278572/d40046d8k.htm
+2020-10-27,06:43:09,False,8-K,"1.01,5.03,7.01,9.01",Material agreement; Bylaw or charter change; Reg FD disclosure,8-K,0001193125-20-277468,https://www.sec.gov/Archives/edgar/data/2488/000119312520277468/d67182d8k.htm
+2020-10-27,06:34:50,False,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-20-000161,https://www.sec.gov/Archives/edgar/data/2488/000000248820000161/amd-20201027.htm
+2021-01-06,16:27:24,True,8-K,5.02,Executive or director change,8-K,0000002488-21-000002,https://www.sec.gov/Archives/edgar/data/2488/000000248821000002/amd-20201231.htm
+2021-01-12,16:26:32,True,8-K,8.01,Other event,8-K,0000002488-21-000005,https://www.sec.gov/Archives/edgar/data/2488/000000248821000005/amd-20210111.htm
+2021-01-26,16:14:58,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-21-000009,https://www.sec.gov/Archives/edgar/data/2488/000000248821000009/amd-20210126.htm
+2021-02-22,16:23:11,True,8-K,5.02,Executive or director change,8-K,0000002488-21-000033,https://www.sec.gov/Archives/edgar/data/2488/000000248821000033/amd-20210216.htm
+2021-03-08,16:28:32,True,8-K,"8.01,9.01",Other event,8-K,0001193125-21-073262,https://www.sec.gov/Archives/edgar/data/2488/000119312521073262/d89766d8k.htm
+2021-04-08,16:15:22,True,8-K,"5.07,8.01,9.01",Shareholder vote results; Other event,8-K,0000002488-21-000046,https://www.sec.gov/Archives/edgar/data/2488/000000248821000046/amd-20210407.htm
+2021-04-27,16:12:09,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-21-000054,https://www.sec.gov/Archives/edgar/data/2488/000000248821000054/amd-20210427.htm
+2021-05-13,16:37:53,True,8-K,1.01,Material agreement,8-K,0000002488-21-000068,https://www.sec.gov/Archives/edgar/data/2488/000000248821000068/amd-20210513.htm
+2021-05-21,16:19:36,True,8-K,5.07,Shareholder vote results,8-K,0001193125-21-169293,https://www.sec.gov/Archives/edgar/data/2488/000119312521169293/d120619d8k.htm
+2021-06-24,16:33:04,True,8-K,5.02,Executive or director change,8-K,0000002488-21-000103,https://www.sec.gov/Archives/edgar/data/2488/000000248821000103/amd-20210621.htm
+2021-06-30,16:18:16,True,8-K,8.01,Other event,8-K,0000002488-21-000107,https://www.sec.gov/Archives/edgar/data/2488/000000248821000107/amd-20210629.htm
+2021-07-27,16:39:42,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-21-000114,https://www.sec.gov/Archives/edgar/data/2488/000000248821000114/amd-20210727.htm
+2021-10-26,16:17:33,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-21-000176,https://www.sec.gov/Archives/edgar/data/2488/000000248821000176/amd-20211026.htm
+2021-12-23,16:49:19,True,8-K,1.01,Material agreement,8-K,0000002488-21-000205,https://www.sec.gov/Archives/edgar/data/2488/000000248821000205/amd-20211223.htm
+2022-01-27,09:01:36,False,8-K,8.01,Other event,8-K,0000002488-22-000009,https://www.sec.gov/Archives/edgar/data/2488/000000248822000009/amd-20220127.htm
+2022-02-01,16:17:06,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-22-000014,https://www.sec.gov/Archives/edgar/data/2488/000000248822000014/amd-20220201.htm
+2022-02-10,08:03:56,False,8-K,"8.01,9.01",Other event,8-K,0000002488-22-000026,https://www.sec.gov/Archives/edgar/data/2488/000000248822000026/amd-20220209.htm
+2022-02-14,08:41:09,False,8-K,"1.01,2.01,2.03,5.02,7.01,9.01",Material agreement; Acquisition or sale of assets; New debt or obligation; Executive or director change; Reg FD disclosure,8-K,0000002488-22-000031,https://www.sec.gov/Archives/edgar/data/2488/000000248822000031/amd-20220214.htm
+2022-02-28,16:22:16,True,8-K,5.02,Executive or director change,8-K,0000002488-22-000054,https://www.sec.gov/Archives/edgar/data/2488/000000248822000054/amd-20220222.htm
+2022-05-03,16:11:17,True,8-K,"1.01,1.02,2.02,2.03,7.01,9.01",Material agreement; Agreement ended; Earnings results; New debt or obligation; Reg FD disclosure,8-K,0000002488-22-000074,https://www.sec.gov/Archives/edgar/data/2488/000000248822000074/amd-20220429.htm
+2022-05-20,16:18:35,True,8-K,5.07,Shareholder vote results,8-K,0001193125-22-156161,https://www.sec.gov/Archives/edgar/data/2488/000119312522156161/d354894d8k.htm
+2022-06-08,16:20:03,True,8-K,"1.01,8.01,9.01",Material agreement; Other event,8-K,0001193125-22-170212,https://www.sec.gov/Archives/edgar/data/2488/000119312522170212/d257623d8k.htm
+2022-06-09,16:45:35,True,8-K,"1.01,2.03,9.01",Material agreement; New debt or obligation,8-K,0001193125-22-171108,https://www.sec.gov/Archives/edgar/data/2488/000119312522171108/d367525d8k.htm
+2022-06-28,17:29:52,True,8-K,5.02,Executive or director change,8-K,0000002488-22-000112,https://www.sec.gov/Archives/edgar/data/2488/000000248822000112/amd-20220623.htm
+2022-08-02,16:08:05,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-22-000120,https://www.sec.gov/Archives/edgar/data/2488/000000248822000120/amd-20220802.htm
+2022-10-06,16:20:03,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-22-000163,https://www.sec.gov/Archives/edgar/data/2488/000000248822000163/amd-20221006.htm
+2022-11-01,16:17:39,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-22-000168,https://www.sec.gov/Archives/edgar/data/2488/000000248822000168/amd-20221101.htm
+2022-11-08,16:10:31,True,8-K,"2.03,8.01",New debt or obligation; Other event,8-K,0000002488-22-000172,https://www.sec.gov/Archives/edgar/data/2488/000000248822000172/amd-20221103.htm
+2022-11-16,16:15:14,True,8-K,"5.02,7.01,9.01",Executive or director change; Reg FD disclosure,8-K,0000002488-22-000176,https://www.sec.gov/Archives/edgar/data/2488/000000248822000176/amd-20221116.htm
+2023-01-11,16:10:00,True,8-K,"5.02,7.01,9.01",Executive or director change; Reg FD disclosure,8-K,0000002488-23-000003,https://www.sec.gov/Archives/edgar/data/2488/000000248823000003/amd-20230108.htm
+2023-01-31,16:55:24,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-23-000007,https://www.sec.gov/Archives/edgar/data/2488/000000248823000007/amd-20230131.htm
+2023-02-21,17:14:58,True,8-K,5.02,Executive or director change,8-K,0000002488-23-000040,https://www.sec.gov/Archives/edgar/data/2488/000000248823000040/amd-20230214.htm
+2023-05-02,16:17:31,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-23-000074,https://www.sec.gov/Archives/edgar/data/2488/000000248823000074/amd-20230502.htm
+2023-05-23,16:14:41,True,8-K,"5.02,5.07,9.01",Executive or director change; Shareholder vote results,8-K,0001193125-23-151810,https://www.sec.gov/Archives/edgar/data/2488/000119312523151810/d456357d8k.htm
+2023-07-10,16:16:44,True,8-K,5.02,Executive or director change,8-K,0000002488-23-000123,https://www.sec.gov/Archives/edgar/data/2488/000000248823000123/amd-20230705.htm
+2023-08-01,16:16:57,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-23-000135,https://www.sec.gov/Archives/edgar/data/2488/000000248823000135/amd-20230801.htm
+2023-10-31,16:16:56,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-23-000192,https://www.sec.gov/Archives/edgar/data/2488/000000248823000192/amd-20231031.htm
+2024-01-30,16:16:19,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-24-000009,https://www.sec.gov/Archives/edgar/data/2488/000000248824000009/amd-20240130.htm
+2024-02-20,16:32:26,True,8-K,"5.02,5.03,9.01",Executive or director change; Bylaw or charter change,8-K,0001628280-24-005593,https://www.sec.gov/Archives/edgar/data/2488/000162828024005593/amd-20240213.htm
+2024-04-30,16:16:31,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-24-000054,https://www.sec.gov/Archives/edgar/data/2488/000000248824000054/amd-20240430.htm
+2024-05-13,16:23:38,True,8-K,5.07,Shareholder vote results,8-K,0000002488-24-000076,https://www.sec.gov/Archives/edgar/data/2488/000000248824000076/amd-20240508.htm
+2024-07-02,16:24:40,True,8-K,5.02,Executive or director change,8-K,0000002488-24-000109,https://www.sec.gov/Archives/edgar/data/2488/000000248824000109/amd-20240627.htm
+2024-07-22,16:13:32,True,8-K,"5.02,9.01",Executive or director change,8-K,0000002488-24-000115,https://www.sec.gov/Archives/edgar/data/2488/000000248824000115/amd-20240720.htm
+2024-07-30,16:17:15,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-24-000121,https://www.sec.gov/Archives/edgar/data/2488/000000248824000121/amd-20240730.htm
+2024-08-19,06:22:30,False,8-K,"1.01,3.02,7.01,9.01",Material agreement; Unregistered share sale; Reg FD disclosure,8-K,0001193125-24-202457,https://www.sec.gov/Archives/edgar/data/2488/000119312524202457/d808469d8k.htm
+2024-10-29,16:16:49,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-24-000161,https://www.sec.gov/Archives/edgar/data/2488/000000248824000161/amd-20241029.htm
+2024-11-18,16:17:24,True,8-K,"5.02,9.01",Executive or director change,8-K,0000002488-24-000172,https://www.sec.gov/Archives/edgar/data/2488/000000248824000172/amd-20241113.htm
+2025-02-04,16:17:17,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-25-000009,https://www.sec.gov/Archives/edgar/data/2488/000000248825000009/amd-20250204.htm
+2025-02-24,17:20:12,True,8-K,5.02,Executive or director change,8-K,0000002488-25-000026,https://www.sec.gov/Archives/edgar/data/2488/000000248825000026/amd-20250218.htm
+2025-03-12,20:14:01,True,8-K,"1.01,9.01",Material agreement,8-K,0001193125-25-052173,https://www.sec.gov/Archives/edgar/data/2488/000119312525052173/d925853d8k.htm
+2025-03-24,16:17:24,True,8-K,"1.01,2.03,8.01,9.01",Material agreement; New debt or obligation; Other event,8-K,0001193125-25-061366,https://www.sec.gov/Archives/edgar/data/2488/000119312525061366/d914634d8k.htm
+2025-03-31,08:37:51,False,8-K,"2.01,2.03,3.02,7.01,9.01",Acquisition or sale of assets; New debt or obligation; Unregistered share sale; Reg FD disclosure,8-K,0001193125-25-067902,https://www.sec.gov/Archives/edgar/data/2488/000119312525067902/d943962d8k.htm
+2025-04-16,09:03:30,False,8-K,8.01,Other event,8-K,0000002488-25-000039,https://www.sec.gov/Archives/edgar/data/2488/000000248825000039/amd-20250415.htm
+2025-05-06,16:16:45,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-25-000045,https://www.sec.gov/Archives/edgar/data/2488/000000248825000045/amd-20250506.htm
+2025-05-16,16:12:37,True,8-K,"5.07,9.01",Shareholder vote results,8-K,0000002488-25-000064,https://www.sec.gov/Archives/edgar/data/2488/000000248825000064/amd-20250514.htm
+2025-05-19,07:50:48,False,8-K,"1.01,7.01,9.01",Material agreement; Reg FD disclosure,8-K,0001193125-25-122121,https://www.sec.gov/Archives/edgar/data/2488/000119312525122121/d831221d8k.htm
+2025-07-02,16:14:22,True,8-K,5.02,Executive or director change,8-K,0000002488-25-000099,https://www.sec.gov/Archives/edgar/data/2488/000000248825000099/amd-20250627.htm
+2025-08-05,16:16:31,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-25-000106,https://www.sec.gov/Archives/edgar/data/2488/000000248825000106/amd-20250805.htm
+2025-08-25,16:07:00,True,8-K,5.02,Executive or director change,8-K,0000002488-25-000147,https://www.sec.gov/Archives/edgar/data/2488/000000248825000147/amd-20250822.htm
+2025-10-06,07:04:49,False,8-K,"1.01,3.02,7.01,9.01",Material agreement; Unregistered share sale; Reg FD disclosure,8-K,0001193125-25-230895,https://www.sec.gov/Archives/edgar/data/2488/000119312525230895/d28189d8k.htm
+2025-10-27,08:49:27,False,8-K,"2.01,7.01,9.01",Acquisition or sale of assets; Reg FD disclosure,8-K,0001193125-25-250803,https://www.sec.gov/Archives/edgar/data/2488/000119312525250803/d917887d8k.htm
+2025-11-04,16:16:10,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-25-000163,https://www.sec.gov/Archives/edgar/data/2488/000000248825000163/amd-20251104.htm
+2025-12-15,16:12:11,True,8-K,"5.02,9.01",Executive or director change,8-K,0000002488-25-000182,https://www.sec.gov/Archives/edgar/data/2488/000000248825000182/amd-20251212.htm
 2026-01-20,16:19:32,True,8-K,"5.02,9.01",Executive or director change,8-K,0000002488-26-000002,https://www.sec.gov/Archives/edgar/data/2488/000000248826000002/amd-20260116.htm
 2026-02-03,16:16:18,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,8-K,0000002488-26-000014,https://www.sec.gov/Archives/edgar/data/2488/000000248826000014/amd-20260203.htm
 2026-02-17,16:21:24,True,8-K,5.02,Executive or director change,8-K,0000002488-26-000029,https://www.sec.gov/Archives/edgar/data/2488/000000248826000029/amd-20260210.htm

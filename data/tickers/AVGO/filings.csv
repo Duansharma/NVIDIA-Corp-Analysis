@@ -1,4 +1,114 @@
 filing_date,accepted_time_et,after_close,form,items,item_names,description,accession,url
+2018-03-23,17:01:03,True,8-K,"5.03,9.01",Bylaw or charter change,FORM 8-K,0001193125-18-094342,https://www.sec.gov/Archives/edgar/data/1730168/000119312518094342/d548679d8k.htm
+2018-03-26,09:01:02,False,8-K,8.01,Other event,8-K,0001193125-18-095153,https://www.sec.gov/Archives/edgar/data/1730168/000119312518095153/d558804d8k.htm
+2018-04-09,17:29:32,True,8-K,"1.01,9.01",Material agreement,FORM 8-K,0001193125-18-111706,https://www.sec.gov/Archives/edgar/data/1730168/000119312518111706/d562929d8k.htm
+2018-04-12,16:34:55,True,8-K,"8.01,9.01",Other event,8-K,0001193125-18-115599,https://www.sec.gov/Archives/edgar/data/1730168/000119312518115599/d555239d8k.htm
+2018-04-30,16:44:03,True,8-K,"7.01,9.01",Reg FD disclosure,FORM 8-K,0001193125-18-143404,https://www.sec.gov/Archives/edgar/data/1730168/000119312518143404/d544654d8k.htm
+2018-06-07,16:05:05,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,FORM 8-K,0001193125-18-186769,https://www.sec.gov/Archives/edgar/data/1730168/000119312518186769/d589424d8k.htm
+2018-07-12,06:05:43,False,8-K,"1.01,5.02,7.01,8.01,9.01",Material agreement; Executive or director change; Reg FD disclosure; Other event,8-K,0001193125-18-216419,https://www.sec.gov/Archives/edgar/data/1730168/000119312518216419/d431012d8k.htm
+2018-08-24,16:05:59,True,8-K,"8.01,9.01",Other event,8-K,0001193125-18-257622,https://www.sec.gov/Archives/edgar/data/1730168/000119312518257622/d614644d8k.htm
+2018-09-06,16:22:12,True,8-K,"2.02,7.01,8.01,9.01",Earnings results; Reg FD disclosure; Other event,8-K,0001730168-18-000036,https://www.sec.gov/Archives/edgar/data/1730168/000173016818000036/avgo-08052018x8k.htm
+2018-09-07,17:18:03,True,8-K,"7.01,9.01",Reg FD disclosure,FORM 8-K,0001193125-18-269288,https://www.sec.gov/Archives/edgar/data/1730168/000119312518269288/d619978d8k.htm
+2018-10-12,16:06:08,True,8-K,8.01,Other event,FORM 8-K,0001193125-18-298363,https://www.sec.gov/Archives/edgar/data/1730168/000119312518298363/d644667d8k.htm
+2018-11-05,09:40:07,False,8-K,"1.01,2.01,2.03,7.01,8.01,9.01",Material agreement; Acquisition or sale of assets; New debt or obligation; Reg FD disclosure; Other event,FORM 8-K,0001193125-18-317917,https://www.sec.gov/Archives/edgar/data/1730168/000119312518317917/d648705d8k.htm
+2018-12-06,16:23:11,True,8-K,"2.02,5.02,8.01,9.01",Earnings results; Executive or director change; Other event,8-K,0001193125-18-343743,https://www.sec.gov/Archives/edgar/data/1730168/000119312518343743/d665420d8k.htm
+2019-01-09,08:31:06,False,8-K,5.02,Executive or director change,8-K,0001193125-19-004970,https://www.sec.gov/Archives/edgar/data/1730168/000119312519004970/d673020d8k.htm
+2019-01-14,09:15:34,False,8-K,5.02,Executive or director change,8-K,0001193125-19-008372,https://www.sec.gov/Archives/edgar/data/1730168/000119312519008372/d691429d8k.htm
+2019-01-25,16:17:35,True,8-K,"1.01,8.01,9.01",Material agreement; Other event,FORM 8-K,0001193125-19-017097,https://www.sec.gov/Archives/edgar/data/1730168/000119312519017097/d684347d8k.htm
+2019-03-14,16:23:33,True,8-K,"2.02,5.05,8.01,9.01",Earnings results; Item 5.05; Other event,8-K,0001193125-19-074832,https://www.sec.gov/Archives/edgar/data/1730168/000119312519074832/d642515d8k.htm
+2019-04-01,17:25:33,True,8-K,"5.07,8.01,9.01",Shareholder vote results; Other event,8-K,0001193125-19-094751,https://www.sec.gov/Archives/edgar/data/1730168/000119312519094751/d730791d8k.htm
+2019-04-05,16:30:35,True,8-K,"1.01,2.03,9.01",Material agreement; New debt or obligation,8-K,0001193125-19-099260,https://www.sec.gov/Archives/edgar/data/1730168/000119312519099260/d719856d8k.htm
+2019-05-07,16:30:57,True,8-K,"1.01,1.02,2.03,9.01",Material agreement; Agreement ended; New debt or obligation,8-K,0001193125-19-139727,https://www.sec.gov/Archives/edgar/data/1730168/000119312519139727/d745761d8k.htm
+2019-06-10,16:41:54,True,8-K,7.01,Reg FD disclosure,FORM 8-K,0001193125-19-169285,https://www.sec.gov/Archives/edgar/data/1730168/000119312519169285/d763219d8k.htm
+2019-06-13,16:23:31,True,8-K,"2.02,5.02,8.01,9.01",Earnings results; Executive or director change; Other event,8-K,0001193125-19-172516,https://www.sec.gov/Archives/edgar/data/1730168/000119312519172516/d763344d8k.htm
+2019-06-26,06:01:56,False,8-K,7.01,Reg FD disclosure,8-K,0001193125-19-181599,https://www.sec.gov/Archives/edgar/data/1730168/000119312519181599/d770606d8k.htm
+2019-08-09,06:10:39,False,8-K,"1.01,7.01,8.01,9.01",Material agreement; Reg FD disclosure; Other event,8-K,0001193125-19-217369,https://www.sec.gov/Archives/edgar/data/1730168/000119312519217369/d790567d8k.htm
+2019-09-12,16:25:03,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001193125-19-243919,https://www.sec.gov/Archives/edgar/data/1730168/000119312519243919/d800073d8k.htm
+2019-09-13,16:44:10,True,8-K,"5.02,9.01",Executive or director change,8-K,0001193125-19-244923,https://www.sec.gov/Archives/edgar/data/1730168/000119312519244923/d804066d8k.htm
+2019-09-30,16:16:08,True,8-K,"3.03,5.03,8.01,9.01",Item 3.03; Bylaw or charter change; Other event,8-K,0001193125-19-258822,https://www.sec.gov/Archives/edgar/data/1730168/000119312519258822/d779141d8k.htm
+2019-11-04,08:59:22,False,8-K,"1.01,2.01,2.03,7.01,9.01",Material agreement; Acquisition or sale of assets; New debt or obligation; Reg FD disclosure,8-K,0001193125-19-282605,https://www.sec.gov/Archives/edgar/data/1730168/000119312519282605/d808250d8k.htm
+2019-12-12,16:39:14,True,8-K,"2.02,5.02,8.01,9.01",Earnings results; Executive or director change; Other event,8-K,0001193125-19-312797,https://www.sec.gov/Archives/edgar/data/1730168/000119312519312797/d845915d8k.htm
+2020-01-09,16:26:22,True,8-K,8.01,Other event,8-K,0001193125-20-004721,https://www.sec.gov/Archives/edgar/data/1730168/000119312520004721/d864206d8k.htm
+2020-01-13,09:01:20,False,8-K,5.02,Executive or director change,8-K,0001193125-20-005998,https://www.sec.gov/Archives/edgar/data/1730168/000119312520005998/d736640d8k.htm
+2020-01-23,16:15:50,True,8-K,7.01,Reg FD disclosure,8-K,0001193125-20-013100,https://www.sec.gov/Archives/edgar/data/1730168/000119312520013100/d873855d8k.htm
+2020-01-31,16:06:23,True,8-K,5.02,Executive or director change,8-K,0001193125-20-021302,https://www.sec.gov/Archives/edgar/data/1730168/000119312520021302/d856719d8k.htm
+2020-03-12,16:23:24,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001193125-20-071608,https://www.sec.gov/Archives/edgar/data/1730168/000119312520071608/d859221d8k.htm
+2020-03-31,16:19:50,True,8-K,5.07,Shareholder vote results,8-K,0001193125-20-092827,https://www.sec.gov/Archives/edgar/data/1730168/000119312520092827/d912081d8k.htm
+2020-04-06,17:29:50,True,8-K,"8.01,9.01",Other event,8-K,0001193125-20-099626,https://www.sec.gov/Archives/edgar/data/1730168/000119312520099626/d880388d8k.htm
+2020-04-06,10:10:23,False,8-K,"8.01,9.01",Other event,8-K,0001193125-20-099090,https://www.sec.gov/Archives/edgar/data/1730168/000119312520099090/d914849d8k.htm
+2020-04-09,16:06:23,True,8-K,"1.01,2.03,9.01",Material agreement; New debt or obligation,8-K,0001193125-20-102580,https://www.sec.gov/Archives/edgar/data/1730168/000119312520102580/d823740d8k.htm
+2020-04-15,21:56:49,True,8-K,"8.01,9.01",Other event,8-K,0001193125-20-107418,https://www.sec.gov/Archives/edgar/data/1730168/000119312520107418/d884488d8k.htm
+2020-04-22,08:53:19,False,8-K,"8.01,9.01",Other event,8-K,0001193125-20-114389,https://www.sec.gov/Archives/edgar/data/1730168/000119312520114389/d887068d8k.htm
+2020-05-05,09:01:52,False,8-K,"8.01,9.01",Other event,8-K,0001193125-20-133159,https://www.sec.gov/Archives/edgar/data/1730168/000119312520133159/d925377d8k.htm
+2020-05-06,09:04:50,False,8-K,"8.01,9.01",Other event,8-K,0001193125-20-134440,https://www.sec.gov/Archives/edgar/data/1730168/000119312520134440/d925812d8k.htm
+2020-05-08,16:03:53,True,8-K,"1.01,2.03,9.01",Material agreement; New debt or obligation,8-K,0001193125-20-137528,https://www.sec.gov/Archives/edgar/data/1730168/000119312520137528/d921783d8k.htm
+2020-05-19,16:09:20,True,8-K,"8.01,9.01",Other event,8-K,0001193125-20-146131,https://www.sec.gov/Archives/edgar/data/1730168/000119312520146131/d924258d8k.htm
+2020-05-21,16:02:24,True,8-K,"1.01,2.03,9.01",Material agreement; New debt or obligation,8-K,0001193125-20-148648,https://www.sec.gov/Archives/edgar/data/1730168/000119312520148648/d933113d8k.htm
+2020-06-03,16:36:50,True,8-K,"8.01,9.01",Other event,8-K,0001193125-20-159573,https://www.sec.gov/Archives/edgar/data/1730168/000119312520159573/d905108d8k.htm
+2020-06-04,16:29:23,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-20-000099,https://www.sec.gov/Archives/edgar/data/1730168/000173016820000099/avgo-20200604.htm
+2020-06-26,16:09:11,True,8-K,"8.01,9.01",Other event,8-K,0001730168-20-000126,https://www.sec.gov/Archives/edgar/data/1730168/000173016820000126/avgo-6262020x8xk1.htm
+2020-09-03,16:17:44,True,8-K,"2.02,7.01,8.01,9.01",Earnings results; Reg FD disclosure; Other event,8-K,0001730168-20-000154,https://www.sec.gov/Archives/edgar/data/1730168/000173016820000154/avgo-20200903.htm
+2020-12-10,17:19:02,True,8-K,"5.02,9.01",Executive or director change,8-K,0001193125-20-315010,https://www.sec.gov/Archives/edgar/data/1730168/000119312520315010/d71178d8k.htm
+2020-12-10,16:19:56,True,8-K,"2.02,7.01,8.01,9.01",Earnings results; Reg FD disclosure; Other event,8-K,0001730168-20-000201,https://www.sec.gov/Archives/edgar/data/1730168/000173016820000201/avgo-20201210.htm
+2021-01-04,09:13:33,False,8-K,"8.01,9.01",Other event,8-K,0001193125-21-000394,https://www.sec.gov/Archives/edgar/data/1730168/000119312521000394/d60992d8k.htm
+2021-01-05,21:17:56,True,8-K,"8.01,9.01",Other event,8-K,0001193125-21-001276,https://www.sec.gov/Archives/edgar/data/1730168/000119312521001276/d89101d8k.htm
+2021-01-07,18:30:36,True,8-K,"8.01,9.01",Other event,8-K,0001193125-21-003380,https://www.sec.gov/Archives/edgar/data/1730168/000119312521003380/d24661d8k.htm
+2021-01-19,16:01:58,True,8-K,"1.01,1.02,2.03,8.01,9.01",Material agreement; Agreement ended; New debt or obligation; Other event,8-K,0001193125-21-011422,https://www.sec.gov/Archives/edgar/data/1730168/000119312521011422/d161188d8k.htm
+2021-02-02,16:23:55,True,8-K,"8.01,9.01",Other event,8-K,0001193125-21-025889,https://www.sec.gov/Archives/edgar/data/1730168/000119312521025889/d28126d8k.htm
+2021-03-04,16:18:53,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-21-000026,https://www.sec.gov/Archives/edgar/data/1730168/000173016821000026/avgo-20210304.htm
+2021-03-16,21:45:00,True,8-K,"8.01,9.01",Other event,8-K,0001193125-21-081796,https://www.sec.gov/Archives/edgar/data/1730168/000119312521081796/d110632d8k.htm
+2021-03-30,21:24:04,True,8-K,"8.01,9.01",Other event,8-K,0001193125-21-098755,https://www.sec.gov/Archives/edgar/data/1730168/000119312521098755/d113748d8k.htm
+2021-03-31,17:15:57,True,8-K,"1.01,8.01,9.01",Material agreement; Other event,8-K,0001193125-21-102518,https://www.sec.gov/Archives/edgar/data/1730168/000119312521102518/d146519d8k.htm
+2021-04-05,16:35:15,True,8-K,"5.07,9.01",Shareholder vote results,8-K,0001730168-21-000071,https://www.sec.gov/Archives/edgar/data/1730168/000173016821000071/avgo-20210405.htm
+2021-06-03,16:19:10,True,8-K,"2.02,5.02,8.01,9.01",Earnings results; Executive or director change; Other event,8-K,0001730168-21-000110,https://www.sec.gov/Archives/edgar/data/1730168/000173016821000110/avgo-20210602.htm
+2021-09-02,16:18:04,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-21-000121,https://www.sec.gov/Archives/edgar/data/1730168/000173016821000121/avgo-20210902.htm
+2021-09-13,17:27:07,True,8-K,"8.01,9.01",Other event,8-K,0001193125-21-271676,https://www.sec.gov/Archives/edgar/data/1730168/000119312521271676/d209968d8k.htm
+2021-09-28,21:13:34,True,8-K,"8.01,9.01",Other event,FORM 8-K,0001193125-21-284581,https://www.sec.gov/Archives/edgar/data/1730168/000119312521284581/d194184d8k.htm
+2021-09-30,16:01:59,True,8-K,"1.01,2.03,9.01",Material agreement; New debt or obligation,8-K,0001193125-21-287948,https://www.sec.gov/Archives/edgar/data/1730168/000119312521287948/d238245d8k.htm
+2021-12-09,16:26:54,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-21-000148,https://www.sec.gov/Archives/edgar/data/1730168/000173016821000148/avgo-20211209.htm
+2022-03-03,16:18:22,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-22-000015,https://www.sec.gov/Archives/edgar/data/1730168/000173016822000015/avgo-20220303.htm
+2022-03-31,09:17:37,False,8-K,"8.01,9.01",Other event,8-K,0001193125-22-090874,https://www.sec.gov/Archives/edgar/data/1730168/000119312522090874/d275947d8k.htm
+2022-04-01,21:47:14,True,8-K,"8.01,9.01",Other event,8-K,0001193125-22-092425,https://www.sec.gov/Archives/edgar/data/1730168/000119312522092425/d329956d8k.htm
+2022-04-05,20:29:33,True,8-K,5.07,Shareholder vote results,8-K,0001730168-22-000059,https://www.sec.gov/Archives/edgar/data/1730168/000173016822000059/avgo-20220404.htm
+2022-04-15,21:09:59,True,8-K,"1.01,8.01,9.01",Material agreement; Other event,FORM 8-K,0001193125-22-105918,https://www.sec.gov/Archives/edgar/data/1730168/000119312522105918/d341029d8k.htm
+2022-04-18,16:40:58,True,8-K,"1.01,2.03,9.01",Material agreement; New debt or obligation,FORM 8-K,0001193125-22-108067,https://www.sec.gov/Archives/edgar/data/1730168/000119312522108067/d299108d8k.htm
+2022-05-26,07:28:34,False,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001193125-22-160304,https://www.sec.gov/Archives/edgar/data/1730168/000119312522160304/d262320d8k.htm
+2022-05-26,08:07:12,False,8-K,"7.01,9.01",Reg FD disclosure,8-K,0001193125-22-160371,https://www.sec.gov/Archives/edgar/data/1730168/000119312522160371/d323890d8k.htm
+2022-05-26,16:16:16,True,8-K,"1.01,8.01,9.01",Material agreement; Other event,8-K,0001193125-22-161016,https://www.sec.gov/Archives/edgar/data/1730168/000119312522161016/d525235d8k.htm
+2022-07-11,07:30:58,False,8-K,5.02,Executive or director change,8-K,0001140361-22-025654,https://www.sec.gov/Archives/edgar/data/1730168/000114036122025654/ny20004409x8_8k.htm
+2022-09-01,16:26:00,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-22-000091,https://www.sec.gov/Archives/edgar/data/1730168/000173016822000091/avgo-20220901.htm
+2022-11-02,17:02:46,True,8-K,5.02,Executive or director change,8-K,0001730168-22-000101,https://www.sec.gov/Archives/edgar/data/1730168/000173016822000101/avgo-20221031.htm
+2022-12-08,16:21:25,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-22-000110,https://www.sec.gov/Archives/edgar/data/1730168/000173016822000110/avgo-20221208.htm
+2023-03-02,16:16:43,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-23-000004,https://www.sec.gov/Archives/edgar/data/1730168/000173016823000004/avgo-20230302.htm
+2023-04-06,16:21:20,True,8-K,"5.02,5.07",Executive or director change; Shareholder vote results,8-K,0001730168-23-000052,https://www.sec.gov/Archives/edgar/data/1730168/000173016823000052/avgo-20230406.htm
+2023-05-23,09:00:21,False,8-K,7.01,Reg FD disclosure,8-K,0001730168-23-000054,https://www.sec.gov/Archives/edgar/data/1730168/000173016823000054/avgo-20230523.htm
+2023-06-01,16:17:30,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-23-000062,https://www.sec.gov/Archives/edgar/data/1730168/000173016823000062/avgo-20230601.htm
+2023-08-16,16:48:52,True,8-K,"1.01,2.03,8.01,9.01",Material agreement; New debt or obligation; Other event,8-K,0001140361-23-040084,https://www.sec.gov/Archives/edgar/data/1730168/000114036123040084/brhc20057578_8k.htm
+2023-08-31,17:18:57,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-23-000074,https://www.sec.gov/Archives/edgar/data/1730168/000173016823000074/avgo-20230831.htm
+2023-10-18,16:34:06,True,8-K,"8.01,9.01",Other event,8-K,0001140361-23-048712,https://www.sec.gov/Archives/edgar/data/1730168/000114036123048712/ef20012700_8k.htm
+2023-10-30,16:30:25,True,8-K,"8.01,9.01",Other event,8-K,0001140361-23-050217,https://www.sec.gov/Archives/edgar/data/1730168/000114036123050217/ef20013645_8k.htm
+2023-11-22,09:14:41,False,8-K,"2.01,2.03,8.01,9.01",Acquisition or sale of assets; New debt or obligation; Other event,8-K,0001140361-23-054354,https://www.sec.gov/Archives/edgar/data/1730168/000114036123054354/ef20015100_form8k.htm
+2023-12-07,16:18:51,True,8-K,"2.02,2.05,8.01,9.01",Earnings results; Restructuring costs; Other event,8-K,0001730168-23-000093,https://www.sec.gov/Archives/edgar/data/1730168/000173016823000093/avgo-20231207.htm
+2024-02-09,16:15:35,True,8-K,5.02,Executive or director change,8-K,0001140361-24-006724,https://www.sec.gov/Archives/edgar/data/1730168/000114036124006724/ef20021201_8k.htm
+2024-03-07,16:18:09,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-24-000012,https://www.sec.gov/Archives/edgar/data/1730168/000173016824000012/avgo-20240307.htm
+2024-04-24,18:03:08,True,8-K,5.07,Shareholder vote results,8-K,0001730168-24-000055,https://www.sec.gov/Archives/edgar/data/1730168/000173016824000055/avgo-20240422.htm
+2024-06-12,16:19:05,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-24-000077,https://www.sec.gov/Archives/edgar/data/1730168/000173016824000077/avgo-20240612.htm
+2024-07-08,08:39:02,False,8-K,"8.01,9.01",Other event,8-K,0001140361-24-032566,https://www.sec.gov/Archives/edgar/data/1730168/000114036124032566/ny20032136x1_8k.htm
+2024-07-12,16:52:58,True,8-K,"5.03,8.01,9.01",Bylaw or charter change; Other event,FORM 8-K,0001140361-24-033072,https://www.sec.gov/Archives/edgar/data/1730168/000114036124033072/ny20032136x6_8k.htm
+2024-09-05,16:21:56,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-24-000095,https://www.sec.gov/Archives/edgar/data/1730168/000173016824000095/avgo-20240905.htm
+2024-10-02,16:10:59,True,8-K,"8.01,9.01",Other event,8-K,0001193125-24-231159,https://www.sec.gov/Archives/edgar/data/1730168/000119312524231159/d860121d8k.htm
+2024-12-12,16:23:06,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-24-000125,https://www.sec.gov/Archives/edgar/data/1730168/000173016824000125/avgo-20241212.htm
+2025-01-10,16:23:51,True,8-K,"8.01,9.01",Other event,8-K,0001193125-25-004476,https://www.sec.gov/Archives/edgar/data/1730168/000119312525004476/d880789d8k.htm
+2025-01-13,16:16:11,True,8-K,"1.02,8.01",Agreement ended; Other event,8-K,0001193125-25-005318,https://www.sec.gov/Archives/edgar/data/1730168/000119312525005318/d925244d8k.htm
+2025-03-06,16:19:37,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-25-000009,https://www.sec.gov/Archives/edgar/data/1730168/000173016825000009/avgo-20250306.htm
+2025-04-22,16:13:22,True,8-K,5.07,Shareholder vote results,8-K,0001730168-25-000037,https://www.sec.gov/Archives/edgar/data/1730168/000173016825000037/avgo-20250421.htm
+2025-06-05,16:27:02,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-25-000061,https://www.sec.gov/Archives/edgar/data/1730168/000173016825000061/avgo-20250605.htm
+2025-07-11,16:14:59,True,8-K,"1.02,8.01,9.01",Agreement ended; Other event,8-K,0001193125-25-158202,https://www.sec.gov/Archives/edgar/data/1730168/000119312525158202/d89787d8k.htm
+2025-09-04,16:19:50,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-25-000094,https://www.sec.gov/Archives/edgar/data/1730168/000173016825000094/avgo-20250904.htm
+2025-09-09,17:28:00,True,8-K,"5.02,9.01",Executive or director change,8-K,0001193125-25-199281,https://www.sec.gov/Archives/edgar/data/1730168/000119312525199281/d58273d8k.htm
+2025-09-10,16:16:49,True,8-K,"8.01,9.01",Other event,8-K,0001193125-25-200108,https://www.sec.gov/Archives/edgar/data/1730168/000119312525200108/d80277d8k.htm
+2025-09-29,16:08:40,True,8-K,"8.01,9.01",Other event,8-K,0001193125-25-223202,https://www.sec.gov/Archives/edgar/data/1730168/000119312525223202/d60592d8k.htm
+2025-12-11,16:17:37,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-25-000116,https://www.sec.gov/Archives/edgar/data/1730168/000173016825000116/avgo-20251211.htm
 2026-01-13,16:06:00,True,8-K,"8.01,9.01",Other event,8-K,0001193125-26-011731,https://www.sec.gov/Archives/edgar/data/1730168/000119312526011731/d104560d8k.htm
 2026-03-02,17:00:50,True,8-K,5.02,Executive or director change,8-K,0001193125-26-085656,https://www.sec.gov/Archives/edgar/data/1730168/000119312526085656/d305325d8k.htm
 2026-03-04,16:16:10,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-26-000011,https://www.sec.gov/Archives/edgar/data/1730168/000173016826000011/avgo-20260304.htm
