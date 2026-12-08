@@ -1,4 +1,78 @@
 filing_date,accepted_time_et,after_close,form,items,item_names,description,accession,url
+2018-02-08,16:23:23,True,8-K,"2.02,9.01",Earnings results,FORM 8-K,0001045810-18-000004,https://www.sec.gov/Archives/edgar/data/1045810/000104581018000004/form8-kq4fy18.htm
+2018-03-13,17:13:29,True,8-K,"5.02,9.01",Executive or director change,FORM 8-K,0001045810-18-000026,https://www.sec.gov/Archives/edgar/data/1045810/000104581018000026/form8-kfy2019variablecompp.htm
+2018-05-10,16:25:11,True,8-K,"2.02,9.01",Earnings results,FORM 8-K,0001045810-18-000052,https://www.sec.gov/Archives/edgar/data/1045810/000104581018000052/form8-kq1fy19.htm
+2018-05-21,16:55:13,True,8-K,"5.02,5.07,9.01",Executive or director change; Shareholder vote results,FORM 8-K,0001045810-18-000058,https://www.sec.gov/Archives/edgar/data/1045810/000104581018000058/form8-k2018annualmeetingre.htm
+2018-08-16,16:20:21,True,8-K,"2.02,9.01",Earnings results,FORM 8-K,0001045810-18-000113,https://www.sec.gov/Archives/edgar/data/1045810/000104581018000113/form8-kq2fy19.htm
+2018-11-15,16:21:48,True,8-K,"2.02,9.01",Earnings results,FORM 8-K,0001045810-18-000148,https://www.sec.gov/Archives/edgar/data/1045810/000104581018000148/form8-kq3fy19.htm
+2019-01-28,09:04:54,False,8-K,"2.02,9.01",Earnings results,FORM 8-K,0001045810-19-000004,https://www.sec.gov/Archives/edgar/data/1045810/000104581019000004/form8-kq4fy19update.htm
+2019-02-14,16:23:06,True,8-K,"2.02,9.01",Earnings results,FORM 8-K,0001045810-19-000007,https://www.sec.gov/Archives/edgar/data/1045810/000104581019000007/form8-kq4fy19.htm
+2019-03-11,17:06:27,True,8-K,"1.01,8.01,9.01",Material agreement; Other event,8-K,0001045810-19-000031,https://www.sec.gov/Archives/edgar/data/1045810/000104581019000031/mellanoxform8-k.htm
+2019-03-11,20:00:57,True,8-K,"5.02,9.01",Executive or director change,FORM 8-K,0001045810-19-000029,https://www.sec.gov/Archives/edgar/data/1045810/000104581019000029/form8-kfy2020variablecompp.htm
+2019-04-01,17:21:14,True,8-K,5.02,Executive or director change,8-K,0001045810-19-000060,https://www.sec.gov/Archives/edgar/data/1045810/000104581019000060/form8-kneal.htm
+2019-05-16,16:22:47,True,8-K,"2.02,9.01",Earnings results,FORM 8-K,0001045810-19-000077,https://www.sec.gov/Archives/edgar/data/1045810/000104581019000077/form8-kq1fy20.htm
+2019-05-29,16:21:30,True,8-K,5.07,Shareholder vote results,FORM 8-K,0001045810-19-000107,https://www.sec.gov/Archives/edgar/data/1045810/000104581019000107/a8-k2019annualmeetingresul.htm
+2019-06-17,16:27:58,True,8-K,"5.02,9.01",Executive or director change,8-K,0001045810-19-000112,https://www.sec.gov/Archives/edgar/data/1045810/000104581019000112/form8-kdrobertson.htm
+2019-08-15,16:27:50,True,8-K,"2.02,9.01",Earnings results,FORM 8-K,0001045810-19-000140,https://www.sec.gov/Archives/edgar/data/1045810/000104581019000140/form8-kq2fy20.htm
+2019-11-14,16:21:53,True,8-K,"2.02,9.01",Earnings results,FORM 8-K,0001045810-19-000168,https://www.sec.gov/Archives/edgar/data/1045810/000104581019000168/form8-kq3fy20.htm
+2020-02-13,16:21:20,True,8-K,"2.02,9.01",Earnings results,FORM 8-K,0001045810-20-000007,https://www.sec.gov/Archives/edgar/data/1045810/000104581020000007/form8-kq4fy20.htm
+2020-03-10,16:12:46,True,8-K,"5.02,9.01",Executive or director change,8-K,0001045810-20-000033,https://www.sec.gov/Archives/edgar/data/1045810/000104581020000033/form8-kfy2021variablec.htm
+2020-03-31,17:15:12,True,8-K,"1.01,2.03,9.01",Material agreement; New debt or obligation,8-K,0001193125-20-092939,https://www.sec.gov/Archives/edgar/data/1045810/000119312520092939/d904626d8k.htm
+2020-04-17,18:06:42,True,8-K,8.01,Other event,8-K,0001045810-20-000048,https://www.sec.gov/Archives/edgar/data/1045810/000104581020000048/mellanoxantitrustappro.htm
+2020-04-27,06:19:11,False,8-K,"2.01,9.01",Acquisition or sale of assets,8-K,0001045810-20-000052,https://www.sec.gov/Archives/edgar/data/1045810/000104581020000052/form8-kmellanoxclosing.htm
+2020-05-21,16:22:07,True,8-K,"2.02,9.01",Earnings results,FORM 8-K,0001045810-20-000063,https://www.sec.gov/Archives/edgar/data/1045810/000104581020000063/nvda-20200521.htm
+2020-06-15,16:22:15,True,8-K,"5.02,5.07,9.01",Executive or director change; Shareholder vote results,8-K,0001045810-20-000103,https://www.sec.gov/Archives/edgar/data/1045810/000104581020000103/a8-k2020annualmeetingr.htm
+2020-07-13,16:22:43,True,8-K,5.02,Executive or director change,8-K,0001045810-20-000127,https://www.sec.gov/Archives/edgar/data/1045810/000104581020000127/nvda-20200713.htm
+2020-08-19,16:21:46,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-20-000145,https://www.sec.gov/Archives/edgar/data/1045810/000104581020000145/nvda-20200819.htm
+2020-09-14,06:08:02,False,8-K,"1.01,7.01,9.01",Material agreement; Reg FD disclosure,8-K,0001193125-20-244601,https://www.sec.gov/Archives/edgar/data/1045810/000119312520244601/d13958d8k.htm
+2020-11-09,16:32:03,True,8-K,5.02,Executive or director change,8-K,0001045810-20-000181,https://www.sec.gov/Archives/edgar/data/1045810/000104581020000181/nvda-20201109.htm
+2020-11-18,16:21:51,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-20-000187,https://www.sec.gov/Archives/edgar/data/1045810/000104581020000187/nvda-20201118.htm
+2021-02-24,16:22:27,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-21-000007,https://www.sec.gov/Archives/edgar/data/1045810/000104581021000007/nvda-20210224.htm
+2021-03-19,19:30:13,True,8-K,"5.02,9.01",Executive or director change,8-K,0001045810-21-000034,https://www.sec.gov/Archives/edgar/data/1045810/000104581021000034/nvda-20210315.htm
+2021-04-12,14:08:45,False,8-K,"7.01,9.01",Reg FD disclosure,8-K,0001045810-21-000047,https://www.sec.gov/Archives/edgar/data/1045810/000104581021000047/nvda-20210412.htm
+2021-05-21,09:02:17,False,8-K,"8.01,9.01",Other event,8-K,0001045810-21-000056,https://www.sec.gov/Archives/edgar/data/1045810/000104581021000056/nvda-20210521.htm
+2021-05-26,16:20:35,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-21-000063,https://www.sec.gov/Archives/edgar/data/1045810/000104581021000063/nvda-20210526.htm
+2021-06-07,18:50:36,True,8-K,"5.03,5.07,9.01",Bylaw or charter change; Shareholder vote results,8-K,0001045810-21-000075,https://www.sec.gov/Archives/edgar/data/1045810/000104581021000075/nvda-20210603.htm
+2021-06-16,16:27:01,True,8-K,"1.01,2.03,9.01",Material agreement; New debt or obligation,8-K,0001193125-21-192149,https://www.sec.gov/Archives/edgar/data/1045810/000119312521192149/d80739d8k.htm
+2021-06-28,17:25:47,True,8-K,"7.01,8.01",Reg FD disclosure; Other event,8-K,0001045810-21-000117,https://www.sec.gov/Archives/edgar/data/1045810/000104581021000117/nvda-20210628.htm
+2021-08-18,16:21:07,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-21-000128,https://www.sec.gov/Archives/edgar/data/1045810/000104581021000128/nvda-20210818.htm
+2021-11-17,16:20:59,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-21-000160,https://www.sec.gov/Archives/edgar/data/1045810/000104581021000160/nvda-20211117.htm
+2022-02-08,08:09:34,False,8-K,1.02,Agreement ended,8-K,0001045810-22-000005,https://www.sec.gov/Archives/edgar/data/1045810/000104581022000005/nvda-20220208.htm
+2022-02-16,16:21:16,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-22-000008,https://www.sec.gov/Archives/edgar/data/1045810/000104581022000008/nvda-20220216.htm
+2022-03-09,16:17:13,True,8-K,"5.02,5.03,9.01",Executive or director change; Bylaw or charter change,8-K,0001045810-22-000023,https://www.sec.gov/Archives/edgar/data/1045810/000104581022000023/nvda-20220303.htm
+2022-05-25,16:22:25,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-22-000073,https://www.sec.gov/Archives/edgar/data/1045810/000104581022000073/nvda-20220525.htm
+2022-06-06,17:29:41,True,8-K,"5.02,5.03,5.07,9.01",Executive or director change; Bylaw or charter change; Shareholder vote results,8-K,0001045810-22-000088,https://www.sec.gov/Archives/edgar/data/1045810/000104581022000088/nvda-20220602.htm
+2022-08-08,09:16:50,False,8-K,"2.02,9.01",Earnings results,FORM 8-K,0001045810-22-000133,https://www.sec.gov/Archives/edgar/data/1045810/000104581022000133/nvda-20220808.htm
+2022-08-24,16:24:34,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-22-000136,https://www.sec.gov/Archives/edgar/data/1045810/000104581022000136/nvda-20220824.htm
+2022-08-31,17:00:22,True,8-K,8.01,Other event,8-K,0001045810-22-000146,https://www.sec.gov/Archives/edgar/data/1045810/000104581022000146/nvda-20220826.htm
+2022-09-01,07:05:16,False,8-K,8.01,Other event,8-K,0001045810-22-000151,https://www.sec.gov/Archives/edgar/data/1045810/000104581022000151/nvda-20220831.htm
+2022-11-16,16:21:18,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-22-000163,https://www.sec.gov/Archives/edgar/data/1045810/000104581022000163/nvda-20221116.htm
+2023-02-22,16:52:26,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-23-000014,https://www.sec.gov/Archives/edgar/data/1045810/000104581023000014/nvda-20230222.htm
+2023-03-08,16:12:15,True,8-K,"5.02,5.03,9.01",Executive or director change; Bylaw or charter change,8-K,0001045810-23-000039,https://www.sec.gov/Archives/edgar/data/1045810/000104581023000039/nvda-20230302.htm
+2023-05-24,16:22:18,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-23-000087,https://www.sec.gov/Archives/edgar/data/1045810/000104581023000087/nvda-20230524.htm
+2023-06-27,17:11:03,True,8-K,5.07,Shareholder vote results,8-K,0001045810-23-000146,https://www.sec.gov/Archives/edgar/data/1045810/000104581023000146/nvda-20230622.htm
+2023-07-24,16:35:01,True,8-K,5.02,Executive or director change,8-K,0001045810-23-000164,https://www.sec.gov/Archives/edgar/data/1045810/000104581023000164/nvda-20230724.htm
+2023-08-23,16:21:42,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-23-000171,https://www.sec.gov/Archives/edgar/data/1045810/000104581023000171/nvda-20230823.htm
+2023-10-17,17:27:14,True,8-K,8.01,Other event,8-K,0001045810-23-000217,https://www.sec.gov/Archives/edgar/data/1045810/000104581023000217/nvda-20231017.htm
+2023-10-24,09:00:18,False,8-K,8.01,Other event,8-K,0001045810-23-000221,https://www.sec.gov/Archives/edgar/data/1045810/000104581023000221/nvda-20231023.htm
+2023-11-21,16:22:00,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-23-000225,https://www.sec.gov/Archives/edgar/data/1045810/000104581023000225/nvda-20231121.htm
+2024-02-21,16:22:09,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-24-000028,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000028/nvda-20240221.htm
+2024-03-14,16:30:50,True,8-K,"5.02,5.03,9.01",Executive or director change; Bylaw or charter change,8-K,0001045810-24-000069,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000069/nvda-20240308.htm
+2024-05-22,16:21:29,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001045810-24-000113,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000113/nvda-20240522.htm
+2024-06-07,16:19:34,True,8-K,5.03,Bylaw or charter change,8-K,0001045810-24-000144,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000144/nvda-20240607.htm
+2024-07-02,16:47:41,True,8-K,5.07,Shareholder vote results,8-K,0001045810-24-000206,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000206/nvda-20240626.htm
+2024-08-28,16:21:16,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-24-000262,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000262/nvda-20240828.htm
+2024-11-07,16:35:26,True,8-K,5.02,Executive or director change,8-K,0001045810-24-000300,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000300/nvda-20241107.htm
+2024-11-20,16:21:20,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-24-000315,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000315/nvda-20241120.htm
+2025-01-17,16:59:50,True,8-K,8.01,Other event,8-K,0001045810-25-000007,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000007/nvda-20250113.htm
+2025-02-26,16:21:32,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-25-000021,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000021/nvda-20250226.htm
+2025-03-07,17:09:13,True,8-K,5.02,Executive or director change,8-K,0001045810-25-000039,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000039/nvda-20250303.htm
+2025-04-15,17:22:59,True,8-K,8.01,Other event,8-K,0001045810-25-000082,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000082/nvda-20250409.htm
+2025-05-28,16:21:30,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-25-000115,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000115/nvda-20250528.htm
+2025-07-01,18:35:29,True,8-K,5.07,Shareholder vote results,8-K,0001045810-25-000179,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000179/nvda-20250625.htm
+2025-08-05,16:31:08,True,8-K,5.02,Executive or director change,8-K,0001045810-25-000197,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000197/nvda-20250731.htm
+2025-08-27,16:22:14,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-25-000207,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000207/nvda-20250827.htm
+2025-11-19,16:20:44,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-25-000228,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000228/nvda-20251119.htm
 2026-01-23,17:01:33,True,8-K,5.02,Executive or director change,8-K,0001045810-26-000003,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000003/nvda-20260120.htm
 2026-02-25,16:31:25,True,8-K,"2.02,9.01",Earnings results,8-K,0001045810-26-000019,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000019/nvda-20260225.htm
 2026-03-06,16:11:25,True,8-K,"5.02,9.01",Executive or director change,8-K,0001045810-26-000024,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000024/nvda-20260302.htm
