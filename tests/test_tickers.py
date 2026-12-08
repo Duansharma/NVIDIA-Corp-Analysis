@@ -145,3 +145,19 @@ def test_unexplained_move_blocks_only_that_ticker(world, monkeypatch):
 def test_unknown_ticker_is_a_clear_error(world):
     with pytest.raises(SystemExit, match="not in config.yaml"):
         config.get("TSLA")
+
+
+def test_dashboard_builds_for_every_ticker_with_data(world):
+    import dashboard
+    import json as _json
+    for symbol in ["NVDA", "AMD"]:
+        assert pipeline.daily(config.get(symbol)) == "pass"
+    out = dashboard.build(world / "site")
+    page = out.read_text()
+    assert '<option value="NVDA">' in page and '<option value="AMD">' in page
+    for key in ["price", "events", "comparison", "monthly", "regimes", "drawdowns", "earnings"]:
+        assert f'id="chart-{key}"' in page
+    data = _json.loads(page.split("const DATA = ", 1)[1].split(";\nconst PALETTE", 1)[0])
+    assert set(data) == {"NVDA", "AMD"}                       # AVGO has no data in this run
+    assert data["NVDA"]["tiles"][0]["label"] == "Last close"
+    assert (world / "site" / ".nojekyll").exists()

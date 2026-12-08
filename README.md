@@ -4,6 +4,27 @@ A small data pipeline that collects daily prices and SEC filings for a stock, li
 
 It started as an analysis of November 2026, one of NVIDIA's most volatile months: seven straight weekly losses, the CEO resigning and being reinstated 11 days later, a 14% one day drop on Nov 20, and a 31% one day jump on Nov 23.
 
+**[Open the live dashboard](https://duansharma.github.io/NVIDIA-Corp-Analysis/)**: interactive charts for NVDA, AMD and AVGO, rebuilt from the warehouse after every daily run.
+
+## November 2026: what the data shows
+
+NVIDIA fell **25.5%** in November 2026, 11.4 points worse than the chip sector (SMH) and 22.4 points worse than the S&P 500. By Nov 20 it was **47.5% below** its Oct 6 record close, the third deepest drawdown since 2018 after 2022 (66%) and late 2018 (56%). Realized volatility hit **138% annualized**, the most volatile month in the data, above March 2020 (129%).
+
+Most of that fall was about NVIDIA, not the sector. In the months before, NVDA had been moving only about half as much as the chip sector (a market model beta near 0.54), so its day by day reaction to news can be separated from the sector's. Measured that way, on each event's first trading day:
+
+| Event | Day | NVDA | Beyond the sector | Significant at 5% |
+|---|---|---|---|---|
+| China chip report | Nov 5 | -9.3% | -3.3% | no (but -14.9% over 4 days, significant) |
+| Board opens probe into the CEO | Nov 9 | -4.3% | -7.1% | yes |
+| Jensen Huang resigns | Nov 12 | -4.3% | -3.8% | yes |
+| Q3 earnings | Nov 18 | -2.9% | -2.9% | no |
+| SEC probe made public | Nov 20 | -14.0% | -8.3% | yes |
+| Huang reinstated as CEO | Nov 23 | +31.5% | +23.4% | yes (t = 13) |
+
+The governance news moved the stock; the earnings release did not. The peers tell the same story: in November AMD finished 1.2 points behind the sector and Broadcom 13.5 points ahead of it, so this was an NVIDIA selloff rather than a chip selloff. Earnings have also stopped helping: only one of NVIDIA's last four releases was followed by a gain, against about half of the 34 before.
+
+A caveat on reading the longer windows: November's events overlap, so a [0,3] or [0,10] window often contains the next event. Day 0 is the cleanest read.
+
 ![NVDA November 2026](charts/nvda.png)
 
 ## What it does

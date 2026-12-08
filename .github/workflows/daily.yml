@@ -14,6 +14,8 @@ on:
 permissions:
   contents: write
   issues: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: data-commits
@@ -57,6 +59,11 @@ jobs:
           git diff --cached --quiet && echo "No changes" && exit 0
           git commit -m "Daily data refresh${{ inputs.tickers && format(' ({0})', inputs.tickers) || '' }}"
           git pull --rebase && git push
+      - name: Build the dashboard
+        run: python src/dashboard.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
       - name: Open an issue when quality checks fail
         if: failure() && steps.quality.outcome == 'failure'
         env:
@@ -74,3 +81,13 @@ jobs:
           else
             gh issue create --title "Data quality check failed" --label data-quality --body "$body"
           fi
+
+  deploy-dashboard:
+    needs: refresh
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
