@@ -47,6 +47,7 @@ jobs:
       - name: Run the monthly pipeline, ending with the data quality checks
         id: quality
         env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           MONTH: ${{ github.event_name == 'schedule' && 'previous' || inputs.month }}
           FROM_MONTH: ${{ inputs.from_month }}
           TO_MONTH: ${{ inputs.to_month }}

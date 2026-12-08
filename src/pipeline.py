@@ -80,6 +80,8 @@ def monthly(cfg, month=None, start=None, end=None) -> str:
     print(f"\n===== {cfg.symbol} ({cfg.name}) monthly =====")
     cfg.ensure_dirs()
     warehouse.sync_events(cfg)
+    if os.environ.get("SEC_USER_AGENT") and cfg.cik:
+        fetch_filings.run(cfg)  # earnings history for the analytics
     refresh_market(cfg)
     analytics.run(cfg)
     run_month.run(cfg, month=month, start=start, end=end)
