@@ -43,8 +43,7 @@ def _column(recent: dict, key: str, n: int, default=""):
     return values if isinstance(values, list) and len(values) == n else [default] * n
 
 
-def get_submissions(cik: str, user_agent: str, attempts: int = 3) -> dict:
-    url = f"https://data.sec.gov/submissions/CIK{cik}.json"
+def _get_json(url: str, user_agent: str, attempts: int = 3) -> dict:
     for i in range(attempts):
         resp = requests.get(url, headers={"User-Agent": user_agent}, timeout=30)
         if resp.status_code in (429, 500, 502, 503, 504) and i < attempts - 1:
@@ -53,6 +52,27 @@ def get_submissions(cik: str, user_agent: str, attempts: int = 3) -> dict:
         resp.raise_for_status()
         return resp.json()
     raise SystemExit("SEC EDGAR did not respond")
+
+
+def get_submissions(cik: str, user_agent: str, since: str | None = None) -> dict:
+    """The company's submissions. EDGAR's main file holds only the most recent filings (about 1,000);
+    older ones are in extra pages listed under filings.files. Pages that end before `since` are skipped,
+    and the rest are merged into filings.recent."""
+    data = _get_json(f"https://data.sec.gov/submissions/CIK{cik}.json", user_agent)
+    pages = data.get("filings", {}).get("files", []) or []
+    recent = data.setdefault("filings", {}).setdefault("recent", {})
+    for page in pages:
+        if since and page.get("filingTo", "9999") < since:
+            continue
+        older = _get_json(f"https://data.sec.gov/submissions/{page['name']}", user_agent)
+        n_old = len(older.get("form", []))
+        n_new = len(recent.get("form", []))
+        for key in set(recent) | set(older):
+            new_vals = recent.get(key) if isinstance(recent.get(key), list) else [""] * n_new
+            old_vals = older.get(key) if isinstance(older.get(key), list) else [""] * n_old
+            recent[key] = list(new_vals) + list(old_vals)
+        time.sleep(0.2)  # stay well under the SEC's 10 requests a second
+    return data
 
 
 def parse_filings(data: dict, cik: str, forms: list[str], since: str) -> pd.DataFrame:
@@ -87,7 +107,7 @@ def fetch_filings(cik: str, forms: list[str], since: str) -> pd.DataFrame:
     ua = os.environ.get("SEC_USER_AGENT")
     if not ua:
         raise SystemExit("Set SEC_USER_AGENT to 'Your Name your.email@example.com' (SEC requirement).")
-    data = get_submissions(cik, ua)
+    data = get_submissions(cik, ua, since)
     print(f"EDGAR company for CIK {cik}: {data.get('name', 'unknown')}")
     return parse_filings(data, cik, forms, since)
 

@@ -105,6 +105,22 @@ A real but unexplained big NVDA move fails the check until it's added to `data/e
 
 The latest result is always in `data/quality_report.md`. Run the checks yourself with `python src/quality.py`. The monthly runner also checks the prices it downloads before analyzing any month.
 
+## Volatility regimes, drawdowns and earnings
+
+`src/analytics.py` adds three longer view analyses for each ticker, stored as warehouse tables (`volatility_regimes`, `drawdowns`, `earnings_reactions`) with CSVs and charts. History now starts in January 2018 so there are enough quarters and months to compare.
+
+**Volatility regimes.** Each month's realized volatility (daily returns, annualized) is labeled calm, normal or stressed: below the 33rd percentile of all complete months is calm, above the 67th is stressed. `regime_summary.csv` shows what returns followed each regime, one and three months later. The cutoffs use the whole sample, so this describes the past rather than forecasting. Each month's label is also in the monthly summary (`vol_regime`) and its `summary.json`.
+
+**Drawdowns.** Every fall of 10% or more from a high, in `drawdowns.csv`: the peak, the trough, the depth, trading days from peak to trough, trading days from trough back to the old high, or `open` if it hasn't recovered yet.
+
+**Earnings reactions.** Every quarterly earnings release is found from the 8-K filings (item 2.02), going back through EDGAR's older filing pages. Releases come after the close, so day 0 is the next session; a release before the open counts the same day. For each one: the next session's move and the 3 day move (days 0 to 2), raw, minus the sector, and from the market model with a significance flag. The model leaves out the days around the other earnings releases. `earnings_summary.csv` compares the last four releases with the ones before. The `quarter` column is the calendar quarter of the reaction, not NVIDIA's fiscal quarter.
+
+Earnings releases now also count as explanations in the data quality checks, since the longer history includes several earnings day jumps.
+
+The percentile cutoffs and drawdown threshold are under `analytics` in `config.yaml`.
+
+![Earnings reactions](charts/earnings_reactions.png)
+
 ## Unexplained big moves
 
 Every daily run lists each day the stock moved 5% or more and checks it against the event log and the SEC filings. A move counts as explained when an event or filing has its day 0 within 1 trading day of it (same day 0 rule as the event study, so after hours news counts for the next session). The full list, explained or not, is in each ticker's `unexplained_moves.csv`.
@@ -124,7 +140,7 @@ For every event in a ticker's events file (and every 8-K in its `filings.csv`), 
 * **Market adjusted** (`abn_vs_SMH_*`, `abn_vs_QQQ_*`): the stock's return minus the benchmark's over the same window. Simple, but it assumes the stock moves one for one with the benchmark.
 * **Market model** (`mm_sector_*`, `mm_market_*`): the standard approach in finance research. For each event it fits `stock return = alpha + beta x benchmark return` on the 120 trading days that end 10 days before day 0, separately against the stock's sector (SMH) and the market (SPY). Days around other news events and earnings are left out of the fit, so one shock doesn't distort the next event's baseline. The abnormal return is what actually happened minus what the fit predicts. These are summed into cumulative abnormal returns (CAR) for days [0,0], [0,3] and [0,10].
 
-Each CAR has a **t statistic** and a **significance flag at 5%** (`mm_sector_sig_0d` and so on). The variance includes the uncertainty from estimating alpha and beta, not just the day to day noise. A test on synthetic data with no real events confirms that about 5% of placebo events come out significant, as they should. `mm_sector_n` shows how many days went into the fit; an event needs at least 60, which is why the history now starts in April 2024.
+Each CAR has a **t statistic** and a **significance flag at 5%** (`mm_sector_sig_0d` and so on). The variance includes the uncertainty from estimating alpha and beta, not just the day to day noise. A test on synthetic data with no real events confirms that about 5% of placebo events come out significant, as they should. `mm_sector_n` shows how many days went into the fit; an event needs at least 60, which the history (from January 2018) easily covers.
 
 In the chart, significant abnormal returns are solid with a star and the rest are faded.
 

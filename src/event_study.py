@@ -77,7 +77,8 @@ def _t_critical(df: int, alpha: float) -> float:
 
 
 def market_model(stock_ret: np.ndarray, bench_ret: np.ndarray, pos0: int, excluded: set[int],
-                 estimation_days: int, gap_days: int, min_obs: int, alpha: float) -> dict:
+                 estimation_days: int, gap_days: int, min_obs: int, alpha: float,
+                 horizons: tuple[int, ...] = HORIZONS) -> dict:
     """Fit stock = a + b x bench over the estimation window, then abnormal returns from day 0.
 
     Estimation window: the `estimation_days` sessions ending `gap_days` before day 0, minus any
@@ -88,7 +89,7 @@ def market_model(stock_ret: np.ndarray, bench_ret: np.ndarray, pos0: int, exclud
     end = pos0 - gap_days                       # exclusive
     start = end - estimation_days
     out = {"alpha_pct": np.nan, "beta": np.nan, "n": 0}
-    for h in HORIZONS:
+    for h in horizons:
         out.update({f"car_{h}d_pct": np.nan, f"t_{h}d": np.nan, f"sig_{h}d": False})
     if start < 1:
         return out
@@ -105,7 +106,7 @@ def market_model(stock_ret: np.ndarray, bench_ret: np.ndarray, pos0: int, exclud
     xtx_inv = np.linalg.inv(X.T @ X)
     crit = _t_critical(dof, alpha)
     out.update({"alpha_pct": float(coef[0] * 100), "beta": float(coef[1]), "n": len(idx)})
-    for h in HORIZONS:
+    for h in horizons:
         window = range(pos0, pos0 + h + 1)
         if window[-1] >= len(stock_ret):
             continue                             # not enough days after the event yet

@@ -188,9 +188,9 @@ def monthly_summary_wide(ticker: str, root: Path | None = None) -> pd.DataFrame:
     wide.columns = [f"{c}_return_pct" for c in wide.columns]
     out = summary.merge(wide, left_on="month", right_index=True, how="left")
     core = [c for c in summary.columns if c not in ("sector_return_pct", "market_return_pct",
-            "stock_minus_sector_pct", "stock_minus_market_pct", "beta_vs_market", "corr_vs_market")]
+            "stock_minus_sector_pct", "stock_minus_market_pct", "beta_vs_market", "corr_vs_market", "vol_regime")]
     tail = ["sector_return_pct", "market_return_pct", "stock_minus_sector_pct", "stock_minus_market_pct",
-            "beta_vs_market", "corr_vs_market"]
+            "beta_vs_market", "corr_vs_market", "vol_regime"]
     return out[core + list(wide.columns) + tail]
 
 

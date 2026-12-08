@@ -175,6 +175,11 @@ def run_month(month: pd.Period, ticker: str, prices: pd.DataFrame, events: pd.Da
     plot(view, events, folder / "chart.png", f"{ticker} {month.strftime('%B %Y')}: daily close and daily % change")
 
     row = summarize(month, ticker, full, view, threshold, today)
+    try:
+        from analytics import regime_for
+        row["vol_regime"] = regime_for(ticker, str(month), warehouse_root or _warehouse_root(out_root))
+    except Exception:  # regimes not computed yet for this warehouse
+        row["vol_regime"] = None
     returns = {}
     if market is not None and not market.loc[month.start_time: month.end_time].empty:
         upto = market.loc[: month.end_time]
@@ -228,6 +233,7 @@ def run(cfg, month: str | None = None, start: str | None = None, end: str | None
     fetch_end = min(months[-1].end_time.date(), today) + timedelta(days=1)
     prices = load_prices(prices_file, cfg.symbol, fetch_start, fetch_end)
     events = load_events(cfg.events)
+    filings_csv = cfg.path("filings.csv")
 
     market, event_list = None, None
     if not no_market:
@@ -251,7 +257,9 @@ def run(cfg, month: str | None = None, start: str | None = None, end: str | None
     # quality check over the full warehouse history covers those.
     import quality
     gate_closes = market if market is not None else pd.DataFrame()
-    issues = quality.run_checks(prices.dropna(subset=["close"]), gate_closes, events,
+    gate_events = quality.with_earnings(events if events is not None else pd.DataFrame(columns=["date", "short"]),
+                                        pd.read_csv(filings_csv, dtype={"items": str}) if filings_csv.exists() else None)
+    issues = quality.run_checks(prices.dropna(subset=["close"]), gate_closes, gate_events,
                                 stock=cfg.symbol, sector=cfg.sector, check_stale_feed=False)
     if any(i.severity == "error" for i in issues):
         cfg.ensure_dirs()

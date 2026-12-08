@@ -1,9 +1,10 @@
 """Run the whole pipeline for one or more tickers from config.yaml.
 
-    daily     prices, SEC filings, market closes, relative performance, event study, charts,
-              the current month's folder, unexplained big moves, then the data quality checks
-    monthly   a month or a range of months, plus a full refresh of relative performance and
-              the event study
+    daily     prices, SEC filings, market closes, relative performance, event study, volatility
+              regimes, drawdowns, earnings reactions, charts, the current month's folder,
+              unexplained big moves, then the data quality checks
+    monthly   a month or a range of months, plus a full refresh of relative performance, the
+              event study and the analytics
 
 Usage:
     python src/pipeline.py daily                         # every ticker in `tracked`
@@ -19,6 +20,7 @@ import argparse
 import os
 from datetime import date, timedelta
 
+import analytics
 import analyze
 import compare
 import config
@@ -62,6 +64,7 @@ def daily(cfg) -> str:
     else:
         print("SEC_USER_AGENT not set or no cik: skipping filings")
     refresh_market(cfg)
+    analytics.run(cfg)
     analyze.run(cfg, prices, since=(date.today() - timedelta(days=120)).isoformat())
     run_month.run(cfg, month="current", market_file=str(cfg.path("market_closes.csv")))
     warehouse.export_csvs(cfg)
@@ -78,6 +81,7 @@ def monthly(cfg, month=None, start=None, end=None) -> str:
     cfg.ensure_dirs()
     warehouse.sync_events(cfg)
     refresh_market(cfg)
+    analytics.run(cfg)
     run_month.run(cfg, month=month, start=start, end=end)
     warehouse.export_csvs(cfg)
     report = quality.run(cfg, check_stale_feed=False)

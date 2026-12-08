@@ -11,9 +11,9 @@ default_ticker: NVDA
 tracked: [NVDA]
 
 # History windows
-history_start: "2024-04-01"    # market closes (room for 60 day rolling stats and 130 session market model fits)
+history_start: "2018-01-01"    # market closes: enough quarters for the earnings history and volatility regimes
 prices_start: "2025-01-01"     # daily OHLCV for the tracked stock
-filings_since: "2026-01-01"    # SEC filings
+filings_since: "2018-01-01"    # SEC filings (earnings 8-Ks date every quarterly report)
 
 # Benchmarks shared by every ticker
 market_benchmark: SPY          # beta and correlation are measured against this
@@ -39,6 +39,12 @@ market_model:
   min_obs: 60                  # fewer usable days than this and no model is fitted
   exclude_window: [-1, 3]      # days around other news events and earnings left out of the fit
   significance: 0.05           # two sided test level for the significance flags
+
+# Volatility regimes, drawdowns and earnings reactions (src/analytics.py)
+analytics:
+  regime_percentiles: [33.3, 66.7]   # monthly realized volatility below the first is calm, above the second stressed
+  drawdown_min_pct: 10               # drawdowns at least this deep are listed
+  earnings_items: ["2.02"]           # 8-K item that marks a quarterly earnings release
 
 # Unexplained big moves (src/unexplained.py)
 unexplained:

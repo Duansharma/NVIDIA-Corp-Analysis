@@ -262,11 +262,22 @@ def write_report(issues: list[Issue], json_path: Path = REPORT_JSON, md_path: Pa
     return report
 
 
+def with_earnings(events: pd.DataFrame, filings: pd.DataFrame) -> pd.DataFrame:
+    """Earnings releases explain big moves too: add each earnings 8-K's date to the event dates."""
+    if filings is None or filings.empty or "items" not in filings:
+        return events
+    earn = filings[filings["items"].fillna("").astype(str).str.contains(r"\b2\.02\b", regex=True)]
+    extra = pd.DataFrame({"date": pd.to_datetime(earn["filing_date"]), "short": "Earnings release"})
+    base = events[["date", "short"]] if not events.empty else pd.DataFrame(columns=["date", "short"])
+    return pd.concat([base.assign(date=pd.to_datetime(base["date"])), extra], ignore_index=True)
+
+
 def run(cfg, check_stale_feed: bool = True) -> dict:
     import warehouse
     prices = warehouse.prices_wide(cfg.symbol)
     closes = warehouse.closes_wide(tickers=cfg.market_tickers)
-    events = warehouse.read("events", "ticker = ?", [cfg.symbol])
+    events = with_earnings(warehouse.read("events", "ticker = ?", [cfg.symbol]),
+                           warehouse.read("filings", "ticker = ?", [cfg.symbol]))
     issues = run_checks(prices, closes, events, stock=cfg.symbol, sector=cfg.sector,
                         check_stale_feed=check_stale_feed)
     tables = {}
