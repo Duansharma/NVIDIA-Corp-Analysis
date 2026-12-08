@@ -1,0 +1,4 @@
+regime,months,avg_vol_pct,avg_return_pct,avg_next_1m_return_pct,next_1m_positive_pct,avg_next_3m_return_pct
+calm,36,35.6,3.68,8.65,61.0,19.89
+normal,34,49.9,3.27,3.66,47.0,16.38
+stressed,36,76.7,7.4,2.46,49.0,12.66

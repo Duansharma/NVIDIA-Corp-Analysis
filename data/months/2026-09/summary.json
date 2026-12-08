@@ -17,6 +17,7 @@
   "realized_vol_annual_pct": 27.2,
   "big_move_days": 0,
   "total_volume": 2367102400,
+  "vol_regime": "calm",
   "sector": "SMH",
   "sector_return_pct": 9.41,
   "market_return_pct": -0.33,

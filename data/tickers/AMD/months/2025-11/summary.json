@@ -17,17 +17,18 @@
   "realized_vol_annual_pct": 70.4,
   "big_move_days": 4,
   "total_volume": 1050767500,
+  "vol_regime": "stressed",
   "sector": "SMH",
   "sector_return_pct": -2.96,
-  "market_return_pct": 0.2,
+  "market_return_pct": 0.19,
   "stock_minus_sector_pct": -12.11,
-  "stock_minus_market_pct": -15.27,
+  "stock_minus_market_pct": -15.26,
   "beta_vs_market": 3.01,
   "corr_vs_market": 0.66,
   "returns": {
     "SMH": -2.96,
     "QQQ": -1.56,
-    "SPY": 0.2,
+    "SPY": 0.19,
     "NVDA": -12.59,
     "AVGO": 9.02
   }

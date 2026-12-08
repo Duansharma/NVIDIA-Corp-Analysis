@@ -17,17 +17,18 @@
   "realized_vol_annual_pct": 43.2,
   "big_move_days": 1,
   "total_volume": 4160148300,
+  "vol_regime": "normal",
   "sector": "SMH",
   "sector_return_pct": -2.96,
-  "market_return_pct": 0.2,
+  "market_return_pct": 0.19,
   "stock_minus_sector_pct": -9.63,
-  "stock_minus_market_pct": -12.79,
+  "stock_minus_market_pct": -12.78,
   "beta_vs_market": 1.93,
   "corr_vs_market": 0.69,
   "returns": {
     "SMH": -2.96,
     "QQQ": -1.56,
-    "SPY": 0.2,
+    "SPY": 0.19,
     "AMD": -15.07,
     "AVGO": 9.02
   }

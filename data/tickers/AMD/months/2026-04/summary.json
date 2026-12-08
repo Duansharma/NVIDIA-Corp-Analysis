@@ -17,6 +17,7 @@
   "realized_vol_annual_pct": 61.7,
   "big_move_days": 4,
   "total_volume": 839732300,
+  "vol_regime": "stressed",
   "sector": "SMH",
   "sector_return_pct": 32.16,
   "market_return_pct": 10.51,
