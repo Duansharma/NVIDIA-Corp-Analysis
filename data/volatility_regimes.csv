@@ -49,7 +49,7 @@ month,trading_days,realized_vol_annual_pct,return_pct,complete,regime,next_1m_re
 2022-01,20,55.59,-16.75,True,stressed,-0.41,-24.24
 2022-02,19,71.01,-0.41,True,stressed,11.92,-23.42
 2022-03,23,70.28,11.92,True,stressed,-32.03,-44.43
-2022-04,20,61.54,-32.03,True,stressed,0.67,-2.05
+2022-04,20,61.53,-32.03,True,stressed,0.67,-2.05
 2022-05,21,80.5,0.67,True,stressed,-18.8,-19.15
 2022-06,21,62.92,-18.8,True,stressed,19.82,-19.9
 2022-07,20,52.54,19.82,True,normal,-16.9,-25.67
@@ -105,4 +105,4 @@ month,trading_days,realized_vol_annual_pct,return_pct,complete,regime,next_1m_re
 2026-09,21,27.05,3.56,True,calm,-10.39,
 2026-10,22,31.83,-10.39,True,calm,-25.45,
 2026-11,20,138.19,-25.45,True,stressed,,
-2026-12,8,60.96,-17.55,False,stressed,,
+2026-12,9,60.6,-16.27,False,stressed,,
