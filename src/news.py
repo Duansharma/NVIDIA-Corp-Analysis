@@ -277,10 +277,17 @@ def _similar(a: str, b: str) -> bool:
     return bool(wa and wb) and len(wa & wb) / len(wa | wb) > 0.6
 
 
+def clean_title(title: str) -> str:
+    """GDELT spaces out punctuation ("Nvidia , AMD" and "50 %"); put it back."""
+    t = re.sub(r"\s+([,.:;!?%)])", r"\1", title)
+    return re.sub(r"([($])\s+", r"\1", t).strip()
+
+
 def rank(articles: list[Article], symbol: str, name: str, move_pct: float, move_date: str,
          top: int = 5) -> list[Suggestion]:
     scored = []
     for a in articles:
+        a = Article(clean_title(a.title), a.url, a.source, a.published, a.provider)
         if not a.title or not a.url:
             continue
         s, label = score(a, symbol, name, move_pct, move_date)

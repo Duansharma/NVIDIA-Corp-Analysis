@@ -178,3 +178,7 @@ def test_a_source_that_keeps_failing_is_skipped_for_the_run(tmp_path):
     for d in ["2026-10-01", "2026-10-02", "2026-10-03", "2026-10-06", "2026-10-07"]:
         assert news.suggest(s, "NVDA", "NVIDIA", d, -6.0) is None
     assert len(get.calls) == 6
+
+
+def test_gdelt_punctuation_spacing_is_cleaned():
+    assert news.clean_title("At Least 50 % Below , says CEO ( again )") == "At Least 50% Below, says CEO (again)"
