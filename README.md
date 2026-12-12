@@ -147,12 +147,20 @@ The percentile cutoffs and drawdown threshold are under `analytics` in `config.y
 Every daily run lists each day the stock moved 5% or more and checks it against the event log and the SEC filings. A move counts as explained when an event or filing has its day 0 within 1 trading day of it (same day 0 rule as the event study, so after hours news counts for the next session). The full list, explained or not, is in each ticker's `unexplained_moves.csv`.
 
 Moves nothing explains become GitHub issues labeled `unexplained-move`:
-* **New moves** (the last 5 sessions) get one issue each, with the move, the sector's move, the abnormal move vs the sector, and a ready to fill row for the events file.
+* **New moves** (the last 5 sessions) get one issue each, with the move, the sector's move, the abnormal move vs the sector, likely causes from the news, and a ready to paste row for the events file. The issue stays open, and out of the backlog, until the move is logged.
 * **Older moves** go in a single backlog issue per ticker, edited in place each day, instead of dozens of issues.
 * **Logging the event closes the issue** on the next run, and the backlog shrinks the same way.
 * Every issue carries a hidden marker, so reruns never open duplicates and an issue you close by hand is never reopened.
 
 Issues are only opened for the tickers a run covers (everything in `tracked`, or the workflow's `tickers` box). Preview what would change with `python src/unexplained.py --issues --dry-run`. The 5% threshold, the 1 session window and the 5 session cutoff are in `config.yaml`.
+
+### Suggested causes from the news
+
+Each unexplained move also gets a short list of headlines that might explain it (`src/news.py`). The search covers the day before the move and the day itself, using the free [GDELT DOC API](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/) first and Google News RSS if GDELT doesn't answer. Headlines that don't name the company are dropped, and the rest are scored on whether they talk about the stock, whether their direction matches the move (a drop for a drop), cause words such as probe, downgrade, export or earnings, whether the source is a major outlet, and timing. Near duplicates are merged.
+
+The issue shows the top 5 with links, plus the best one already written as an `events.csv` row, with the right date and the after close flag set when the story broke the evening before. The backlog issue gets the top headline for each move. **Nothing is ever written to the event log automatically.** The ranking is keyword based and can be fooled, so the row is a starting point: read the article, then paste it.
+
+Searches are cached in each ticker's `news_cache/` folder, so a move is only looked up once; moves from the last 2 days are searched again on each run while the news settles. A run makes at most 40 searches, waits 5 seconds between GDELT calls as it asks, and stops using a source after 3 failures in a row. If no source answers, issues keep what they already say. Try one move by hand with `python src/news.py NVDA 2026-12-04 -7.8`, or turn the feature off with `--no-news`.
 
 ## Event study
 

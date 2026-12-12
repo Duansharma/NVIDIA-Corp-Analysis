@@ -1,0 +1,8 @@
+{"articles": [
+ {"url": "https://www.reuters.com/technology/nvidia-shares-fall-probe-2026-12-04/", "title": "Nvidia shares fall as Justice Department widens probe", "seendate": "20261204T153000Z", "domain": "reuters.com", "language": "English", "sourcecountry": "United States"},
+ {"url": "https://example-blog.com/nvidia-shares-slide-doj-probe", "title": "Nvidia shares slide as Justice Department widens probe", "seendate": "20261204T170000Z", "domain": "example-blog.com", "language": "English", "sourcecountry": "United States"},
+ {"url": "https://www.cnbc.com/2026/12/03/nvidia-ceo-interview.html", "title": "Nvidia CEO says demand remains strong", "seendate": "20261203T230000Z", "domain": "cnbc.com", "language": "English", "sourcecountry": "United States"},
+ {"url": "https://www.example.com/apple-stock-rises", "title": "Apple stock rises on iPhone demand", "seendate": "20261204T140000Z", "domain": "example.com", "language": "English", "sourcecountry": "United States"},
+ {"url": "https://www.example.de/nvidia-aktie", "title": "Nvidia Aktie fällt", "seendate": "20261204T140000Z", "domain": "example.de", "language": "German", "sourcecountry": "Germany"},
+ {"url": "https://www.marketwatch.com/story/nvidia-stock-jumps", "title": "Nvidia stock jumps after upgrade", "seendate": "20261204T200000Z", "domain": "marketwatch.com", "language": "English", "sourcecountry": "United States"}
+]}
