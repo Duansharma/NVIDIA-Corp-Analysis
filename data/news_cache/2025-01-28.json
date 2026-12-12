@@ -1,0 +1,615 @@
+{
+ "provider": "google",
+ "fetched_at": "2026-12-12T17:42:02+00:00",
+ "articles": [
+  {
+   "title": "Nvidia Stock Plunges 17% As NVDA Suffers Biggest Market Cap Loss Ever\u2014Driven By DeepSeek",
+   "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxOdzAwYkVXbW1mTUNVV0JQenQ3dDNEcFppRXF0R0VlSUhpU0psdEd3TTQ1ZWZERC11Y21yeVBRcnBESGljeUV5N29zLU5ZdUFkVjFhYllsMjhlUW0xWDU4RHJKY0FRYktkdUhEdXJOd25qOGR2bDM1RXRNdmx1MXQtd01CbEdFY1V0Vzdrczl1d1FnOXJfM1BKNk13eHRibGUwUVJBSko3UHhua2tGQ2xmTFdvNGdZUVBlOTBYX244bDhpbUNNTUM0N2VsRUREclp3UmEzVVQwZVg0aTlpaV9BRjgtaw?oc=5",
+   "source": "Forbes",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "DeepSeek sparks AI stock selloff; Nvidia posts record market-cap loss",
+   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNZEJpWmFPYUFwV3cxMHpMZTlqNFlLR1NWU1czeTdrUFlrNUdhMVUzOTNDcEJGbGxndDVpQ0xpc3pJN0R5blN3Um5CSF9Wa3lFTHduUUpfNnE1UlNzVUNNMTE5LVdyYjFORWRMZ3JUUnBzNkFhUVBXTWowVzIxOHB2UGlRMExsZk16RTNqalRvUQ?oc=5",
+   "source": "Reuters",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia stock plummets, loses record $589 billion as DeepSeek prompts questions over AI spending",
+   "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQN19wOE0xTjBfcHZoQ2RNbFdVemR2X2JNSk1mZWl4UnpOVy04WU1qTmc1WHhMdjNmTXlaUUZKSUpPZ0w5eTZRUG1iRlRQWU1OQ1Y3QWxRQUlya21DWUhRRXM2SE5Db0NGZWhLUVY3R0tiaUtLV1lxWnVQV1NIb2Y3ZFBZNmxCMnJXZHZlbHF3bzJqUGZ1dnBYd0FhUThDa3FHTzBMWmM4NWdDU3B0U3FzOGctNVFjT2FIT0ZTVy1TVHY4MFNrdHBUOEI5VUhsT1BLSGdoM2h3?oc=5",
+   "source": "Yahoo Finance",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia sheds almost $600 billion in market cap, biggest one-day loss in U.S. history",
+   "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQRS1lNWR3SlRCdHMybkp6YTlyX1M2YWliM0x0b0RqOWhLd01LcU9La2FZTnllN2dHeEN2dkNlbFB1NXdJN2pJSlNHaUxHOXpzbFBoOWFLeURxa01OWEh5ZF9tUzNteUFiZ3pwR2Y4cXh5VWl5Q0RUa2xtWjloMHZvT1hHU1pKUGlXbUNtbmQyUDNPVjR5SnJCcFQ2VjFfZzNlRHfSAacBQVVfeXFMTkFscjZyY19MZDJuYU1rVWpDdEd3NWVuWGNjTmtRZ2hJMm5pTmhxZmg3Z3BBVnFuN0tabWpOUVZ2Q0ZyVkZGMWh1Mk44RjlNLVpmZnpJbFk5dVNjcG8yUjRPNGxYWUJINWJhLVZnNjlrWV9jWHRnbUU4b09zUlJBNDRqWkNacGVvdEUzZ3NTVFZza2U3YXNhSEZrdEhxVmpHX3dQNEY2eTQ?oc=5",
+   "source": "CNBC",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "What is DeepSeek, and why is it causing Nvidia and other stocks to slump?",
+   "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPdFJMYkZNWlMteVdyOGp2THV3dlY4aFhwRUg1M1NZWkp3dS05LVhsVkROcHlzbm43bEJJSXdwOWJEbW5JR0x4SXVPMnhiR2tQUEhsWVlwa1RwZldxc21adm9tS0dOTGFBMWVBbFZ4cEJkYmEwREROQk5hOXh3ZXp5X2w5MU0?oc=5",
+   "source": "CBS News",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Watch These Nvidia Stock Price Levels After Nearly $600B Wiped From Market Value",
+   "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxObjcycGlTTVdadmpNazlyYS1uNkdST041aldJNDQ4WldEOERHMC1LX2J2M1UwR2RNcVJKaktMcVN0SGVockRSdllxWWoyX0ZhWUNpRXFuVTlpdjE0QmlKanNzbUVGallKdk40c2tIdldtQ2duUDlHSHprT0hmN0M1UXZWQVZMb2w1dDdsS1k5UWxmTUtZTllxNUxyOG9nMjYzSnF1a1NqTERFdW9sbHVXY0VmWkluZi1rRGpvMV9odHZnMU5sVGpibEg0UQ?oc=5",
+   "source": "Investopedia",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia loses nearly $600 billion in market value after Chinese AI startup bursts onto scene",
+   "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNaUJxd0d4WFVqd1NDT2QzbTRMOVJXd2MzMmQ3ZDVjRy0ycU4yR3FMYWxOdnJxT0RyQjNqaGE5TlJpMzkyT19ZV045MzgyeFJVeEJtcUgwSW5TQm1ENmJxdEZ1dGJVRk5CMDJxQUR4WUJhWmpNdTY5SVRkYXhEMWhsX2MxVm15VGZIUm9lWlAtaW5OUUllaVZDUjdENDF3akRDLVJpelg2d3RIWGx3OE5vcEMwVUs5dnFr?oc=5",
+   "source": "NBC News",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "\u200b\u200bNVIDIA Stock Plunges 17% on Chinese AI Breakthrough\u200b",
+   "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPSVNhREwyMGRHc2NlZWtZbmpvZ2lsQUhNM0xxeHhuUXVIeGxfTFV3ZnBZdjdpcFRZOGhmSW9LRTBOYjduTzJiTlpqNU1BVUNhRmQ4bkF4SjVyZEgwWjZWZnprUUwtU19jQ2RYZElUVEFxU3lsZm4xSUxVdlBMRE9yYzJ6M2MwT3g1OF9DNENfNDhGQnRObzFYNjBDMXRLX2s3LWRIWF80dGtWUQ?oc=5",
+   "source": "IG",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia Loses $589 Billion as DeepSeek Batters Stock: Evening Briefing Americas",
+   "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPd2Jtd0Mzak9vdUlqTjFibnhfaFJpN3A2akZUTS01T3FlUTRIdmZONDE4eDFQdV8xYkhxQUNOWFIyZG9UUEVGemVEU1Y3T1M1eHh4R0dwd2N5cm5ZN0pSTEZEOHlkUzR4UUUwcF80cUJDTXZhTlVaZFU4RUdhNVQ4azFaXzRnWXRsU1dvZk9Va3NaQzg5TlZSaEVCZXZmcFN4SnpWaDM5eWxiMEZBLW90Q0JhRTlfd3hlbUJxYlM0MlJuaWtzaTZ6Z1lB?oc=5",
+   "source": "Bloomberg.com",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia stock begins recovery after DeepSeek AI frenzy prompted near $600 billion loss",
+   "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOamFiMWRBLW85ZlNVSUtmUklMenpxY3ZrNERrQnZRQ3lYaEcyMDJNWjc4NXVFQnR0eU54TDE4RVhKUmVFVW50NVVLMzB2VDgxcmhrZFRTZkxzMnNnTExMd0IyYlVrbkVWWDFHQmFiVzBScTBrU3ZCUjduRGRwdW1nWUtxV1prSU5UdlR4ejZ4ZjVKamgxM3RzN19qR3BKa3pfWG5uSlYwM1dYV0ZWdDNidXBldmw0SHJ4bEhwUWg5X3pzYkQyTThsUGRn?oc=5",
+   "source": "Yahoo Finance",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Retail investors bought record amount of Nvidia stock in DeepSeek rout",
+   "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOeEhjWElQWFFMTi15d2pVUWZnNl9LaGNzQm45d2RZTVZRcmRyYWRiUGt6Tzh5ek8zeEJfeGRuNElZbUdTUlNobjRxY2hxaHg0cHV5ZzE3ZmpoQ1lESC1CU3pGRUhQbmNFMVVmWEdyMDJoV3FoRGtyNjdKZFZyV25vRktUY2ZqZkFPSHg1TnlPMWhhOUh0Um1scTBtYllxVC1HSHRWcWhxTC1keE9rSjNpcw?oc=5",
+   "source": "Reuters",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Why Nvidia Stock Just Had Its Worst Day Since 2020",
+   "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNWDNRNTFtdmZnZGpKZHFwT01zTEtrdjJjYnZjTmZMYnFhRnZtRVgwNHRBclVobU1qRHJ4bUNqWmJKZUNUSEhLbmNneUpnakUtU0JWamN6NWNQSmQ4Y0lpZnhXaFdBRUJLODUwcFh5Q3dQR1lCbG9zWDF0bVdrRkZwbDlvbjBoNFJBdHY4eVJDYlgxMDRaUnRaLWl3?oc=5",
+   "source": "Investopedia",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Portfolio manager pours cold water on Nvidia's stock bounce back",
+   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPUDNoNjE4aVh5T1pxa2dsRUFZd1hHMHhMRXRnUEtYbmM4RDBRRXZTOHlKV0NZcDZUNDNpZXBYaVhIYkRsNDFoZ25fRno1X0FvOVI2NVdPbVdrR3N1aW96Ti1uRlI3Vks3OVQtdE9Ya1VkMWZyWG9SUTlyYklSMFZBb2VSYVlyQllMUzZTaERQcE1ZYV8xU2JURGgwVDRwaTkzMjRB0gGoAUFVX3lxTFAyNkNGc3VQaklkejNwbmc1T1V0d0xzcXVpTlpoU0xFUGoxNTlDZGxJT2NhM0J5YkU1SWVrQTVJT1ZGa0h0ZzAwZnNiTnBVa2p4VHdUNG9udmpYMkUzY3NReGtVM1lhRVU1SzYxbmFDcjhlSS1zVXNtcXdpM0lfZ25Od01yRkprRmR0S0F2b3RrbU9FU2hIcWFqVTRzVjJsbGhsX1JrOFg2UA?oc=5",
+   "source": "CNBC",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia rises more than 8%, bouncing back from Monday's AI stock rout",
+   "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQc2RxSnhYLUwxeTZWdmhwa3pNeUdYanBHbjl1X1kyVmo0NjlRakpKZmQ3SWlGbG1RT0FXNGtOVmhqNXVVbkRXSEtQcS1jZjVvYnZzWHZCRXAxYzlqZkx3WHBPS1MzSUVnM2dqOEN2VEVXZlh0UUVuRlRxbVhIcDR2SlhuU0hzMXJGYzVVN1BlRHNlR3ducWQwS1B6dk51TU9acmJraFFWWHhQOE5sR1A2RDdDb0RodkJaVXA4bGpDek_SAcYBQVVfeXFMTkE0X0QwZUdyQWZueDd3ZmdwRGdEb1duMlNiRGFvNEdTQVhhejFEdlhmMTVPUEFZV1JiVmlubUtqXzRBTlVGd3lQTEVZNHNTQk1aNDlnRDZ2aGJ3a1ZmUkEtVVJYeWlMVTQ3Rm9yUVZKNXJ4UWszYV9hclRYSVhXZTBjelUxWDdDRXo0VnVnbWplT0liaXR0TjJ6RXlQbGFITXgtbFVPTC1QeF9kMXJqVzN1ZkY1TlVBMXhEUFJ1VG5WOF9DQzZ3?oc=5",
+   "source": "CNBC",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia drops nearly 17% as China's cheaper AI model DeepSeek sparks global tech sell-off",
+   "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQU2ZnS1RvMFZOMGwyT0lmN2xLQkFyWnVOLUo1OVBqUG5XVHhDX0tQbmVGLU00WmRTX2F6VlEydHlpdkNmcklBWlBIWHBacF8tR2tIWHZXeS0wczgxb0dJbVdaNGZRTHcwY1FTd0c2aDdRSDJLb1ZLWm5CcXZSZ0ptZVZaSnRUVDVfd2VWekdTWDJNYmZWY1VZOGhTZEFFQnF4M1BMVmhJQzVHWlNmLU9uNE5yS2RUNVEtNXREeTBlZjMtRnRKN3NIX9IBzgFBVV95cUxNYXdTUHlrdlBrRGtxZ1F5TlgteFRkOEc0ZGJUR3BBalRnSkt6OUhqZHp4ak1BR0xzS1Z1bElMbzRncmVSNTBNX2N0UUpnYnhTVVNPdlpOaGJFbDlYa0pBdVk0MWlONjFpRHVuMzM2bm14ZUtiVnkwSTE0a1REMGVCUk5NUExVSG9QWXpUR01hMjZBZUUxaWhlaFg5TmZ6ZjVjNEwtMTVYOEFQYTdpT2YwOUxia2xpRXZlN3hXajBVWFpvNGotRmJmSlVHVHFkZw?oc=5",
+   "source": "CNBC",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Does Nvidia\u2019s stock tend to bounce back after a big drop? Charting the evidence from history",
+   "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNenhjaHhEZ0l0WkxDZVFIZTdoSkM5Z09MSXl4N0FPWkRmSTR0Q1IxeDFtSkplX3dzWURaZFFuTWZUWjNUSGlsTm1DYnctbkNnLTBRT1FkVkZNR1JFODM1ZE0tMUgxOFpQV2ZjTmo4S2RHM3N5WjJNeXZTd2F2WC1fYkg0cTcxeVQ2el9JR184ZHU2X0tfRjRUZQ?oc=5",
+   "source": "Sherwood News",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Investors piled into leveraged ETFs tied to Nvidia. Then the stock crashed",
+   "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPOEhKMTVvYlZMbF9sYzF5bFlpWWpoOGRnZ2pYLXlueW96YWZWNzBrR2JmZVA5ZlRFLXJQbTY4TEIwQnRMVzN3WjJ2ODV4TUxRSEVvRkVOeXpmdkpoNVVrWmFDb1VYSF94NS1tdTJHN1lpY25qQnZtb3I3d3J2MlltWGpkaG85cUxpWkpvV3NHeS1UWEFzMnJibUtjMXdYajQtZmo2MW1iWXBfQzd2YlNfbkE1Y9IBuAFBVV95cUxOWklSU2J5aGRTN3djVXphM0c0NXJTZ042bmVaXzVtVU1lMnJRdGQ3WW1rdHpEbVVxZUhkbmRaclR4dkVSNGZRclBjbkdsT243MXk5OFR0ejdGUVFEUEQxLWNYRUlJaGtZNTVteE9ETXoxRHJMUFVWT2E0Ql9lTXkwb2t4TUJxZ214Z0kyYTRzNWVrV3FGcjBLUGlkU1NaV3ZhaldaaDFELV9MZHhuSHVjUXBmZzZOZ1Jy?oc=5",
+   "source": "CNBC",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "The Nvidia stock rout sent CEO Jensen Huang's net worth plummeting $18 billion",
+   "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPRF9QbnJ0ZC1Sa2lBR3pISjhiYjhkUTBpNWIyUGdZUWlMWEpRdjlDTmNtTWU4ZWFxZ1hDcFNKa0NtR2JSYjJBTzVIWDBoMlVqOVB3bVJaeURPSW5VQm81RXU5U1JaVC1OZENheWUyOVNKMURQeDZBUUstcUplMGRnTkU2MHY?oc=5",
+   "source": "Quartz",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Where Will Nvidia Stock Be in 10 Years?",
+   "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxONHdzWHNQb1M2dFV2Tk1iLXpaZy1oM25pdGtvTjhsNXFCc1JrdDJHeFBEbHhOOUgtdWNGN256Y3BhMno4c2RRdFRCcC04Z2tUWDBVN2ExQkprMWk1RWwtRnZNMzdpQUJoVmpLNGFSNXBzLUJRbWlnZ0x1NFB1MFNKczAtb3J4M0kt?oc=5",
+   "source": "The Motley Fool",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia Stock Crashes 17%, Wiping Out $600 Billion in a Single Day",
+   "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPWmR4U2EyWWxCWkRqd2xrVkpfMU8zMk9xR3hyQmw2Uk4xMDk3UEM3a3VhSnhaa1owVTVvQ3RZLVUwdlJwYXc1N3RnaUE3Q085NWJxWjEzblVQd3dpdGV2Vmx6TUFlZzlyWXhHZm40VDNFaTRVcGhtay1hR3RGOS1SdGln?oc=5",
+   "source": "Yahoo Finance",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia sheds $600 billion in market cap as Chinese AI startup DeepSeek spurs brutal rout of tech stocks",
+   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE4xTG92SXBreU5wYXpfMGFyeUFwUzcwdWkwUUZ4M3NZWFRpbXhfN0J5TVhmdFlaUDBscWQ4cWlQNFZmMmlrSHFPaWZSbm93ZFJjSTR1bk9HQXJhQjNvdEZ4V18yOGttVklBeEpzNDNLcEFjdw?oc=5",
+   "source": "Fortune",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia Stock Is Up Over 900% Since 2023. Here's Why It's Still a Screaming Buy.",
+   "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQVDNIS2Y2dFAxc3dEa0d3YnVybm5TV3hoc0RJNndmZHQybnB1ZTFJYTNqb1pXUHVrVHNVZDhNdjN0czc0RWRIbzk5Y1RGcVpwQTZQS3NEeGsyUTZFLVRWOXcxdDdzbDhNVWcwY05OdlhHUjlmRlBnb2dCVjVWN1NtVktBUzVxa0lJ?oc=5",
+   "source": "The Motley Fool",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia shares sink as Chinese AI app DeepSeek spooks US markets",
+   "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9oSFlUdEcyNWFRZk8wb1MwS2xrT253SS1IRkU3WTFoNTBQcFJEaXFOMEJIUmpMeDAyV3Y0am4wQlljWk1DakdvSk9STmVYMkhQZTY2NW1BQWFwdw?oc=5",
+   "source": "BBC",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "NVIDIA Bought This Robot Stock. Should You?",
+   "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBEYXREMGtJUE9jV0Q4azhvbENIRVJwYnlKSGx3c0oyUzdyVFd5SHJleEROLXk5bWFWWXRpZ21vdTItUEVXVks2c1BkYkxDSjZfWkRUNTVNOVRjTmFIemhRcTRjekpiSm1TWDRvbnVpbUMxWjZGOF8tYlZNdXBjVnc?oc=5",
+   "source": "Nanalyze",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Opinion | I Study Financial Markets. The Nvidia Rout Is Only the Start. (Published 2025)",
+   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQRnBCWENWX3NlSUZsWnBsR1lGcFZPSlNiem9mbDhQZXptRVpJUzBLWVNpYzlvTGdacUZ3NkxVS2d4eV96aW5mai1Udjd4bVVlUDlydGhiakhzTVhUc3o3RFphOTg0UUR3RG5KQV93YmRodmJLV3hqNEZRM0Q3Wm1QSHVFRFNYbENpZUtqSVJDMA?oc=5",
+   "source": "The New York Times",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia Stock Climbs After Bruising Monday Session",
+   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQX0ZKQVpPM3cwRHVHWjQzcTQyMnJOMHpyeVVYbWx4VHA2OXJ4RUE5a2lQakg1bVVYM1MxSkQ3WUJRZHIzVDFqQ2VnT0hDakNSWGx3RFp3d2o5WnZ6YVZmX0pZaHJzZXVmalYxZ0JPbFh2RUMzSkhXMW1KYUVxQ2FTWThRNG9NT21kVENjckxtQ3VUR2MwLXNHR0Vaa1I1c1k?oc=5",
+   "source": "Investopedia",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "DeepSeek\u2019s Rise Exposes Nvidia\u2019s Weakness",
+   "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxObWtYSU1PVE5YLWhoTlVva2VJSF81UVRNSWcyRExlVVF6ZDVaXzNVbVNHSnc5OHprRWoyNlBjNVd3Y3VxdWFHeTdKRVpNc3FwYVVkYTNBN3lOaldLT05Rcjc3YjdWS1lGdUpva0RaQ20tem16STJrWi1FYWl6Xy1ncXJ3?oc=5",
+   "source": "WSJ",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia\u2019s $589 Billion DeepSeek Rout Is Largest in Market History",
+   "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNQm9CXzJvVzRFaVAzRUphN1RUZ2hkOG5fbTFHOTZwUU9KWVBUMWp6UU16QXpWandWTmdtTE9lN2lfZG8yLVczTXFpQWM4bXg2UFhwbDRKWGx0STJqM1F3YzNrODAxd0d5ZGJ2SnZZWGZucUtrQVBIZGY4eDRGNkwtNXNyU2dsT2dyNENneFk1cGlJTmlwQS10Qnk4NGFsLVgyWWpzT2FIeG5GMXFpOTYtbg?oc=5",
+   "source": "Bloomberg.com",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Did Nancy Pelosi Sell Nvidia Stock Weeks Before Price Drop? What Records Show",
+   "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNanpSd0JwTl9va0E3WHBQRjkyV1JRZndBMTluekpoSjR4eG9LQzFwbzhxejNPRDMzQmE0MzFVaHQ0cy1KQVdxUU5DQXdNRnJmUUQ2dlFDSGloTklMWjBrV1hXSjlDdlNZTkFkYmVMbFZLN2t5QkloT2xVUGFpUzhKUlhfWTBYeHZDYUwtcWJ1dEM3bER0dXc4TW1OQUp0dGNzdUZjZmNoY21JOFV3OVVWS0xoMXU?oc=5",
+   "source": "Newsweek",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Infographic: Nvidia Sheds Nearly $600 Billion in Historic Single-Day Drop",
+   "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBjNng1cWFpckNhUTI3bnpSRTZkOHEtTllSTG9QS01najZsWGJZVlRaMjJnQVFzcEo1SzN3cjVlbUZaWnZfdDFfdmNMMU1Da29rRmtPNlJWMWtKNjdFMVoyNXpKZHdzcmZsQ01zckFHTDFPWmprYjhYc0RhZVhxTW8?oc=5",
+   "source": "Statista",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia stock plunges 16% as a big advance by China's DeepSeek rattles AI investors",
+   "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPT0syQlRxVDFhN3hXeU9YNEF1dzNzbnFCNlhkcVl3bWhKQ0dGVEFVWi1NcDExaVAwYkVMV0pBSndveUVPenE3Z1dwMGNqN19GOFRmUXduQmdZZHBnWlEyU0JMdnBwajBCYUNucm02QlJJakQ3eDZ5RGJfODNLQ0lDMlF3?oc=5",
+   "source": "Quartz",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia (NVDA) Stock Price Dips 12% As DeepSeek Challenges US\u2019s Tech Dominance",
+   "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOcUtidkkzbHpyQjRxZmtic3NDMzR1YUl0Zm04aGl3TVEyQXhOUlhkdkV2N2xxMldkNWEwZzhOMWdPel8tNzVfV1p3YnM3QWE5STFmMUlOeEFBSnlkaWUtWFBkV0hqR3FtLWM1Y3dqSi1YM205LXlkZlVEbmFPRHVQZWxDTHVoVG5CbERqdklzYzN2Wi1FN2JOUmVCZ0c5aE5ER2txSER1R3U?oc=5",
+   "source": "CoinGape",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia calls China\u2019s DeepSeek R1 model \u2018an excellent AI advancement\u2019",
+   "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPNTJXVVAtbFhMSUxLWHd1cGVWNWI5TXpPZjN4ODVGY0owZXdaeEJ4b1NENVNNMXNSQTQtMXlIWktETC16UVo5M3kzZWdFQ19EcmxlbFo4cTIyczZucXpKS2h6TEFLcWxENjZQX3JncWgtem1wMEtTbjJHQmJwSzJqNVFUcU1BSTJaTWJCc0s3NXk2UGN4M0NUWjAwSGsyNk1XWjF2RdIBqgFBVV95cUxQVWdpU2llOFpmdkNQbFhSbXNQejJxR1hjSE4wbnotWmVONTRXVnlneWk4ZDljTkNEWXZGVVF0Z2x4eHJfR3JsUzczbmtoY24weGdNZXVQMmI4MzNkWjRnVjFMVWhuNzhlaHM1V2xwcDVIQzJIZkVXNktrQ3J5YmdORC0wdTJSb19pUlhIYlVSRkZQaG4xNzBBcVpwSm1WRmFSTjVwcEVLUmlvQQ?oc=5",
+   "source": "CNBC",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia and Microsoft shares steady after DeepSeek AI app shock",
+   "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBTcGpUWmNpRUdTQnBHdnZtM1VsY181bWlEQ3IxZkJhTXFRZXhSNjN6QzBQcnkwREZENWhBb01OU0x4V1MwWjVHZ3JPNVZqMWttM0VNWk0yWWhmdw?oc=5",
+   "source": "BBC",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia Reels After China\u2019s A.I. Breakthrough (Published 2025)",
+   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE93NUJaSzhjRkZuYlo5Qmw5cEVnZTBFbGpEcEQ0aXBrd1dDVzcwbFB6WkhRTnRFRFVleEFpZHlOZFp4Nk85UzdXNzAycjNucEY1YUQyNlR3RHZIYkltU1RRX1BTbFRPaWt4R1YxTWFHY1BHSEVFZVdDWUtNTVdIUQ?oc=5",
+   "source": "The New York Times",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Tech billionaires lost almost $100bn in stock market selloff sparked by DeepSeek",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE45a0hZTnhVRUlfVkVuM0NCN3k5WVMwRVEwNEVJWFBfVlltOUVleW40OVRGVTBFMlhOQmRVOTBVNHpfdzc2M01uSktYUWdtNmY0NkxhWUFoVG1mUUpDNGVmRHRZTHp3c2V5aVREbGNrcUJ0Q0c2X3c?oc=5",
+   "source": "The Guardian",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "DeepSeek news: Bay Area-based Nvidia loses nearly $600 billion in market value following rise of Chinese AI app",
+   "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQOEZZLVM0WlpHc3BlTHFqNUJNbVNhaGl4Nm9SVEo0dVZxOU5RMWhQTHFVZVhqeF8wZHpsQkJ5bHVENXliNWF1OWFCQ21Rai1TZTZwaVNDcEFSazRnc2pPNlllMlUtSXFveTl1Zko5NWFqUHo0d1VXUjVlSkpQTWYwZFlMeHNsRmpmZl9JUTlKbjVYUFhrOHFPZVZnUVNZT2lrN2l1ZVZjZDJDbWdaMi1aUW8zR0o4VGQzdVhzS1VqcWFGUdIBxwFBVV95cUxOYzJhY2VHTXVPN0NrcVQ5QUdabUk5VU9hM1dpajBhcHp5Z25Bc1pMMGw0NnI0Zi13NDQ2UGJkaWxhRnJFVE5MN2tfXzVTQjBUczQzLW9XYkRtNVR5VkNDYnJCZWc3dktWUnBRTGU1clRjY2ZhLW9WZ05wVF9FZ0VDVlNpajBoODhwRW9JbTNXNXdQM3doa2VyZ3l1a0VaTWxITV8xaU5JcVduWTNrS2ZMZDc3ZzZaWlRVSnB2T1B2UUY0NEU1U05V?oc=5",
+   "source": "ABC7 Bay Area",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia stock prices have crashed. Here's what the company does",
+   "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNSDVkT2dPT3l6dDZ3TW1FOE1vakljZ3JTOV9GMS1SMWN3S1ExTXdyNzZ3ZnpCUEVlMnA1WlNGbjUyak9sYXdjbXByMTE2akhSVllkVDJmWTdFOFJQc0NYTnBzUXpGZkFPQnVXc19paXptRjJEM0JqRl9yYklONmhTNXhvVXl3Zkc4MUJMSzdvR3JCT2ZscS1VMjJvNUhnQ1VHanJCdA?oc=5",
+   "source": "ABC News & Headlines \u2013 Australian Broadcasting Corporation",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Analysts weigh in on Nvidia's stock following DeepSeek news",
+   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNcENrTGp3Q2xZX1AwOTVNSGJrelpEcEptYUxBbTF1T3NGTUZqcW5lRW9MRDZaQ0Q1MUpRT0pkVU50VHpaU2tCSHZTQkhlZ243Tjh4a0cxUUhjYU83dkZ2cXc2YXBvR2Z2V0N0b3pDOUJyZVJtQVE2ZU9DOEFNcGFFMUZSMnhHVi0yOFFIOTlwT2dBWWVMMmoxWVFxdTdXaFh0S3ZV?oc=5",
+   "source": "CNBC",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia short bets rake in over $6 billion in profits after DeepSeek panic",
+   "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPLTNBS3Q4b0xhcnZkMFI0WG53MTdFSHNvRU0xSW9PTEhGUU1paXprR240aEdFWHhfN2lOZ2JIcGtoazFPZFo5ZjJYRURlUDZjM2E5T09IUGNZdURmVTlGaEVkNGx1WWdWNy1sb09teVlUZWN4c1VYcVBNVnBlSmZhdS1veXlWc1RsZEZuVWNFNUp2bW9GdXBubVpDSGdQVld5cVlEMUJkUGhpQVJPamY0?oc=5",
+   "source": "Reuters",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "DeepSeek just handed Nvidia a $589 billion one-day loss",
+   "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNc1o5c1NZME1iSEhsdTA5TVVXVWctcGF0bEVTT0E3X3B3b1YyR0dEdzRtY1h5ZjZvUm1fZ1VoTFdrcUxTbjRoVXpFQWtsT0luWm56dXduVGFZb1JtTGxwQVBRZVhGSm1ZM3o4WGlsUXY0ZGdoeHNreDhYU3NTUXRYaHl3SXdQTlp0dUhnN3VFNV9PdTVfN1lJMWpkd0wwVGswcUFWbTR1dEh3RGkzQlE?oc=5",
+   "source": "Opening Bell Daily",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia\u2019s Stock Crash Solves a Wall Street Puzzle",
+   "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNRFFaczNiSThRVGxGcVF2QTJrRDMxSHdRbTNJc0ExTVZPT0pkNFJsbnpsbjNURGRod3FzYVU1LTFBTTFCZjVya09Xa3pRZXVuLXNZM3dhdmF5dmtqckFCeGN2OW1mNHlvNVV2YkhBMVJ4SEpUemJSUDVZNF9JOERqMjFzV3dpb3pqUlJoTHRwVWxKNEVLZnBVOUtVby1yeng5eWdvLXJhVmpPM1UwQWUwQw?oc=5",
+   "source": "Bloomberg",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia's stock rout is just the beginning of more pullbacks that could be multiple times larger, 'Black Swan' author says",
+   "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPYnZ3WlgzWTE1Yy1uanVEejdHQm52UkFWOV9lTjBGd3F1eGVTNXNsOUhqR01lNFBwSnpvT1JDLU4yckVRWmIxX28xbVl6YnZENzhHWEg2dWd2U0U0VmNxMkg3MXhKbkRvQk4xSHBIX1hpNDc3TGFKTXB2aGg2Y1VJcVk0NTd0SzNNdFQ0UDBMSWU2VFcwZVdXWWRLMWF3VklG?oc=5",
+   "source": "Business Insider",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia records largest market cap loss in US history, as DeepSeek wipes out $600bn",
+   "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNa2FSQ1UzOXAyUXpkWmNwOFRBNFpoT2tGR1d4U0dOd0EzOEZ2Z25relNVR0JWZUZGZzBmS1NnZkdQejBqN2xkcXhzWlhnWk85RUI3cHgzNFRGR29DNEljbVQxMU5sblcwSzRnZWozUGIwVFVPZW04S0xzUW9mY1dGSFBpNTJweDNfZ3FwUFc4NTUtaG1pTEt1Y2d1S1VMNEtQbk9mSUZOV0FQd3o4NzJIZExIcHVKOHFPUTJYd3VmTldOZw?oc=5",
+   "source": "Data Center Dynamics",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Small investors bought the dip in Nvidia by a record amount Monday",
+   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNSFNZWV9OVDd2UXZpX0JMV2owbkxBcWUwRnJqc1duQW5hWVNMVW1YN0N5SzJQVWVVLUkxMjFmV3J2N0hMVDI1YU03X2lQQ1RHVFVzZS1xYmlHaDFvZUFPTDNhbmdteUcyYzhNT3c1MUo2ajNQQkVBRVZGbWZUZ1lrVGZnR0gtMU5IbHRlNklGci13MHd3b0pOM3V4c0ctc2dpc21iMGh30gGrAUFVX3lxTE00a1RNWnE4YkF0dzhHWjVSeHo2WE0tTGxlQ3RvREE2eloxMWRSUUo4NXJwbTY1VTNYOUNWRGRhQjA1WUdldG9SdHU5N0dYRnNUM3VBb1pvOHhKejlSZlVkRlVSY0NhUmNlNlM5YnBWdXU5U2JmR1VkT3d4SHN3d1FaMDQ5OHpleVJQMTFYc3BSXzM5SlRTTHBJblYxMS1CdDJrU2JDQUdnUU9yZw?oc=5",
+   "source": "CNBC",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Why DeepSeek AI is hitting tech stocks hard, including Nvidia's",
+   "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9wTUZvdl9HQlpPUUtlUnVvRTZnQnQ1MGNSemp0ZTlzYzUwdl9BODl1bDhoWkN2ZjlvVmFtZ01LN3l5OExTZUtfdm9hSFozSFJiWDRBX2RSU2hPR3BsM1IyLURra1dSenZsWTdfSFV3?oc=5",
+   "source": "Mashable",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia says DeepSeek advances prove need for more of its chips",
+   "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQQXJMTXBvV3hqOEZSM2dzcnUyYXdOZHlOcEdsa3kzLTJqekRGemdjUUpjS0R2OVpuWFlPSUx4OC1CTkxuQXRPd21KV2cxSTlFS3lSeHV3a3FtNjg2UEFFYWhvTEMtdnRfUzRSNnhVRWdBYVVfT0Iyd1NMaDRxTkVQTUw1MC10OS1uMTBwdW52bzV3NmRtYlduZjZkRTItMnFCODFBTg?oc=5",
+   "source": "Reuters",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia\u2019s Huang, Oracle\u2019s Ellison Lose About $50 Billion Combined In DeepSeek Rout",
+   "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNa3JNNUR3bVRxLXNSUUhEOTJOX1V4NjZ0Wm1vSmxIZmtwSTBpU2FtUDk4MUo4MGNBTGFQdFY0Y0VpQ3VSMm5aeV9PbWhYQk4tMVNaZzZoTkRHNHpRXzZFZmdWaXluYnZSZkY2aURrWFRDUDdxSGRkVUQyRXFycUdDSjUzcExrUGV1NHg1cTQtX0F6Q3Y1NHlYeVluTWp4em1WU0NCbHQ1X05BVWVkTkMxWEh0bURYeWpJV3k4YUZra0ZYbnM4WHNjU1lUQVNraXph?oc=5",
+   "source": "Forbes",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "DeepSeek sparks AI stock selloff; Nvidia posts record market-cap loss",
+   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE03blc0YzRtOF8yMktNbmpXVnZsd0ZiQU4wREJIMDlHYUg0VmZhZzhNLS1Ib2tqanlMdUp5c1N4TUdiRlJYX1RoY01mYndMelJtS3NhNzJ4QjM3Z3RqdEVEeC13TEVweDZxclY4TVZSbGl1UG5MMFV5Mk5admhCZw?oc=5",
+   "source": "Yahoo Finance",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Black Swan\u2019s Taleb Warns Nvidia Rout Is \u2018Hint of What\u2019s to Come\u2019",
+   "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQZFZBSnNxQzVHWFFtRjFPMXBNREM2SWxWMlBiZVdKc0RLdjVHTEllcTNXUURQeksxRDBnTnZXOEhERGpjSGJFbnJkOHNIQzM2eTJrbnRPTXdZQTRWTkViNkEyQlZpdk5vcDBGdHVGMlBsNXd1Vjh3b2YtancyU2RVN1NzME8xMXYzVU9ISlFwdmJleHNKYWRxWl82b284RFAzWEpuNk85YlExZWxnVW11UGNydw?oc=5",
+   "source": "Bloomberg.com",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "NVIDIA Stock: A Deep Dive into the Latest Trends and Market Insights | Journal",
+   "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOQlZOb29OQXJLVk9wbFJyOG1HOHUtcjQyZDJqZXp0akxnTW9sbzIwYUt5Zkg5ejFQMzVxc19BemN5VFVaTjF2MzZJYTIxbjhQSUpWUzM3UXh6U3F1NlBya21yRkZGM0hSR3ZqNTBUdnBPeVFvSUdRbzFQeFBmNlB1QkE0N0EtQWt6UzA5SWJ1NUQ1elZZQmxiVzNmTQ?oc=5",
+   "source": "Vocal",
+   "published": "2025-01-28T07:55:20+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "China\u2019s DeepSeek causes rout among AI-linked stocks, Nvidia shares tumble",
+   "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQZ1MtdWlrTzlGTVVBeTlqVEZreHJ4SkdRYXFaQUZkTUlIejRLUDU5VEJmenpBWWlPNERkY2JUZjdtZUpjSnpmdG1tNTJZSmhIdXVfQnhfOGZwQ0ROZEl4REZSZWNnQjJXZGE1UUNLZ0lMbTRwZkFlMUFWeEMzNkEzVmdaY2lNbldOTkJhTWwyU09iZmpRM1pSaVBR0gGfAUFVX3lxTE9LcDB0RHVBZ2ZudkxnR09oOVp2a09GSTc5UTROUjNEdmtZQUVyc2dfRVZBaFlwLWV2WF9odzY5cEZhX2NPZlRaRDJzUXR1VWRwd1RFWjBkbEtKS2FoMjFUS0lMSEVHNUZLZ0c4N19Fc0xWYXV5SG9USm1XVHdyaTFpUDlhZVdhZmF6VlVMLXU2OFA4XzNHWm5USjZMNWJRYw?oc=5",
+   "source": "Al Jazeera",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia CEO loses over $20B in net worth after stock tanks",
+   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQeEc1VnQwWTNtNHBFbWdMaU1PaTNMVmNwdE92Rktuc3NVY25RSlBOUUdnRUN6d09CWkItQkgtS19QTXdOZXFsVjlPMzJqeGJZTEJvSjlGcTM2QWVNTGl6VUhXbTZqUlkyckxYLWJHd2dqZEkteGIxWjA2OXFzbmk3LXUtb1YyZjRjenFpbG5KdGZCWnJSTGVqeVliWkdvNzDSAaQBQVVfeXFMTjVjWDBrOXdfTGpoV2R3ZFR1bk11SWVGMDZuTk9VNk9uOExqOVh5OVJ1c0tjZVV5Mmhfc2ZWZEQ2c2E2VmkyZVB3ajFzTnM4RU1FQjJDcUM0OE1GSElfbjZpSUFsZ1gxZmYtZWpWVzE5NGVVdURPQ3N6ODUydVk3dTFDY1RZUlhlbXZadGdySXNJR0Q1amlYd056VXJVYTVoQjZydDQ?oc=5",
+   "source": "Fox Business",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "What is DeepSeek? China\u2019s ChatGPT rival sends Nvidia and Microsoft stocks tumbling, rattles AI giants",
+   "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNX3ptcFZhY0M3bEItWlVpV1Eyamkycm52eW5VZ2RFcXlERW1kbHVNaTNpa1VNR0VNUzFULWU4V09LTi1tQXlubi1UTzljS1VyRW9pbzRSNXluMzdjenI5Y3VrbUZDMXFGVXpGTE1keXl5YXBDOEJNVG9rclZBNUQtMjk2SGdIWlcyZlMwd0pQbmJGRDE2TzlBZVZpY2VSUnViOE4yMTRydF9oMVk?oc=5",
+   "source": "Fast Company",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia and the market's favorite tech darlings are getting crushed by DeepSeek's AI push",
+   "url": "https://news.google.com/rss/articles/CBMixwJBVV95cUxNOE4tcllwSnZiZThXd3YxSkJaTE05aFhVV0tpRzNSdm1mZE9QVkpqaFdENEREN1hhZGt4YlVGMWpVXzBmamRCTzFSWlZxbkVodFNzNmoxUF9WVGVNMTdNdzZFVlBIYXF6ckVwZUtiaUwzeThBS0d2SFczX1dfeHh4TEtRTzhUbkdhWUVYZG1KcGtrT3Zud291NzFVeVktQ2VCajBITnd5WEZwa3RZeFRidFZfZ1BrN01uYnp6bXpGX1VKWFA0NXlMNXZ6ZE1FLTlnemFuZW9sTHpLM2ViamRld19kWWk2REVPckdjdnAzYW1VRG05dktSbmRianl2Vm83SWh2bVVrR1Eyc0xmQ2F5cm44UE1QQkFxRzVqT0FZdlhYYVFqRzVhUWM1QXdqc011Mml3cmNScS1oc2NBbFZnMGNsdERtTm8?oc=5",
+   "source": "Business Insider",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Hype over new AI app DeepSeek causes Nvidia\u2019s stock price to plummet",
+   "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPbjBEYzRCWGFUdExQeGxJVnVwamlZNDdlOEJacVotRUJJcXA4OXRjY0VLOVBNY29udzRmbWg4ck1Zck41a1l3QVQ5a3RwUjBtazVVQ2EzVEZOa3duLUkxRVVrMTV4OEpzc0phSElta09nSkw3V3dUWElVblFFMzNWTFJCMXZyTmdrdE1VVGRzZWJRNmd3ZEM4UGFSRjdGTkFDSUJLbThqT2lnaG5qQlZkVQ?oc=5",
+   "source": "PCWorld",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "The Day DeepSeek Turned Tech and Wall Street Upside Down",
+   "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPNjYzQjlMZTE0MENGSnUyZm1IN3ZkeGF5SEV1QUhQQ2hVZ1ZjRXEwY2x2cXYwTzYtU2w0ZVUzZXpmQ01YTGU5OC05eHQxUGVOZHVkUkw3T1cybXMtY0Y4SWl6VElKcTNpWnRFUnBNbXVmNnBDYTdLeTVjSHBaQkJlSmwyS19MNUoweXNERVM5dHZRNTk1Zm5qU2JoaEt0TzlwaWc?oc=5",
+   "source": "WSJ",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia's Massive Loss Is a Perfect Time to Buy",
+   "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPcHZOM0d2Sy1fc0JMZlYwT19HRlB2SFhaQ2RoRHJuektPU1c2T081SEFKeFV0SUswWllQbmdFSGNTZWt3RFJURlVkNjV2Z2dUd21FdXJ4aEY1TjVRenJFWXFPaXA4OFVadjJyZ0FVdG5tMWFNVU5rcUkwdzhSSHdlUzVTazNQZmpMYWc?oc=5",
+   "source": "Money Morning",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "What DeepSeek\u2019s success means for Nvidia and costly GPU-driven AI growth",
+   "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQUEJCOHg5Z2d1d0lzYkhzQUNCQXJKWEFXNkZRenJZd0FIbTlFeE9yVlZzdURvSDNHTmg3dnBFZWN4TU5rN3VnWnZWb3Rya193UGFLMU9UekNlcVNLVzN1dnlPQ1lWdGFPRGdiVmpQSTVBUFpLY2xvVS1HUHpWQXhHMjFYMUdneFVmSHdWWUcydXp5aGZCMGdqZ25QOHZrSEZiY1BrOWw4RmhDOE9NV1I0TDFPZ1VGeHBtNGlva2N30gG-AUFVX3lxTE10dGZucHdEVWYyb1d4SWpidUEtNldWUFh3TmJTZ3VodGlRUzdhTnlZNHhyUlVnZEI5V0JlMUswOUJmVFVDNWlhVlBmbUU4Y1ozTE5CS1BXTnRYOHJqOFZqQjVlamVrbXNZMlRqSUl2YmNDeHU1d2FUZ1AxaWlkXzVyS3lxejlkd3FZYWRIZ0dVMmZHdlNSR3Rtcm9ueEhlcGJOak5HSFdzUTNobU5PTjl2TU5RZXBKV0sxQlZPSWc?oc=5",
+   "source": "South China Morning Post",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia loses $589 billion in market cap \u2014 broad stock plunge triggered by DeepSeek AI release",
+   "url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxNWngzS3Y2c01sbGVYRHM0V1BMX0RRMFRVNXZMNGxHQUZxYjAtN3FuWUhtNUN0XzVpNEJHZ29ZOXUtNzVDcmU5TC1qZVJtS0s1YTBjMGx4anFjTE5IWVdZVk9Oei1QcXBTaWZuU1hCSEE1amRfcjNtT1hNN2dFUGZJcURLX0RpbVNIXzY0NGVlcnRrQzd1M3lpTUpRMG1OSzlvOWZTRlU5MDZNME5XQVF5NnYyODRDYWhHbU5mZGNiMUl0T3BvMjhKaER3WGRsRUg4Zk42UUJfbHlLN2NXYVViczVNZkMtZThWZ3NkRUJvSFlldw?oc=5",
+   "source": "Tom's Hardware",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia, Broadcom Among Tech Stocks to Sink on DeepSeek Threat",
+   "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQYlpaVnR1YUY3dUJzMm9mVVRfbE1La3pKMUxmcENWMlZIbEZiY1pSc1ozUVRtRXBGWWRONEM1UDdqSmJPQjZ5Wk9JYzQwUkZOQjFTUVRUdFZjbHdMdzZaZUxZbVNKSE55dE9iQ2hndGFmZGV5bHUtU2NkNW9MemE0V0dZbmFZUmZnYVV3YVptUDc3NDA?oc=5",
+   "source": "Investopedia",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "SPY Crash: NVIDIA Drops $586 Billions In a Flash",
+   "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPaWtYM3YwbmpHTFVvcC1NWmZ2Mm5RT2lEbWNzUEdpWXpYM3g2VkFaMTJjanp6aTN3NnFrUlVETzItOWRkSVhocGNCNXZVOWlZR05wR0lPdkFPTm92UElESGR6RG9jRnA2NUx6U2piN2s0dlZnd3B3c05WTld4M0N3TW9jdUMtZkN1SVhMRy1kVFFBOFZN?oc=5",
+   "source": "24/7 Wall St.",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "DeepSeek spells crisis for American AI companies, starting with Nvidia's $500 billion landslide",
+   "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOQ3BsVW9xd1pFYldxYjhWOHJSUW9fVFBvVi03QmZrWTJ5Z1dBbkJvSnJIRURBSWFfN1FsLVBEeGxJMkN3ZUxOWlRfOEZUQWFBc1lSSS15b2h5SmlVS0NJUUQxSHFZc1VlSVNHYm56R3J3NVNUb3ZSclZOems0dkpYc1lmWHl4MHBsejlPS2Vyd0dsbWFvWDZjWDktaldMaWRvMmZ5WmZ2VQ?oc=5",
+   "source": "Fortune",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Why DeepSeek's R1 may not be the bad news for Nvidia and U.S. export controls that many assume",
+   "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNTG03V3Brd0hwSWlCclA3eEtLdDdaNWlYRUoxb2pkU3BUV3FZbjlVSHRwQ2JScnRTdlllN2RNcGF6OEpYUHdydWFkMkhWcUhvVExVQTAtS0hTTllYV3BhV3lOcFRraFU2M3c3LVBMUUdwX3h3d251WVgySlNqVjAzdVY1bF80T0JfalEzNFdNLWJ3ZkRtRTM2Z1ZrXzFnblRM?oc=5",
+   "source": "Fortune",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia drops $600B off its market cap amid the rise of DeepSeek",
+   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQN2UzckxONHptc29lZW9TdHhkZURRYUdERnc3WVRVVVNhNGZTU2ZYQllYRkQ1d0hYX1lfU2FZRUhnUFFvanNUckp2RmpnZlgwQkd0X1VnRlBZeVVoeXhiNnhTR2pxaWhycThjOVdvYk82Z004TXgzZlRib2RuNG1xOWw3T3J5UnlQdlZHU25TUXkzTENWV3l4bnJQcVJYeGs?oc=5",
+   "source": "TechCrunch",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Opinion: DeepSeek could represent Nvidia CEO Jensen Huang\u2019s worst nightmare",
+   "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOeTNuOFk0Z3FiazQ2VTN1czJzWTliRWRIaVFfeUk2cTNTTm1DV3NHb00tajNlWTdnQno0UnJkX1N6b1hjb0YyQ2ZPNG5uM1F5M0dJQUt1RUFIRDFXa2RRRzZRUkNzamd6SzZjclNJM2NUSGl2NDk4LWJRS2c2M1dIa2pKcC1qWE5FYXl0MDlGbnBvam9yWDhwM1BERHZucFR5dkhGc3B6UHZWYjNo?oc=5",
+   "source": "MarketWatch",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "US tech shares recover some losses from steep DeepSeek selloff",
+   "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPM1NUaC01MlQ3YldEQWxFZ2k0MGt4MjJKZDlKeUdOcXYxa2FiRnZ0MFRmUWFVOE9YTGNLRElfbW1lbUl4ODdyNkVDQS1vTllEcHFobEIyUHpPNzNkM3l6LVpRWHNjdTRWWmEycnNGLThxdTJldms1dm8td01IbVNNVWU4SWxXODJMOG1TOUh1RUdpdjd3a1N3LWhNS0VmS0tTaTJ6TQ?oc=5",
+   "source": "Reuters",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Trump calls China\u2019s DeepSeek AI app a \u2018wake-up call\u2019 after tech stocks slide",
+   "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPR1VjS0x2eEpjazRwN0M3UVZjZko2bS1FM3ZwWGw2UEFOQkNzNm5qSlA2b1Jvd19ib0tfSEpEMW51blFYNUpQR29JNE10NEI5NHl2eUxnNUJRc09UNEhxYkdJQUxNRHBnVUpYM0dJNjRxNnpxeTZSa3Y1VFNRN2FmUlRlWFN0QQ?oc=5",
+   "source": "The Washington Post",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia loses US$600 billion in a day after Chinese startup DeepSeek reveals a cheap AI model",
+   "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNOGFidW5PNXZhRTB5ajU2VVV0dGE1c0picWhDdXJoZTVaVUUzN0FYZEdQbjZoazFTa0JOQkVMRG9GZjZUVU5PcUpLMUZqMEh6R3lKZzJwTjhxbkFEWFM2NW9VMENEQld4dm1QaXNaemZjMC1IQnpVakhGWjUyZ0VPdllQVUFBelhZcUxlVHdCd3pKSExFWnNXYWJsM0E0YXJLa0F5MmJEU2l1N2M?oc=5",
+   "source": "Vulcan Post",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "DeepSeek sparked a market panic \u2014 but some think the sell-off is overblown",
+   "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPOTllNjBPMm5NdklJaWRNN1lSMlgxd2RONGVpY0haa3Z5NldPUTJaTTdsYjRwc3YzYXFjdFNfU1E2UThYdmdZYVBSeXJFYUhJTWstaHlUT2xKZDM5d3dUVzRBaE52MlpWTHN0V2FfSlJLejZuNTc1T2UtMlp5bVJQX09ObThyUnpuUFJWX195X1Z0RDhwVFBkZ2tUUUU0cVFJajVZYmRwcnp2NUFrSmc?oc=5",
+   "source": "Business Insider",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia Loses Record-Setting $560B of Market Cap, Thanks to DeepSeek",
+   "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBId3h0Q0tBN2lWWW8tSjdJckpKU2NSc014dkE1Z25zdDhJR3FBaXpnWTVwSDluM2NSYXBvQ2tNSUZHem8tSGc4Sk5kWjlRSmV4c2JqNkRYQlhwY3Z6cm4wNmtKWmVrYlpvQS1KUDQ0OEZlTGJxeXJB?oc=5",
+   "source": "Visual Capitalist",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia CEO Jensen Huang lost $20 billion from his net worth in a historic stock drop",
+   "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNOVBFSzBITmVBdElsLWxKNnhIeHZNQk55OHJySGY4Yk1MVFBidzdDQzdnYzBES2ZweUcwNmVoaXU1LWJDdGhaSEtibDU0MHltQlFUd29pNC1fdFEtal9sZnFjRnRJSy1tSTBqNnJJZ1FhaThUdmRkNkJHUVhKTnlFRXJ1RQ?oc=5",
+   "source": "qz.com",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "What Is DeepSeek? What to Know About the Chinese AI Startup That Spurred a Stock Selloff",
+   "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOU0JRckdBLWo3N2RjVElQcWJ0S3VBLXdteURXbkY5UWJaMUVsUzFaSUthdzdzVk9PUno1Nm1YYkZhNkdHdFhjLWR1a3F4NVBaeS15d0FjUUhsTkNYUXRjb2NNZkpReEh6eFBLU09MZjJVNnVhYW13N0d6YnpSNmhQRHhaemh3alc3U3hiTjFobkY2SXh3RU0xV2tuQjdIVDRCSU9za3hjQVQyeGNVMFRtaEVYNEkwUQ?oc=5",
+   "source": "Investopedia",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia faces $465B market wipeout as DeepSeek disrupts AI market",
+   "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNd05UZHJObml2VHd0bENXbXE3Q21lMkItZG9TTlE1MFU4Tm5mM0FRZDVnSWh4aXZSdWlNMWNic0otYm5HNVVMR1RrYlFlOS1Sd210WWt2TGJJU0FIa1ltMjU3UVBMT3F5b3FOZE1GN0dCeVdZZjN1VF82TDBsamtEZklvTkdodnhyMnBhS1dQSmpfX3VN?oc=5",
+   "source": "Bobsguide",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "What is China\u2019s DeepSeek and why is it freaking out the AI world?",
+   "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPb05HU2RjTjlCa0FVcEt4Z3ZWZE40bnV4VWJJekw1M3AtaE1td19BbDN1S1FabGpBMlZGRWhDdEFRREpUakRtcjdZU1dkNk1wX0FlUlpXQ3paY3JaNzlhOVZIaTlTTG9NRjIwRjdhS1IzdlktSV9pUFJoRm43WlZ2T2FBNkQtZEJmN1Qyd20ydllYZGM?oc=5",
+   "source": "Fortune",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Dow futures tumble 400 points, Nasdaq futures lose 4% as Nvidia leads AI stock rout",
+   "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQZjR1VmNNbXQzeGViSWZWTTVTYXN3LVZ2eXNIQ0ZLdV9YWnBRSUNRMGZMb0RuSXhPOGZJR0s2VWxYWkdvYlMzSlFGNEdaNlNLdWU1QU1ZZ19lWkZiZTZzT1IxWlNkMlZtMFhNWU51dnl3bFVBSTYtWDc1YWpkel9NaFlDNnZfV1ppTHExYW90LXd4YkxkZnh6NkNDd3A2V3VkSHY2SHRmelBFRWhiVnV5X0Z4WWRRdEhKSG5MWnU4ZGZ5QnF6U2lIXzZrUQ?oc=5",
+   "source": "CNBC",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "NVIDIA Sheds $384 Billion In Value Within Hours As China\u2019s DeepSeek Shocks Western Markets",
+   "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOLWdTVGxfM1JObFZjUTJuOE5JTWRXS0Z0QWJmUGJKay0zUElQVDc0T2FuaW1SSkpmVXJ3OVAyZGhQUTlRLVd3eTkxNXpXTnZScnNBZDVaXzd4cnh2ajc0Z290RnNPRUNTcGNMdzQ1U1pjSlhLX01XakFfamg2ZDN1WmwtY2poeXRBbENBSW9XWXd6a0J5MDlyR3hJdW82ZFl4b1pleUx2YnE0YmxSdUUw0gG0AUFVX3lxTE1SbDRQNHRuaGRIMS1IRVlWTVQwTkxrWjRTWi1nbWI3ZDFkMFowOTlUNXVVdzJxWGp1bW5KZm1WODhIMUlaMmJGZGw4dkctSE5KX1pOd05yUGh3dFNmOUppTGJLZ0djNHhZeWZoallKOW4xNjF1bzBLRDNnVEZpYUpIdDV2TW5UTlNPQ2dIZ1N3UlE0bHkzdWV5WXd5aGxMUEltMFJpWV83NVBWeVZRcnlhZGRNdw?oc=5",
+   "source": "Wccftech",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "AI-themed ETFs plunge in wake of DeepSeek news",
+   "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQYWJidnpPbU9ZUG5MMkRYUS1Qekh2SEItVUNHZ2ZLbUhwbHFxek81X1RCc2dXN2xVYlAySXdUNlNOcW5MTko4dlkwUk5qaUVxZ041T1E3cUtIZHAxNWd4RUg1OFViRVVqRzNRR1NsbmItY1hMUWJLNXB4MFNRbVlzTmVpYS0zeUlFbkJJeFpfbDI?oc=5",
+   "source": "Reuters",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "1 Market-Beating ETF That Doesn't Have Nvidia, Microsoft, or Apple Among Its Top 3 Holdings",
+   "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNMmUxaHBlU2xkdXVpSExkOW5RQ0dKWU5SYmxVb0gtSWU3d0ZZWFFvblZCMzNqZjc1YmhIelc4MEg0b2tURzYtNXJaQmwtaWJTZGUwN1JxeF9JVHRmbXk1SnBnMUIwSFJfZDBoTy1jQ05fWVhjaFl3eXhUc1BZc0ZvMEpfeWo4U1ViZUVyamZBRGROWWN6OU5LOQ?oc=5",
+   "source": "The Motley Fool",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "DeepSeek crash creates rare buy the dip opportunity for Nvidia, Magnificent 7",
+   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNZm4wWTFwLXY3OW50RXA1OU5PNEd5UXJiTzJPOTJIYWVid0tSV3pVZzJDOXdGTGMxU2ozekJETmhwbXpvR3pOc0s3Y2pYSjBMWXRPSVJPeGhDc3ZBbXJqaU1qS1FGZnlxc240d0R2aWxhT3lKaFdlZUl5cnJEWERuWjVMRlJ4RVpnLURjeW5oejlndDZ6eVN0ZWxhOHlJVmZYUGxHaXZyWFR3Q0xzUlIzd0tR?oc=5",
+   "source": "Market Index",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "China\u2019s A.I. Advances Spook Big Tech Investors on Wall Street (Published 2025)",
+   "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOcEZ2VEQycU9ZWmM0Zm4tSEFhYjFYakh4ZnRfYzF2YmV1cm5tczF5cUNMaC1jTUJLUktIa3RPZ2ZodktCU3hOTVZpd1NBbTY1cmdSQ0d0QWh2cXZUSnJ4bGVGMThhR2xPZzY5cVNNcjdhY3p6S1RHLWRfR25ueVZPenRiRk43UDF0VTJzbGpGdHV1bTA?oc=5",
+   "source": "The New York Times",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "China's DeepSeek AI sows doubts about US tech edge. Nasdaq, S&P 500 slide but Dow edges up",
+   "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPMkFsQ09TaVhyXzBKaVViSk5JVU5qdGlMa0FNc3BmcXlHblg3T0VlOGU4Mi1RVk1tRmk2STFKdTlKNmF0R2pyRE5VeEpCRndOTm1pUHJJM0h5TmpiblRFV0Y2NXd3ay1ZOUVQbVB4VWFkZUN6OGZPdjlXNkRuYjg1WXZQU19kR21rUlBtX2U1S3M0VzFxNnNCb29LQkhrZzRvSHc?oc=5",
+   "source": "USA Today",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Why Nvidia\u2019s Stock Value is Declining Globally: A Comprehensive Analysis",
+   "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNWHdQNEYzelp0ejF4cklPLWxhU3otNUlhUnZONGxvUkFiQV95Mkw1b2tRRmdINGV2XzFOTGhYdF9PZUxNOW5waGU5dTY4aDkwOEZOenJxRGdaSXhVaWh4VUhNOFdqVDB5bWRDbDdVUEpvRk5DbUxFaVNuaF9qQWF5aV92bENSUTF0dGplZXhuNnBqbGJobERiU0F5TDFqT21ocUE?oc=5",
+   "source": "Vocal",
+   "published": "2025-01-28T11:31:37+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "What Is China\u2019s DeepSeek and Why Is It Freaking Out the AI World?",
+   "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPUVhtN3FJUW90REJ1SE96SlNyRW9LUFZDQkY3ak1QZzRsT3hoQThIQ0VxMThWbldTV1U4ejFNWFZudVdGbjR6RnpaYlE3WXVPcDNLM2I0X3JQOWJUY2Zxc1Jma1JyUG1PSVJfQXViZXRoVVQxaHJjNDNrc3gzZEkzZW5oWmZzYkEzUGRKOWllQ01JSXR5ZjQxS2Z1b0JfT1o1VjZHbXZLeUlZaExfTXQ3Z2tCVHQ1OVN6VFZoM3M3LTE?oc=5",
+   "source": "Bloomberg",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "DeepSeek shatters beliefs about the cost of AI, leaving US tech giants reeling",
+   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPc1VWeHYxM19MT2U2NUJYOGozRVRwR1lhREhnY002eXFjY08xcDAzczdyTG1BdFptNnBJYWVVNF9ZRzhrZDY3c1VOV2trN2p6VWFVWFhfeHNPMjZ1ZGtjeVhzTS10ODc0X2dHWjFvYkZvOTVQOHY2a0k2VjJMQVpNSG5mT2RiZGt4Y0FVN2NGeno1TVBKTUNSR2JhNkEzUUZsdXljOURudG93UTRwUFU0RWRR?oc=5",
+   "source": "The Conversation",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "NVIDIA Corporation (NVDA): D.A. Davidson Maintains Neutral Rating and $135 Price Target Amid Rising AI Competition",
+   "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNQ25FZUlDQ3ZQUTgtc3F5UEFmVkFZc29OaVByLVd2QTJRNmthdGk5SDVRa1FpdFQtS09QSTRPZnJDakIxZWxKVDRzYjYzQ194eDZqTVd0RWJnbm9lSE9UbnpqM3E0U0c5QV9NbGFRRTk2TUQ4WHhPRTFUOU9TWHl5cFlEdmtXaG8?oc=5",
+   "source": "Yahoo Finance",
+   "published": "2025-01-28T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "DeepSeek\u2019s AI Model Tests Limits of US Curbs on Nvidia Chips",
+   "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPSEJ1bUdtLW9uTm1iT3hoMVNvREVYNld6S04tTW5XaXZZZ1dFaHR0anNPS3RFY2dfSUNtS3VyeVVJc1BZTmQyampfT3R4X2hoVE5QcXk2TGVuUjBJcTJhRFl6UnBic25talc0T3J3VHBlSVB2eTZ2V0JnTXB4RTVTVHJUTFkxTDA2Q0ZEQmt5ODRfOGktdXlRMmp4T0xNTUVKLUZSendfSnEzcjhVZ1pkWg?oc=5",
+   "source": "Bloomberg.com",
+   "published": "2025-01-27T08:00:00+00:00",
+   "provider": "google"
+  }
+ ]
+}

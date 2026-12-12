@@ -1,0 +1,111 @@
+{
+ "provider": "google",
+ "fetched_at": "2026-12-12T17:42:06+00:00",
+ "articles": [
+  {
+   "title": "What Your Attachment to Nvidia and Apple Stocks Could Reveal About Your Investing Psychology",
+   "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNU1NuNWZwNW5TanVjNWI0QWEyemM0NXB0Mm9CdzNiX09ZZDJEaG5JQ3NRMUlYN0hQX01nUWdHZERMSFVaVk9FRlBRZFowVkhlOTdnTktPS1pFdmtmQkF0d3RxWTl4MGIyeDA5Y1psdjZMRTUyYWhoX2hJQWZpd0d5aA?oc=5",
+   "source": "Investopedia",
+   "published": "2025-04-08T07:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Cathie Wood is finally back to buying Nvidia\u2019s stock for her flagship ETF",
+   "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQblRQZjliZG5TLTNlUVdFekZLcXlZWk1kVzd0VGxLMmI2aXB6T3d1UWRTaDNBNHd0UXY0OXN1MENoUHBXS0ZDMm9EUW8weGlwc0lpZ2RtLXg1YzE5eTZWR2p5TFd3a2pxcmdPYUMwN2V0RTc0Y2hZS2NoSXlnYWt2blRnTFpvOG5rblhkS1J6WjZxRVNwWWYweVdMQV85V0VpcEdYU3pOR0VKNWVtdmxORXhNLXV0QQ?oc=5",
+   "source": "MarketWatch",
+   "published": "2025-04-08T07:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Trump administration backs off Nvidia's H20 chip crackdown after Mar-a-Lago dinner, NPR reports",
+   "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNY3Q2REhsbDE1aXJHSG5WXzJ2bVZ2NXhHY05LdUNPdnRuMGZQanRxdVVvZktwd3Nhd0ZZVG1vbXYyR0lub0gtOVpraWV3TkpDU2xIZ01uMWhPdjFGaVg5cjdBTmFFT3lyQ29qaXZ2bmVvSHJRd0U1cUZYaUNnVHktU2NRd2VHN3JoV1lIWGh2a293RG9qYTM5Mm9QeGJ4cUMwNkE2bGVzMlAwWlpFX0tXSFU5SVNIWnAxekhEMmRR?oc=5",
+   "source": "Reuters",
+   "published": "2025-04-09T07:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Trump\u2019s tariffs are testing Nvidia\u2019s chip supremacy. Can Jensen Huang weather the storm?",
+   "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNQXhoLVBtN2laejFNak1TWVJ5Z3VpaFVscTR6QTcyZTBNaDhCd0xMSXl0TEY4MmY3S3REVC15Q0I0WEhIUmZ0dmU3ajk5ZTBHZXhaOGE1ZTd0UjZtN19DVDhwYXVweG5wSWJWSnJPQ01iYlBCNXNRdmZZTy1kYW4zbUN0UW1tZw?oc=5",
+   "source": "Rest of World",
+   "published": "2025-04-08T07:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Apple drops 5% as tech, semiconductor stocks fall after market rally fades",
+   "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOMEVTNm5jOFJFYmpiT19mZTBFQnE1cExRMVkwbllkU3Vhc2MtWmVuNjV6RWl6eXBsanM3T2RBOVNaOWFNT0dnTDJRUEIyUy1yQzJVanpZV2kzSFphSlQ1VFpFY0NwYy1WVURybHA1U202aUpWMEtLcmJyOFY3STdJeEZIZ0pNR2N6Sl9UN3hFTE8wYm1PZnBxM195U2N2WFZodGRJRW84VEhtUdIBrwFBVV95cUxOOURJTHFXMGFvTTJGY3h3LWRKMWJBSjNkVGtmXzUzQ1ZhNHVqY3h0SEFab0FYVksyUFJIZng4VnI1cnlNbXgtdHdUQmtGT0VZN0VGTUc4aUVfRXdpck5YVnpUNTlRa0ctWUhINkdzREhXRUV6bjJfVDFuLVppVDBjdXVnYUNFVjJBdHREMVpWcWVMWDJwN2poMUpSM0JKT2pHeGVIUzR6YjhwVlkwSHYw?oc=5",
+   "source": "CNBC",
+   "published": "2025-04-08T07:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Jensen Huang shot down comparisons to Elon Musk and yelled at his biographer. The author told BI what Huang is like.",
+   "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNVm5iaWRpQUltcFdyN3NuOXBhRkdKYllUTUJQOG1YTURkZ0c2dHJUeXpKZHRXZ0ZpMkFGVmdGQ3cwdTBtZHFlN3Boa3duclpiUHNRb1R2Z1pCVFBFWG5LRTQ2QkZldUR0TC12aUZRekxfYVNsRlRVa3MzQmhJdEpoNE1vWFVoaHZ5RHhTZU1kYTJjX2paUEl3dWlKUElUc2Z0WUlvUnlIbU9md2c?oc=5",
+   "source": "Business Insider",
+   "published": "2025-04-08T07:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia Has Generated 21,000% Returns in 10 Years. Here's How Well the S&P 500's Second-Best-Performing Stock Has Done",
+   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOSWVWbHYtbzdMdGhjQlA2RXlwcjQwRmlRRmk3ZWRlY2NWdS1QUEIzMHdzY2NSTzlQRXNpMDREQmpjbFpDUy1kRlA0aXJFLTRtYjVsSkxNeXJpcFdVaXQtMTFENVFZdHphbW5DZHRlMXNoeDc1NnZtV2s4eFJ3SXhUZGlEQk1CWkZGZ01DTXctaw?oc=5",
+   "source": "The Motley Fool",
+   "published": "2025-04-09T07:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "The New King of Tech",
+   "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQR3lsTDNwR01aU1hQeGNsdnF6M1IwWXVtcFJPdXF5dS1oMlRxVlRGN2RXYW16d1R3a1l3dzZaNFQ3cy10b3p6OWlZVDZDTkNqYTYxOHQyOVAxNHJiZjRKTG5LRlNtV1QyN1JwOTZ0RFJjeHRmR1VuOXZodzA2VUw2bVRwQV9venEzSU5ZYl9OaHkzbnRadnk0dmw3cFZYekdjQ2JPcjJNSHhTcG5pelE?oc=5",
+   "source": "The Atlantic",
+   "published": "2025-04-08T07:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "NVDA Stock A Steal At $95?",
+   "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQMVlZcEJLTEdQWEV2Yzk5bVdVNDJBd1NNbkoyenFVbGdWLThxODlGelJOMmRDS2dFX3VXMTJJSEtpOVVSa3RjV2dkbUUycjRKWXRSSnBObERRYjNOZ3RvSTlPSndCTWtodGpOdk0xd082QjJhc0JLWnFMdGdLQUlldzhNeTE0T1JIWFd1bQ?oc=5",
+   "source": "Forbes",
+   "published": "2025-04-08T07:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia and AMD just helped the chip sector to its best day ever",
+   "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPUGRzQTZPNGJhWTdCeG1wREs5VC0walhmTXlQbm5Za0ZMY09wNjdoR1JUMlpVUWQyaWlWV3lDX2hWNE4zVTNIUzRocFVlQWZRLXFhdjJxS3QyTC1YZ3pTaDdjOHQtUFY4REdJOFZnZmtNajVvdWMxY2k0bHJPaFpvZlc3aDMwbG1OVDVjdTdGeVNMbE81R29MdTUyZFFWeGE4QjRYZFV4SEYwSnYweFJPdFdQclRtNE1NcG0wNTVlVQ?oc=5",
+   "source": "MarketWatch",
+   "published": "2025-04-09T07:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Is NVIDIA's Priority Access Program For RTX 50 Over? NVIDIA Issues Status Update",
+   "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNNGhKbDNjcGVHUWRLcmtmWUN0cC1LUVJiZFJwVVlNZDhsSnZ4NkJ4RXNWR1p5eHIyeW1sWTB2bElIRWU3dDJqNGpNcUVqbE5JQWtSZE5aLU5tbmdKdUdyZzA4YVVodVpUcGs5S09KaXB3eXZYT3BWb1B4VmdIN2hEbGkzc3A3MUllZUZN?oc=5",
+   "source": "HotHardware",
+   "published": "2025-04-09T07:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Trump Pauses Plans to Curb Nvidia H20 Chip Sales to Chinese Firms, Report Says",
+   "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOUnhVUFdwSFE2ejNXVHVNT1U0cWRyazljR0liYUNkcENMTkdYcVB1cEJDYmZSbTQ3VS1fTS0tZkhuZ2NlZ2ctWGtSVVFXRE13dE9lNUw0MEJuUG1qMzdQMGQ2WVRlZ0dYbTJ2QmR5NVJNT29na1JCa0hyQTZocjJWUGxMZVA2NjBsQ3lQRmNiSU1EVnBBZUMxN1ZWMW9US1VUSGNaWF82cHNkeE1lUGpwcG96SE1RQQ?oc=5",
+   "source": "Investopedia",
+   "published": "2025-04-09T07:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia Just Bought the Startup Renting Out Its Own Chips--Here's Why That's a Power Play",
+   "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPZ1VOdXJaRG5yR0RYTDNFMUlYNXpaaTE2M1dTSHpyVHpONWZEOXFtU2ZJQm9QWG9OTXRCYmE2TGZldVBXRi01M2kwU25KR0IwYnpIR0NYVXdkd2QyYmtpblI4enJjYkJLSXV6YkRya3RVcVhBMER4NmpKV0RUbFF0NUE4VlMxb3c?oc=5",
+   "source": "Yahoo Finance",
+   "published": "2025-04-08T07:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia And Google Bet Big On Quantum AI With $150M Investment In SandboxAQ, Raising Series E Round To $45",
+   "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNVDhYTUZpTkVVNG1kV1BYMEFCQWxTalBWbzY0Slpfd29Lc25xYTMtWVM3eWswUmRQMEt1OGlPbHlXekhFUl9XNGZqNjQyS3dNWnNYWFQ1d3ExWmh5LXpMcmRrQzBONWNiajZTOVV3TDJVanI0LXc1bjhfQk9wVklDVGZwTnRodDZlN1JOeEZCTDVhVmE5UUp6MjhicnhwWDlRN0tMWFNxZ3Ftam94NkRFNkZMc2FrSkFvZEg4QXNnVGlhUWpTb0owaUw2RmI5dzBJb1c2MWlPOFB2MGxlZkEzVk5ybjZKdw?oc=5",
+   "source": "Benzinga",
+   "published": "2025-04-08T07:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "NVIDIA GeForce RTX 5070 Ti Review",
+   "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBjTFJ3VE1xaGQxd0R2VTJNTTNmNEN5TWg2cnpvR1BCd1Z5QTE3V2hobmNsYjduOTB0REt3V3pZQWJuWHI0U1c2ZmMwY3NYR0JoeDl2aF9fM19wTzVfVXpsV24td282cy1nb3Q2cQ?oc=5",
+   "source": "GeekaWhat",
+   "published": "2025-04-08T07:00:00+00:00",
+   "provider": "google"
+  }
+ ]
+}

@@ -1,0 +1,139 @@
+{
+ "provider": "google",
+ "fetched_at": "2026-12-12T17:42:03+00:00",
+ "articles": [
+  {
+   "title": "Why Nvidia Stock Lost 11% in January",
+   "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOR3hkdHFtTDhpNWgtUG8temg5QkJRSEVQV25xT2FuZ0pWa0tlNmVxcGNXRjFlYV9vN2dJcnNBOElnZGs1MVp2eVdGcE1MVEVoWFU3NVdpWlc5OHVvYVhNUmVaX2h6OW8wemd3VnFHUkZaaHdIaU5SdlJnOFVGR2R6eHNpbVE?oc=5",
+   "source": "The Motley Fool",
+   "published": "2025-02-04T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Taking Stock of the DeepSeek Shock",
+   "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5nMGFIUTVzQjNjMUJBaG53aDU5QzFSMDI5Tzc3eGxCUXJ2eUtsalNqdFhPTUV5WTQweXpIVVA0VGJmWDJ0VnZGMjZFWEJERTlPV1BpUmNtamdGRHVsNkZEVXN1NnBrT0p4NXlHRmZNRDc5UFZLTzhVVkFB?oc=5",
+   "source": "Stanford Cyber Policy Center",
+   "published": "2025-02-05T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "AMD stock drops nearly 10% on earnings as AI data center business disappoints. Meanwhile, Nvidia pops",
+   "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNTmpZZmtIQmx2WFdqbGNJb0JoNTUtM2s1SjhLZHV3eHBRajlXM0NPaTNwbHdSM1BReWhVMDhnSEltVEJTclplY25HYktkMnd0SWlMbFQ0Ny1PSXdWaTlYXzNnNFMxTm1OUHRFSEVyMW9SX0xCX1hGdzRQTk9XZFFmdXpFbFluazBJMzNPNVB3cWFqVE5rQWlfR3cxVGZzejIzaUF2TQ?oc=5",
+   "source": "Fast Company",
+   "published": "2025-02-05T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia stock pops as Big Tech spending boom cools DeepSeek fears",
+   "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPaW9oTzU0TXpiTUt6RlR1aU9ZdTkwUmM5dWhvUF9GekZjLTJJUXhweG9DYTRoMXo0YXpTak9TOEpoYVN4cl9yNXVpOGN4T1B3RExmVWQteWtmaWx6dElQbEhlN3JsSk55X3pvYUNodUhYd1NvS190MmwtTTRHRklCd3A3eFdCUVJwbXplQzJwZkdVenFHYkk0U0RSaWo5TGxNaHVpb1I3c0lZY0RqUnRN?oc=5",
+   "source": "Yahoo Finance",
+   "published": "2025-02-05T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "\u201cI\u2019m Looking For Nvidia (NVDA) Stock To Reset Down 50%\u201d",
+   "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPdXBITEF2U3ZYZldHNGJJbERuN1ZMSnFjNjc5TVdlVUJXME5KaGYydk1lTTdCdFFQTGkybFJyNGYwb1MxTjl3NFlkQTJBa19XQ2c2dE1RbHB1cVowS0lpbmZiZmVKT0JDdGZSS3AwVzVhVEFHczQ1bEwyVDRxbEtwVXcxQmJtNzhLaVl4NktNVDZVQUtaSFRJNg?oc=5",
+   "source": "24/7 Wall St.",
+   "published": "2025-02-05T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia RTX 5090 Might Be Out Of Stock Through June, Says UK Retailer",
+   "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNVVo1N0FzZEE5c2dYOEE4d24tUnVvNnVLRHRuNXZhXzRPeGN3aHF2cGVGT3VwRl9RajdxSEtYV054dUJfSzdPT0Q2aDN3bHNsWm0yRTlsMV9xNjk5OWF1a3NucXE2d0dCcmI2TGtqNkV0ZlNLUER3bG9BQkl4UGtoRTA0N1RjVXFWYXZKc2p3?oc=5",
+   "source": "ExtremeTech",
+   "published": "2025-02-04T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia Jumps on Super Micro Saying Blackwell-Based System Ready",
+   "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNdFpNMEZfUVZqM3ZMcVBHdmg1TkRmMWlzUHF1ZEZHOU1XcHRoSHdHQzQtMG5LUzQtMmw2UXEzalR2OHg2QVA0dXFxMjlsZXJvRTRQX3A5XzVvTWVXZFk3VHUzdkl6VWNmRFdwdHZTalNfTEFGV1B5ekp5cjhqdmhXenBWWkN2cC1hZ2MxaGxwb2ZlRDZJR1JCb282MVVZSF9VNHg2UHJiMnZ4cTNwN1ZZSkRpMHU?oc=5",
+   "source": "Bloomberg",
+   "published": "2025-02-05T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Goldilocks scenario to ignite tech stocks out of bed. Nvidia surges 5% as Super Micro says its new AI data centre system is ready. Aussie tech stocks valuation hit AU$106 billion, a two year high",
+   "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOS2JiRHdfUHpxWXdoMXJGX3N4TURDNDU1R2xOYTJYS3NyUzh6d3J4a1NaOUI1MnppclROX1habEZEaTFZNG9Oci1HNkZJbzd5aUYwNzNRR2M0ekozOWhEXzdIRXN4QmZHeXJ0aGVaQU1aUEcwOEJ6YkN2QnlrY2d5MVE1VjFaMy1qcGIwMVN0eEp3RlNiTElWQ0hnRHRGN281QWV6dGdmT3gtU1hnbGhPaGxqWQ?oc=5",
+   "source": "Moomoo",
+   "published": "2025-02-05T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "19 Leadership Principles from NVIDIA",
+   "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNdDVuY2VjMWFYLVB5SWdiWUJHY3ZVLTNDMXh0c1N4WU05M0tyaGVnNDUtNURNNmg2QkxTQlRiWkVWWGJKMWUwWE1ta0gweS1Bc0R3NHRMRmtVSk1PZERtbHlDazRDT0hWNjdaeV9aWVIxcXlKdmtJSlU2R2FCSWxRNQ?oc=5",
+   "source": "Global Data Center Hub",
+   "published": "2025-02-05T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "What is DeepSeek - and why is everyone talking about it?",
+   "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBrXy1NWjZjRDN2MENZOWV0cERodlVKcm1DdzJnd2tBenVKYUE1V3BPU3ZiQW5uRk5KMzA0T2wwVFZUbzBKR09lMmhpd3RTX3dTZ3EySHpQTC01UQ?oc=5",
+   "source": "BBC",
+   "published": "2025-02-04T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Billionaires Are Selling Nvidia and Buying a Cryptocurrency ETF That Some Wall Street Experts Think May Soar Up to 3,500%",
+   "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQYWI4OEJaUnJqN0VZOURxRlBMSlFOclo4LXkxMGZhUExFOG0tWExCb0NMQUtFbGo3bEFQMl85TUw3U2w1OTRtVmk2RklUSWZpTXRkTU1zZlgwVzNWYk9HS1E1S2MteUNmd0x3OTgxc0lNbGlFb05fRDBIY3FUWWQ2T1lCOVd5bWFXdEk5dWd2UmVsVkdCZ0g1Mg?oc=5",
+   "source": "The Motley Fool",
+   "published": "2025-02-04T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "NVIDIA Corporation (NVDA.TO) Stock Forum & Discussion - Yahoo Finance",
+   "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTFBPbVVRZnFwbjgzTTFNVE05MVBJQnFwaHF3V2x0MWlxLWxYZWxQbk9ua2R2V3hwVEdjRzRSRG44Z01SZ2JPR0k3cTlxd1R4V3E3REtuZlNIYnRuMzQ0T1MtWTV4UQ?oc=5",
+   "source": "Yahoo! Finance Canada",
+   "published": "2025-02-05T23:44:46+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "NVDA.TO Interactive Stock Chart | NVIDIA CDR (CAD HEDGED) Stock - Yahoo Finance",
+   "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE94bVZLUC16eXVFbXc2c0JIWUQyc1MzYnh3UkplLURXMzFvQkx2ZXNpYUtRVXhxd3BUU2FjZ2dTNUpBWVBjSU9kSUFWN2huNFRNYXRLSnNn?oc=5",
+   "source": "Yahoo! Finance Canada",
+   "published": "2025-02-05T22:06:21+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "NVIDIA Corporation (NVDA.TO) Options Chain - Yahoo Finance",
+   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE55V3RMMTRqcXR2azJpd3g2UGhCQmJBakk2b0xucC1ydGNzOC1zcGdsck9lZDN0cXFOVGN4NUJPaENRSVFjRmlTU3l6RXlyN1h3UGt4NmZFMmpkT25PeHVEUQ?oc=5",
+   "source": "Yahoo! Finance Canada",
+   "published": "2025-02-05T22:48:36+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "NVIDIA Corporation (NVDA.TO) Stock Major Holders - Yahoo Finance",
+   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBWdHE0QS1uM2h5TWQxX09SWFdqVHVjaVlxQXY2T0hUODdDLWRjdUFZNnRVbWJzLTg2MXAxR0dzWUhERFlnUU9FNk9nd0cyeklnNWpSMFh6di1Ubk9hRno3Yg?oc=5",
+   "source": "Yahoo! Finance Canada",
+   "published": "2025-02-05T23:44:24+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Nvidia insider speaks out about RTX 50 series launch \u2013 Not even employees can get GPUs",
+   "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNaWF4NVRUSFBRRk5OSkpzMkJKNHk0WUZiTjhFLVFCU0hhdjloQ0p6dkQyUmM2TjBUVXhnX2hqM0g0VG1ET1J5R2xVdDBlNzRHNDNycnA0OFVpaUdoaUNDR0xHTjVjU2xwT3AwenhEeGlYaEZkQkFzUy01TkZWMG05aEx5aHJpTTFIaVBOY29NU3NKUFVWUzNHeHN4a3JTamxKajBySFpLUUk2bzBGbVhFaUxySU03ODJ6cTkxeTVQMnlUWE5TTGc?oc=5",
+   "source": "OC3D",
+   "published": "2025-02-04T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Where to buy Nvidia's RTX 5080 graphics card - when they come back in stock",
+   "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOa2I5V08ySlo2eGU4MGp5UjBERXFBMEt6RjhVdzIwNE5NRWg5ZVJSWHIydm5MdXVxRExXR05nVFlWdmVVSGtiMW8ycklzNlF6a2E5cVpOX2VER2Q1VXliY3JDdVZPa2l5RVhFV3NwMG5nSG9YTE85ZGVGWWRveVlhQTJXc09qR3l3UUcyV2swZDRoZXF0S0E?oc=5",
+   "source": "Tom's Hardware",
+   "published": "2025-02-05T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Where to buy Nvidia's RTX 5090 graphics card",
+   "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNYjdmRmtMTHhKT25YbWVmWTJULUxndUtyNF9zd1lNcFhENmF5aXQ0UlFpSjFQald6bHJtcnJLaFJ1U2d6X2JxblNLbnBYckVYVDJHWUFVMVFPNDZKbUs0N19MZWx0T1Jvcm1vVjlvVEhFTUJqSmRfZWgxbi1OUVZMM0ptajBKLW0zQzF1X2RaN1N3d21VMHc?oc=5",
+   "source": "Tom's Hardware",
+   "published": "2025-02-05T08:00:00+00:00",
+   "provider": "google"
+  },
+  {
+   "title": "Is Nvidia stock a buy right now?",
+   "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9hdW1ZUUFYS0VSUnlwUUhkdGNmbUlfb1ZyOWJIeFEtcERnRGhsMUZlVF9jOFdqM2RsQVFYNnI2U2VpZ3dzNlcxY2Y5ZlFqWHBuWDdhLUx4bjRqbW51Ry1xc04tdnltT0YtYnJiclkxcFNYXzZYYTFGM3A3ZzQwb00?oc=5",
+   "source": "The Motley Fool Australia",
+   "published": "2025-02-05T08:00:00+00:00",
+   "provider": "google"
+  }
+ ]
+}
