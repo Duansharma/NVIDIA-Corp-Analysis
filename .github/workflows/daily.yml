@@ -57,7 +57,9 @@ jobs:
         id: dbt
         env:
           WAREHOUSE_DIR: ${{ github.workspace }}/data/warehouse
+          DBT_DUCKDB_PATH: ${{ github.workspace }}/dbt/target/nvda.duckdb
         run: |
+          mkdir -p dbt/target
           python dbt/make_seeds.py
           dbt build --project-dir dbt --profiles-dir dbt
           dbt docs generate --static --project-dir dbt --profiles-dir dbt
