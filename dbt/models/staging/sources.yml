@@ -1,0 +1,33 @@
+version: 2
+
+sources:
+  - name: warehouse
+    description: >
+      The Parquet tables the Python pipeline writes to data/warehouse/, one file per table.
+      dbt reads them in place; nothing here writes back to them.
+    config:
+      external_location: "{{ env_var('WAREHOUSE_DIR', '../data/warehouse') }}/{name}.parquet"
+    tables:
+      - name: prices
+        description: Daily OHLCV bars for each tracked stock (raw closes, not dividend adjusted), from 2025.
+        columns:
+          - {name: ticker, data_tests: [not_null]}
+          - {name: date, data_tests: [not_null]}
+          - {name: close, data_tests: [not_null]}
+      - name: market_closes
+        description: Dividend adjusted closes for the stocks and their benchmarks (SMH, QQQ, SPY), from 2018.
+        columns:
+          - {name: ticker, data_tests: [not_null]}
+          - {name: date, data_tests: [not_null]}
+      - name: events
+        description: The hand kept event log, one row per news event per ticker.
+      - name: filings
+        description: SEC filings from EDGAR (8-K, 10-Q, 10-K) with acceptance times in New York time.
+      - name: monthly_summary
+        description: The Python pipeline's monthly summary, used here as the reference the SQL must match.
+      - name: monthly_returns
+        description: Python's monthly return for every comparison symbol, per tracked ticker.
+      - name: volatility_regimes
+        description: Python's monthly volatility regimes (reference).
+      - name: drawdowns
+        description: Python's drawdown episodes (reference).

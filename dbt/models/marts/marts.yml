@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: fct_daily_returns
+    description: >
+      One row per tracked stock and trading day since 2018 on adjusted closes, with the sector and
+      market return for the same day, the running high and the drawdown from it.
+    data_tests:
+      - unique_combination: {arguments: {columns: [ticker, date]}}
+    columns:
+      - name: ticker
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('tickers'), field: ticker}}
+      - {name: daily_pct, description: "Percent change from the previous close."}
+      - {name: sector_daily_pct, description: "The sector ETF's percent change that day."}
+      - {name: market_daily_pct, description: "The market benchmark's percent change that day."}
+      - {name: vs_sector_pct, description: "Stock minus sector, in percentage points."}
+      - name: drawdown_pct
+        description: Percent below the highest close so far (0 at a new high).
+        data_tests: [{between: {arguments: {min_value: -100, max_value: 0}}}]
+      - {name: is_big_move, description: "True when the move is at least big_move_pct either way."}
+
+  - name: mart_monthly_summary
+    description: >
+      The monthly summary rebuilt in SQL: price path, volatility and big move days from raw closes,
+      and returns against the sector and market from adjusted closes. Checked against the Python
+      table by assert_monthly_summary_matches_python.
+    data_tests:
+      - unique_combination: {arguments: {columns: [ticker, month]}}
+    columns:
+      - {name: ticker, data_tests: [not_null]}
+      - {name: month, data_tests: [not_null]}
+      - {name: has_prior_close, description: "False for a ticker's first month in prices, which then starts from its first close (Python fetched one earlier close, so that month is not compared)."}
+      - {name: start_price, description: "Last close before the month (the month's first close if there is none)."}
+      - {name: max_drawdown_pct, description: "Deepest fall from the month's running high, in percent."}
+      - {name: realized_vol_annual_pct, description: "Standard deviation of daily returns times sqrt(252)."}
+      - {name: beta_vs_market, description: "Covariance with the market over the market's variance, daily returns."}
+      - name: vol_regime
+        data_tests: [{accepted_values: {arguments: {values: [calm, normal, stressed]}}}]
+
+  - name: mart_volatility_regimes
+    description: >
+      Each month's realized volatility and regime. The cutoffs come from complete months only, so
+      the current month is labelled against history without moving it.
+    data_tests:
+      - unique_combination: {arguments: {columns: [ticker, month]}}
+    columns:
+      - {name: ticker, data_tests: [not_null]}
+      - name: regime
+        data_tests: [{accepted_values: {arguments: {values: [calm, normal, stressed]}}}]
+      - {name: complete, description: "True once the month's last NYSE session is in the data.", data_tests: [not_null]}
+      - {name: next_1m_return_pct, description: "The following month's return, once that month is complete."}
+      - {name: next_3m_return_pct, description: "The next three months compounded, once all three are complete."}
+
+  - name: mart_drawdowns
+    description: Every drawdown of at least drawdown_min_pct from a peak, with its trough and recovery.
+    data_tests:
+      - unique_combination: {arguments: {columns: [ticker, peak_date]}}
+    columns:
+      - {name: ticker, data_tests: [not_null]}
+      - name: depth_pct
+        data_tests: [not_null, {between: {arguments: {min_value: -100, max_value: -10}}}]
+      - name: status
+        data_tests: [{accepted_values: {arguments: {values: [recovered, open]}}}]
+      - {name: days_to_trough, description: "Trading days from peak to trough."}

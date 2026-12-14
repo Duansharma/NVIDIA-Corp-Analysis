@@ -385,7 +385,7 @@ a {{ color: inherit; }}
 </header>
 <main>{sections}</main>
 <footer>Data: Yahoo Finance (prices), SEC EDGAR (filings), hand curated news events. Updated {generated}.
-Not investment advice. <a href="{REPO_URL}">Source</a></footer>
+Not investment advice. <a href="{REPO_URL}">Source</a> · <a href="dbt/">dbt models and lineage</a></footer>
 </div>
 <script>{get_plotlyjs()}</script>
 <script>

@@ -1,0 +1,14 @@
+version: 2
+
+seeds:
+  - name: tickers
+    description: Each ticker in config.yaml with its sector ETF and market benchmark (written by make_seeds.py).
+    columns:
+      - {name: ticker, data_tests: [unique, not_null]}
+      - {name: sector, data_tests: [not_null]}
+      - {name: market, data_tests: [not_null]}
+  - name: nyse_months
+    description: First and last NYSE session of each month, from exchange_calendars (written by make_seeds.py).
+    columns:
+      - {name: month, data_tests: [unique, not_null]}
+      - {name: last_session, data_tests: [not_null]}

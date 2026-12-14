@@ -1,0 +1,4 @@
+ticker,sector,market,tracked
+NVDA,SMH,SPY,true
+AMD,SMH,SPY,false
+AVGO,SMH,SPY,false

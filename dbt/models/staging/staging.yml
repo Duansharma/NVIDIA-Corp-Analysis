@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: stg_prices
+    description: Daily bars per tracked stock with the daily percent change.
+    data_tests:
+      - unique_combination: {arguments: {columns: [ticker, date]}}
+    columns:
+      - name: ticker
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('tickers'), field: ticker}}
+      - {name: date, data_tests: [not_null]}
+      - name: close
+        data_tests: [not_null, {positive: {}}]
+      - {name: daily_pct, description: "Percent change from the previous close; null on the first day."}
+  - name: stg_market_closes
+    description: Adjusted closes for stocks and benchmarks, one row per symbol and day.
+    data_tests:
+      - unique_combination: {arguments: {columns: [symbol, date]}}
+    columns:
+      - {name: symbol, data_tests: [not_null]}
+      - {name: date, data_tests: [not_null]}
+      - name: close
+        data_tests: [{positive: {}}]
+  - name: stg_events
+    description: The event log.
+    data_tests:
+      - unique_combination: {arguments: {columns: [ticker, date, short]}}
+    columns:
+      - name: ticker
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('tickers'), field: ticker}}
+      - {name: event, data_tests: [not_null]}
+      - {name: after_close, data_tests: [not_null]}
+  - name: stg_filings
+    description: SEC filings.
+    columns:
+      - {name: accession, data_tests: [unique, not_null]}
+      - name: ticker
+        data_tests:
+          - relationships: {arguments: {to: ref('tickers'), field: ticker}}

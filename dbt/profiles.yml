@@ -1,0 +1,8 @@
+nvda_warehouse:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # a throwaway database: the models are rebuilt from the Parquet tables on every run
+      path: "{{ env_var('DBT_DUCKDB_PATH', 'target/nvda.duckdb') }}"
+      threads: 4

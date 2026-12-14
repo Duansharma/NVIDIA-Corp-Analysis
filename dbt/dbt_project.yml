@@ -1,0 +1,37 @@
+name: nvda_warehouse
+version: "1.0.0"
+config-version: 2
+flags:
+  send_anonymous_usage_stats: false
+profile: nvda_warehouse
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages", "logs"]
+
+vars:
+  # same settings as config.yaml (analytics and thresholds)
+  big_move_pct: 5
+  drawdown_min_pct: 10
+  regime_low_pct: 0.333
+  regime_high_pct: 0.667
+  # how far the SQL may differ from the Python output before a test fails
+  pct_tolerance: 0.02      # on values the Python rounds to 2 decimals
+  vol_tolerance: 0.1       # on volatility, rounded to 1 decimal
+
+models:
+  nvda_warehouse:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
+
+seeds:
+  nvda_warehouse:
+    tickers:
+      +column_types: {ticker: varchar, sector: varchar, market: varchar, tracked: boolean}
+    nyse_months:
+      +column_types: {month: varchar, first_session: date, last_session: date, sessions: integer}

@@ -52,6 +52,15 @@ jobs:
         run: python src/unexplained.py --issues ${TICKERS:+--tickers $TICKERS}
       - name: Warehouse summary
         run: python src/warehouse.py info
+      - name: Rebuild the warehouse in dbt and check it against the Python output
+        # a failing dbt test stops the run here, before anything is committed
+        id: dbt
+        env:
+          WAREHOUSE_DIR: ${{ github.workspace }}/data/warehouse
+        run: |
+          python dbt/make_seeds.py
+          dbt build --project-dir dbt --profiles-dir dbt
+          dbt docs generate --static --project-dir dbt --profiles-dir dbt
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"
@@ -61,7 +70,9 @@ jobs:
           git commit -m "Daily data refresh${{ inputs.tickers && format(' ({0})', inputs.tickers) || '' }}"
           git pull --rebase && git push
       - name: Build the dashboard
-        run: python src/dashboard.py
+        run: |
+          python src/dashboard.py
+          mkdir -p site/dbt && cp dbt/target/static_index.html site/dbt/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
@@ -82,6 +93,19 @@ jobs:
           else
             gh issue create --title "Data quality check failed" --label data-quality --body "$body"
           fi
+
+      - name: Open an issue when dbt tests fail
+        if: failure() && steps.dbt.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          failed=$(jq -r '.results[] | select(.status == "fail" or .status == "error") | "* \(.unique_id): \(.status) \(.failures // "")"' dbt/target/run_results.json 2>/dev/null || echo "* see the run log")
+          body="$(printf 'dbt build failed in [%s run](%s), so nothing from this run was saved.\n\n%s\n' "${{ github.workflow }}" "$RUN_URL" "$failed")"
+          gh label create dbt --color 5319E7 --description "dbt build or tests failed" --force
+          existing=$(gh issue list --label dbt --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then gh issue comment "$existing" --body "$body"
+          else gh issue create --title "dbt tests failed" --label dbt --body "$body"; fi
 
   deploy-dashboard:
     needs: refresh

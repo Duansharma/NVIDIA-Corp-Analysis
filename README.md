@@ -4,7 +4,7 @@ A small data pipeline that collects daily prices and SEC filings for a stock, li
 
 It started as an analysis of November 2026, one of NVIDIA's most volatile months: seven straight weekly losses, the CEO resigning and being reinstated 11 days later, a 14% one day drop on Nov 20, and a 31% one day jump on Nov 23.
 
-**[Open the live dashboard](https://duansharma.github.io/NVIDIA-Corp-Analysis/)**: interactive charts for NVDA, AMD and AVGO, rebuilt from the warehouse after every daily run.
+**[Open the live dashboard](https://duansharma.github.io/NVIDIA-Corp-Analysis/)**: interactive charts for NVDA, AMD and AVGO, rebuilt from the warehouse after every daily run. The [dbt docs](https://duansharma.github.io/NVIDIA-Corp-Analysis/dbt/) show every SQL model, its columns and tests, and the lineage graph.
 
 ## November 2026: what the data shows
 
@@ -103,6 +103,34 @@ python src/warehouse.py info             # row counts and sizes
 Example queries in `src/query.py` include the events ranked by how much of the move was specific to the stock, months where it trailed its sector, every earnings reaction joined to its filing time, peer returns by month, and the worst days next to SPY and SMH.
 
 **Column names are generic** so the same tables hold every ticker: the stock's own event returns are `stock_0d_pct`, `stock_3d_pct` and `stock_10d_pct` (these were `nvda_..._pct` before), and the monthly summary has `stock_minus_sector_pct`, `stock_minus_market_pct`, `beta_vs_market` and `corr_vs_market`. Each ticker's `monthly_summary.csv` still shows every comparison symbol's return as a `{SYMBOL}_return_pct` column. Tables written before this change are converted with `python src/warehouse.py upgrade`.
+
+## dbt models on the warehouse
+
+`dbt/` rebuilds the main outputs in SQL with [dbt-duckdb](https://github.com/duckdb/dbt-duckdb), reading the Parquet tables in `data/warehouse/` in place. The Python pipeline is still the source of truth; dbt is a second, independent implementation that has to agree with it, plus documented, tested tables that are easy to query.
+
+| Layer | Models | What they hold |
+|---|---|---|
+| Seeds | `tickers`, `nyse_months` | Each ticker's sector and market benchmark and whether the daily run covers it, and the first and last NYSE session of every month. Both are written by `dbt/make_seeds.py` from `config.yaml` and exchange_calendars. |
+| Staging | `stg_prices`, `stg_market_closes`, `stg_events`, `stg_filings` | Typed views over the warehouse tables, with daily returns. |
+| Marts | `fct_daily_returns` | One row per stock and day since 2018: return, sector and market return, running high, drawdown, big move flag. |
+| | `mart_monthly_summary` | The monthly summary: price path, volatility, big move days, returns vs SMH and SPY, beta, correlation, regime. |
+| | `mart_volatility_regimes` | Each month's realized volatility, calm/normal/stressed label (numpy style percentile cutoffs of complete months) and forward returns. |
+| | `mart_drawdowns` | Every 10%+ peak to recovery episode, found with window functions instead of a loop. |
+
+**Tests (62 in all).** Generic ones: unique keys (a small `unique_combination` test), not null, positive prices, values in range, accepted values for regimes and drawdown status, and relationships from every ticker column to the `tickers` seed. Four comparison tests check the SQL against the Python tables: the monthly summary, the regimes and the drawdowns must have the same rows and match within rounding (0.02 points, 0.1 on volatility), and each symbol's daily returns compounded over a month must equal the monthly return Python stored. Tickers outside `tracked` only refresh in the monthly run, so for them the comparisons skip the unfinished month. A ticker's first month in `prices` is also skipped, because Python fetched one earlier close to start it.
+
+**In the daily run** dbt builds after the pipeline and before the commit. A failing test fails the run like a failed quality check, nothing is saved, and an issue labelled `dbt` lists the failing tests. The docs, with the lineage graph, are published at [/dbt/](https://duansharma.github.io/NVIDIA-Corp-Analysis/dbt/) next to the dashboard. `tests/test_dbt.py` runs the same build in pytest.
+
+Run it locally:
+
+```bash
+pip install -r requirements.txt
+python dbt/make_seeds.py
+cd dbt && dbt build --profiles-dir .          # models and tests
+dbt docs generate --profiles-dir . && dbt docs serve --profiles-dir .
+```
+
+The models go into a throwaway `dbt/target/nvda.duckdb` (set `DBT_DUCKDB_PATH` to put it elsewhere, and `WAREHOUSE_DIR` to read another warehouse). What dbt adds over the Python: tested contracts on every table, a cross check that catches a change in one implementation that the other doesn't share, SQL marts anyone can query, and browsable docs.
 
 ## Data quality checks
 
