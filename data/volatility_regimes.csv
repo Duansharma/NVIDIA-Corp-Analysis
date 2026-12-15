@@ -105,4 +105,4 @@ month,trading_days,realized_vol_annual_pct,return_pct,complete,regime,next_1m_re
 2026-09,21,27.05,3.56,True,calm,-10.39,
 2026-10,22,31.83,-10.39,True,calm,-25.45,
 2026-11,20,138.19,-25.45,True,stressed,,
-2026-12,9,60.6,-16.27,False,stressed,,
+2026-12,10,57.44,-18.83,False,stressed,,
