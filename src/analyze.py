@@ -11,6 +11,7 @@ import argparse
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -38,8 +39,7 @@ def big_moves(df: pd.DataFrame, events: pd.DataFrame | None, threshold: float) -
 
 
 def plot(df: pd.DataFrame, events: pd.DataFrame | None, out: Path, title: str) -> None:
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11, 7), sharex=True,
-                                   gridspec_kw={"height_ratios": [3, 1]})
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11, 7), sharex=True, gridspec_kw={"height_ratios": [3, 1]})
     ax1.plot(df.index, df["close"], color="#2a6fdb", linewidth=1.8)
     ax1.set_ylabel("Close (USD)")
     ax1.set_title(title)
@@ -49,8 +49,7 @@ def plot(df: pd.DataFrame, events: pd.DataFrame | None, out: Path, title: str) -
             if row["date"] in df.index:
                 y = df.loc[row["date"], "close"]
                 ax1.scatter(row["date"], y, color="#d9534f", zorder=3, s=18)
-                ax1.annotate(row["short"], (row["date"], y), xytext=(4, 6),
-                             textcoords="offset points", fontsize=7)
+                ax1.annotate(row["short"], (row["date"], y), xytext=(4, 6), textcoords="offset points", fontsize=7)
     colors = np.where(df["daily_pct"] >= 0, "#3c9d5d", "#d9534f")
     ax2.bar(df.index, df["daily_pct"], color=colors)
     ax2.axhline(0, color="black", linewidth=0.6)

@@ -6,7 +6,6 @@ Usage:
 """
 
 import argparse
-from pathlib import Path
 
 import pandas as pd
 
@@ -15,8 +14,8 @@ import config
 
 def fetch_prices(ticker: str, start: str, end: str | None = None) -> pd.DataFrame:
     import yfinance as yf  # imported here so the rest of the pipeline works offline
-    df = yf.download(ticker, start=start, end=end, interval="1d",
-                     auto_adjust=False, progress=False)
+
+    df = yf.download(ticker, start=start, end=end, interval="1d", auto_adjust=False, progress=False)
     if df.empty:
         raise SystemExit(f"No data returned for {ticker}. Yahoo may be rate limiting; try again later.")
     # yfinance returns MultiIndex columns for a single ticker in recent versions
@@ -26,6 +25,7 @@ def fetch_prices(ticker: str, start: str, end: str | None = None) -> pd.DataFram
     df.index.name = "date"
     # During market hours Yahoo returns today's bar with the live price as its close
     from quality import completed_only
+
     df = completed_only(df)
     # Yahoo sometimes returns today's bar before the close is final; skip it until it is
     df = df.dropna(subset=["close"])
@@ -34,6 +34,7 @@ def fetch_prices(ticker: str, start: str, end: str | None = None) -> pd.DataFram
 
 def run(cfg, start: str | None = None, end: str | None = None) -> pd.DataFrame:
     import warehouse
+
     df = fetch_prices(cfg.symbol, start or config.settings()["prices_start"], end)
     rows = df.reset_index()
     rows["date"] = pd.to_datetime(rows["date"]).dt.date
@@ -56,8 +57,10 @@ def main() -> None:
     args = p.parse_args()
     cfg = config.get(args.ticker)
     df = run(cfg, args.start, args.end)
-    print(f"Saved {len(df)} rows for {cfg.symbol} to {cfg.path('prices.csv')} "
-          f"(last close {df['close'].iloc[-1]:.2f} on {df.index[-1].date()})")
+    print(
+        f"Saved {len(df)} rows for {cfg.symbol} to {cfg.path('prices.csv')} "
+        f"(last close {df['close'].iloc[-1]:.2f} on {df.index[-1].date()})"
+    )
 
 
 if __name__ == "__main__":

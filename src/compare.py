@@ -17,9 +17,9 @@ import argparse
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
 
 import config
@@ -35,8 +35,7 @@ def beta(stock: pd.Series, bench: pd.Series) -> float:
     return float(pair.iloc[:, 0].cov(pair.iloc[:, 1]) / pair.iloc[:, 1].var())
 
 
-def relative_performance(closes: pd.DataFrame, window: int = WINDOW,
-                         benches: list[str] | None = None) -> pd.DataFrame:
+def relative_performance(closes: pd.DataFrame, window: int = WINDOW, benches: list[str] | None = None) -> pd.DataFrame:
     if closes.empty:
         raise SystemExit("No closes to compare.")
     stock = closes.columns[0]
@@ -84,12 +83,10 @@ def summary_stats(closes: pd.DataFrame) -> dict:
 
 def plot(closes: pd.DataFrame, rel: pd.DataFrame, out: Path, title: str) -> None:
     stock = closes.columns[0]
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11, 7), sharex=True,
-                                   gridspec_kw={"height_ratios": [3, 1]})
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11, 7), sharex=True, gridspec_kw={"height_ratios": [3, 1]})
     growth = closes / closes.iloc[0] * 100
     for t in growth.columns:
-        ax1.plot(growth.index, growth[t], linewidth=2.2 if t == stock else 1.1,
-                 label=t, zorder=3 if t == stock else 2)
+        ax1.plot(growth.index, growth[t], linewidth=2.2 if t == stock else 1.1, label=t, zorder=3 if t == stock else 2)
     ax1.axhline(100, color="black", linewidth=0.6)
     ax1.set_ylabel("Growth of 100")
     ax1.set_title(title)

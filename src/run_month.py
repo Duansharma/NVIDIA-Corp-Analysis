@@ -64,11 +64,13 @@ def load_prices(prices_file: str | None, ticker: str, start: date, end: date) ->
     if prices_file:
         return pd.read_csv(prices_file, index_col="date", parse_dates=True).sort_index()
     from fetch_prices import fetch_prices  # imported here so offline runs don't need yfinance
+
     return fetch_prices(ticker, start.isoformat(), end.isoformat())
 
 
-def summarize(month: pd.Period, ticker: str, full: pd.DataFrame, view: pd.DataFrame,
-              threshold: float, today: date) -> dict:
+def summarize(
+    month: pd.Period, ticker: str, full: pd.DataFrame, view: pd.DataFrame, threshold: float, today: date
+) -> dict:
     before = full.loc[: month.start_time - pd.Timedelta(days=1), "close"]
     start_price = float(before.iloc[-1]) if not before.empty else float(view["close"].iloc[0])
     end_price = float(view["close"].iloc[-1])
@@ -81,7 +83,7 @@ def summarize(month: pd.Period, ticker: str, full: pd.DataFrame, view: pd.DataFr
         "ticker": ticker,
         "month": str(month),
         "complete": bool(month.end_time.date() < today),
-        "trading_days": int(len(view)),
+        "trading_days": len(view),
         "start_price": round(start_price, 2),
         "end_price": round(end_price, 2),
         "month_return_pct": round((end_price / start_price - 1) * 100, 2),
@@ -93,8 +95,7 @@ def summarize(month: pd.Period, ticker: str, full: pd.DataFrame, view: pd.DataFr
         "worst_day": str(pct.idxmin().date()) if not pct.empty else None,
         "worst_day_pct": round(float(pct.min()), 2) if not pct.empty else None,
         "avg_abs_daily_move_pct": round(float(pct.abs().mean()), 2) if not pct.empty else None,
-        "realized_vol_annual_pct": round(float(rets.std() * np.sqrt(252) * 100), 1)
-        if rets.size > 1 else None,
+        "realized_vol_annual_pct": round(float(rets.std() * np.sqrt(252) * 100), 1) if rets.size > 1 else None,
         "big_move_days": int((pct.abs() >= threshold).sum()),
         "total_volume": int(view["volume"].sum()) if "volume" in view and view["volume"].notna().any() else None,
     }
@@ -104,6 +105,7 @@ def _warehouse_root(out_root: Path) -> Path:
     """The shared warehouse for output inside the repo's data folder; a private one anywhere else
     (tests and scratch runs never touch the real tables)."""
     import warehouse
+
     try:
         out_root.resolve().relative_to(warehouse.WAREHOUSE.resolve().parent)
         return warehouse.WAREHOUSE
@@ -111,57 +113,79 @@ def _warehouse_root(out_root: Path) -> Path:
         return out_root / "warehouse"
 
 
-def upsert_summary(row: dict, path: Path = SUMMARY_CSV, returns: dict | None = None,
-                   root: Path | None = None) -> pd.DataFrame:
+def upsert_summary(
+    row: dict, path: Path = SUMMARY_CSV, returns: dict | None = None, root: Path | None = None
+) -> pd.DataFrame:
     """Upsert the month into the warehouse tables, then write the CSV view from them."""
     import warehouse
+
     root = root or _warehouse_root(path.parent)
     warehouse.upsert("monthly_summary", pd.DataFrame([row]), root)
     if returns:
-        warehouse.upsert("monthly_returns", pd.DataFrame(
-            [{"ticker": row["ticker"], "month": row["month"], "symbol": s, "return_pct": r}
-             for s, r in returns.items()]), root)
+        warehouse.upsert(
+            "monthly_returns",
+            pd.DataFrame(
+                [
+                    {"ticker": row["ticker"], "month": row["month"], "symbol": s, "return_pct": r}
+                    for s, r in returns.items()
+                ]
+            ),
+            root,
+        )
     table = warehouse.monthly_summary_wide(row["ticker"], root)
     path.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(path, index=False)
     return table
 
 
-def market_stats(month: pd.Period, market: pd.DataFrame, sector: str = "SMH",
-                 market_bench: str = "SPY") -> tuple[dict, dict]:
+def market_stats(
+    month: pd.Period, market: pd.DataFrame, sector: str = "SMH", market_bench: str = "SPY"
+) -> tuple[dict, dict]:
     """The stock (first column) against its sector and the market for the month, plus every
     comparison symbol's return. Returns (summary fields, {symbol: return_pct})."""
     stock = market.columns[0]
     upto = market.loc[: month.end_time]
     before = upto.loc[: month.start_time - pd.Timedelta(days=1)]
-    inside = upto.loc[month.start_time:]
+    inside = upto.loc[month.start_time :]
     if inside.empty:
         return {}, {}
     base = before.iloc[-1] if not before.empty else inside.iloc[0]
-    returns = {t: round(float((inside[t].iloc[-1] / base[t] - 1) * 100), 2)
-               for t in market.columns if t != stock}
+    returns = {t: round(float((inside[t].iloc[-1] / base[t] - 1) * 100), 2) for t in market.columns if t != stock}
     stock_ret = float((inside[stock].iloc[-1] / base[stock] - 1) * 100)
-    fields = {"sector": sector if sector in returns else None,
-              "sector_return_pct": returns.get(sector), "market_return_pct": returns.get(market_bench)}
+    fields = {
+        "sector": sector if sector in returns else None,
+        "sector_return_pct": returns.get(sector),
+        "market_return_pct": returns.get(market_bench),
+    }
     if sector in returns:
         fields["stock_minus_sector_pct"] = round(stock_ret - returns[sector], 2)
     if market_bench in returns:
         fields["stock_minus_market_pct"] = round(stock_ret - returns[market_bench], 2)
-    rets = upto.pct_change().loc[month.start_time:]
+    rets = upto.pct_change().loc[month.start_time :]
     if market_bench in rets and len(rets) > 2:
         fields["beta_vs_market"] = round(beta(rets[stock], rets[market_bench]), 2)
         fields["corr_vs_market"] = round(float(rets[stock].corr(rets[market_bench])), 2)
     return fields, returns
 
 
-def run_month(month: pd.Period, ticker: str, prices: pd.DataFrame, events: pd.DataFrame | None,
-              threshold: float, out_root: Path = DATA, today: date | None = None,
-              market: pd.DataFrame | None = None, event_list: pd.DataFrame | None = None,
-              sector: str = "SMH", market_bench: str = "SPY", warehouse_root: Path | None = None) -> dict | None:
+def run_month(
+    month: pd.Period,
+    ticker: str,
+    prices: pd.DataFrame,
+    events: pd.DataFrame | None,
+    threshold: float,
+    out_root: Path = DATA,
+    today: date | None = None,
+    market: pd.DataFrame | None = None,
+    event_list: pd.DataFrame | None = None,
+    sector: str = "SMH",
+    market_bench: str = "SPY",
+    warehouse_root: Path | None = None,
+) -> dict | None:
     """out_root is the ticker's data_dir; months go in out_root/months/YYYY-MM."""
     today = today or date.today()
     full = add_metrics(prices.dropna(subset=["close"]).loc[: month.end_time])
-    view = full.loc[month.start_time: month.end_time]
+    view = full.loc[month.start_time : month.end_time]
     if view.empty:
         print(f"{ticker} {month}: no trading days in the data, skipped")
         return None
@@ -177,27 +201,32 @@ def run_month(month: pd.Period, ticker: str, prices: pd.DataFrame, events: pd.Da
     row = summarize(month, ticker, full, view, threshold, today)
     try:
         from analytics import regime_for
+
         row["vol_regime"] = regime_for(ticker, str(month), warehouse_root or _warehouse_root(out_root))
     except Exception:  # regimes not computed yet for this warehouse
         row["vol_regime"] = None
-    returns = {}
-    if market is not None and not market.loc[month.start_time: month.end_time].empty:
+    returns: dict[str, float] = {}
+    if market is not None and not market.loc[month.start_time : month.end_time].empty:
         upto = market.loc[: month.end_time]
-        relative_performance(upto, benches=[market_bench, sector]).loc[month.start_time:].to_csv(
-            folder / "relative.csv")
+        relative_performance(upto, benches=[market_bench, sector]).loc[month.start_time :].to_csv(
+            folder / "relative.csv"
+        )
         if event_list is not None and not event_list.empty:
             study = event_study(upto, event_list)
             if not study.empty:
                 day0 = pd.to_datetime(study["day0"])
                 study[(day0 >= month.start_time) & (day0 <= month.end_time)].to_csv(
-                    folder / "event_study.csv", index=False)
+                    folder / "event_study.csv", index=False
+                )
         fields, returns = market_stats(month, market, sector, market_bench)
         row.update(fields)
     (folder / "summary.json").write_text(json.dumps({**row, "returns": returns}, indent=2) + "\n")
     upsert_summary(row, out_root / "monthly_summary.csv", returns, warehouse_root or _warehouse_root(out_root))
     status = "" if row["complete"] else " (month to date)"
-    print(f"{ticker} {month}{status}: {row['month_return_pct']:+.2f}%, "
-          f"{row['big_move_days']} big move days, saved to {folder}")
+    print(
+        f"{ticker} {month}{status}: {row['month_return_pct']:+.2f}%, "
+        f"{row['big_move_days']} big move days, saved to {folder}"
+    )
     return row
 
 
@@ -216,9 +245,16 @@ def main() -> None:
     run(cfg, args.month, args.start, args.end, args.threshold, args.prices_file, args.market_file, args.no_market)
 
 
-def run(cfg, month: str | None = None, start: str | None = None, end: str | None = None,
-        threshold: float | None = None, prices_file: str | None = None, market_file: str | None = None,
-        no_market: bool = False) -> list[dict]:
+def run(
+    cfg,
+    month: str | None = None,
+    start: str | None = None,
+    end: str | None = None,
+    threshold: float | None = None,
+    prices_file: str | None = None,
+    market_file: str | None = None,
+    no_market: bool = False,
+) -> list[dict]:
     threshold = threshold if threshold is not None else config.threshold("big_move_pct")
     today = date.today()
     if month:
@@ -240,9 +276,11 @@ def run(cfg, month: str | None = None, start: str | None = None, end: str | None
         try:
             if market_file:
                 from market_data import load_closes
+
                 market = load_closes(Path(market_file))
             elif not prices_file:
                 from market_data import fetch_closes
+
                 m_start = months[0].start_time.date() - timedelta(days=MARKET_WARMUP_DAYS)
                 market = fetch_closes(m_start.isoformat(), fetch_end.isoformat(), cfg.market_tickers)
             if market is not None:
@@ -256,11 +294,20 @@ def run(cfg, month: str | None = None, start: str | None = None, end: str | None
     # needs 20 sessions of history, so it can't judge the first weeks of this download; the daily
     # quality check over the full warehouse history covers those.
     import quality
+
     gate_closes = market if market is not None else pd.DataFrame()
-    gate_events = quality.with_earnings(events if events is not None else pd.DataFrame(columns=["date", "short"]),
-                                        pd.read_csv(filings_csv, dtype={"items": str}) if filings_csv.exists() else None)
-    issues = quality.run_checks(prices.dropna(subset=["close"]), gate_closes, gate_events,
-                                stock=cfg.symbol, sector=cfg.sector, check_stale_feed=False)
+    gate_events = quality.with_earnings(
+        events if events is not None else pd.DataFrame(columns=["date", "short"]),
+        pd.read_csv(filings_csv, dtype={"items": str}) if filings_csv.exists() else None,
+    )
+    issues = quality.run_checks(
+        prices.dropna(subset=["close"]),
+        gate_closes,
+        gate_events,
+        stock=cfg.symbol,
+        sector=cfg.sector,
+        check_stale_feed=False,
+    )
     if any(i.severity == "error" for i in issues):
         cfg.ensure_dirs()
         report_md = cfg.path("quality_report.md")
@@ -270,9 +317,19 @@ def run(cfg, month: str | None = None, start: str | None = None, end: str | None
 
     rows = []
     for m in months:
-        row = run_month(m, cfg.symbol, prices, events, threshold, out_root=cfg.data_dir, today=today,
-                        market=market, event_list=event_list, sector=cfg.sector,
-                        market_bench=cfg.market_benchmark)
+        row = run_month(
+            m,
+            cfg.symbol,
+            prices,
+            events,
+            threshold,
+            out_root=cfg.data_dir,
+            today=today,
+            market=market,
+            event_list=event_list,
+            sector=cfg.sector,
+            market_bench=cfg.market_benchmark,
+        )
         if row:
             rows.append(row)
     print(f"Summary table: {cfg.path('monthly_summary.csv')}")

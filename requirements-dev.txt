@@ -1,0 +1,6 @@
+-r requirements.txt
+ruff>=0.16,<0.17
+mypy>=2.3,<3
+pytest-cov>=6
+types-PyYAML
+types-requests

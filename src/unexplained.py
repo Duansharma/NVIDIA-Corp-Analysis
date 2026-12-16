@@ -47,8 +47,14 @@ def day0(dates: pd.DatetimeIndex, when, after_close: bool) -> int | None:
     return pos if pos < len(dates) else None
 
 
-def find_unexplained(closes: pd.DataFrame, events: pd.DataFrame, filings: pd.DataFrame,
-                     sector: str, threshold_pct: float = 5.0, window: int = 1) -> pd.DataFrame:
+def find_unexplained(
+    closes: pd.DataFrame,
+    events: pd.DataFrame,
+    filings: pd.DataFrame,
+    sector: str,
+    threshold_pct: float = 5.0,
+    window: int = 1,
+) -> pd.DataFrame:
     """Big moves of the stock (first column of closes) with no event or filing within `window`
     sessions of their day 0."""
     stock = closes.columns[0]
@@ -64,7 +70,11 @@ def find_unexplained(closes: pd.DataFrame, events: pd.DataFrame, filings: pd.Dat
             pos = day0(dates, r[date_col], after)
             if pos is None:
                 continue
-            label = r.get(label_col) if isinstance(r.get(label_col), str) and r.get(label_col) else str(r.get("form", "filing"))
+            label = (
+                r.get(label_col)
+                if isinstance(r.get(label_col), str) and r.get(label_col)
+                else str(r.get("form", "filing"))
+            )
             for p in range(pos - window, pos + window + 1):
                 explained_days.setdefault(p, []).append(label)
 
@@ -74,50 +84,81 @@ def find_unexplained(closes: pd.DataFrame, events: pd.DataFrame, filings: pd.Dat
         if pd.isna(move) or abs(move) < threshold_pct:
             continue
         sector_move = ret[sector].iloc[pos] if sector in ret else float("nan")
-        rows.append({
-            "date": dates[pos].date().isoformat(), "ticker": stock,
-            "move_pct": round(float(move), 2),
-            "sector": sector, "sector_move_pct": round(float(sector_move), 2),
-            "abnormal_vs_sector_pct": round(float(move - sector_move), 2),
-            "close": round(float(closes[stock].iloc[pos]), 2),
-            "explained_by": "; ".join(sorted(set(explained_days.get(pos, [])))),
-        })
-    df = pd.DataFrame(rows, columns=["date", "ticker", "move_pct", "sector", "sector_move_pct",
-                                     "abnormal_vs_sector_pct", "close", "explained_by"])
+        rows.append(
+            {
+                "date": dates[pos].date().isoformat(),
+                "ticker": stock,
+                "move_pct": round(float(move), 2),
+                "sector": sector,
+                "sector_move_pct": round(float(sector_move), 2),
+                "abnormal_vs_sector_pct": round(float(move - sector_move), 2),
+                "close": round(float(closes[stock].iloc[pos]), 2),
+                "explained_by": "; ".join(sorted(set(explained_days.get(pos, [])))),
+            }
+        )
+    df = pd.DataFrame(
+        rows,
+        columns=[
+            "date",
+            "ticker",
+            "move_pct",
+            "sector",
+            "sector_move_pct",
+            "abnormal_vs_sector_pct",
+            "close",
+            "explained_by",
+        ],
+    )
     df["explained"] = df["explained_by"] != ""
     return df
 
 
 def template_row(move: dict) -> str:
-    return f'{move["date"]},SHORT LABEL,What happened (and whether it was before the open or after the close),https://link-to-source,False'
+    return f"{move['date']},SHORT LABEL,What happened (and whether it was before the open or after the close),https://link-to-source,False"
 
 
-NOT_SEARCHED = object()   # news suggestions were not requested (issue bodies stay as before)
+NOT_SEARCHED = object()  # news suggestions were not requested (issue bodies stay as before)
 
 
 def _suggestion_lines(suggestions, move: dict) -> list[str]:
     """The 'Possible causes' section. `suggestions` is a list from news.suggest, or None when no
     news source could be reached this run."""
     import news
+
     lines = ["### Possible causes from the news", ""]
     if suggestions is None:
-        return lines + ["The news search could not be reached this run; it is retried on the next one.", ""]
+        return [*lines, "The news search could not be reached this run; it is retried on the next one.", ""]
     if not suggestions:
-        return lines + ["No headlines naming the company were found for the day before or the day of the move. "
-                        "It may have moved with the sector or the market.", ""]
-    lines += ["Ranked automatically, so check the article before logging anything.", "",
-              "| Score | Published (ET) | Source | Headline |", "|---|---|---|---|"]
+        return [
+            *lines,
+            "No headlines naming the company were found for the day before or the day of the move. "
+            "It may have moved with the sector or the market.",
+            "",
+        ]
+    lines += [
+        "Ranked automatically, so check the article before logging anything.",
+        "",
+        "| Score | Published (ET) | Source | Headline |",
+        "|---|---|---|---|",
+    ]
     for sg in suggestions:
         when = pd.Timestamp(sg.published).tz_convert("America/New_York").strftime("%b %d %H:%M")
         title = sg.title.replace("|", "/")
         lines.append(f"| {sg.score} | {when} | {sg.source} | [{title}]({sg.url}) |")
-    lines += ["", "If the top headline is the cause, this row is ready to paste:", "", "```csv",
-              news.events_row(suggestions[0], move["move_pct"]), "```", ""]
+    lines += [
+        "",
+        "If the top headline is the cause, this row is ready to paste:",
+        "",
+        "```csv",
+        news.events_row(suggestions[0], move["move_pct"]),
+        "```",
+        "",
+    ]
     return lines
 
 
 def move_issue(move: dict, events_path: str, suggestions=NOT_SEARCHED) -> tuple[str, str]:
-    title = f'Unexplained {move["move_pct"]:+.1f}% move in {move["ticker"]} on {move["date"]}'
+    title = f"Unexplained {move['move_pct']:+.1f}% move in {move['ticker']} on {move['date']}"
     news_section = "" if suggestions is NOT_SEARCHED else "\n".join(_suggestion_lines(suggestions, move)) + "\n"
     body = f"""{MOVE_MARKER.format(ticker=move["ticker"], date=move["date"])}
 **{move["ticker"]}** moved **{move["move_pct"]:+.2f}%** on **{move["date"]}** (close {move["close"]}), and nothing in the event log or the SEC filings explains it.
@@ -141,19 +182,23 @@ Set the last column to `True` if it was announced after the close. Once the even
 
 def backlog_issue(ticker: str, moves: pd.DataFrame, events_path: str, suggest=None) -> tuple[str, str]:
     title = f"Backlog: {len(moves)} unexplained big moves in {ticker}"
-    lines = [BACKLOG_MARKER.format(ticker=ticker),
-             f"Older moves of 5% or more in **{ticker}** that nothing in the event log or SEC filings explains. "
-             f"This issue is updated in place each day; logging an event removes its row.", "",
-             "| Date | Move | Sector | Abnormal |" + (" Top headline |" if suggest else ""),
-             "|---|---|---|---|" + ("---|" if suggest else "")]
+    lines = [
+        BACKLOG_MARKER.format(ticker=ticker),
+        f"Older moves of 5% or more in **{ticker}** that nothing in the event log or SEC filings explains. "
+        f"This issue is updated in place each day; logging an event removes its row.",
+        "",
+        "| Date | Move | Sector | Abnormal |" + (" Top headline |" if suggest else ""),
+        "|---|---|---|---|" + ("---|" if suggest else ""),
+    ]
     rows = []
     for m in moves.itertuples():
-        line = f'| {m.date} | {m.move_pct:+.2f}% | {m.sector_move_pct:+.2f}% | {m.abnormal_vs_sector_pct:+.2f}% |'
+        line = f"| {m.date} | {m.move_pct:+.2f}% | {m.sector_move_pct:+.2f}% | {m.abnormal_vs_sector_pct:+.2f}% |"
         row = template_row(m._asdict())
         if suggest:
             found = suggest(m._asdict())
             if found:
                 import news
+
                 line += f" [{found[0].title.replace('|', '/')}]({found[0].url}) ({found[0].source}) |"
                 row = news.events_row(found[0], m.move_pct)
             else:
@@ -170,18 +215,26 @@ def backlog_issue(ticker: str, moves: pd.DataFrame, events_path: str, suggest=No
 
 @dataclass
 class Plan:
-    create: list = field(default_factory=list)   # (title, body)
-    update: list = field(default_factory=list)   # (number, title, body)
-    close: list = field(default_factory=list)    # (number, comment)
+    create: list = field(default_factory=list)  # (title, body)
+    update: list = field(default_factory=list)  # (number, title, body)
+    close: list = field(default_factory=list)  # (number, comment)
 
 
-def plan_issues(ticker: str, moves: pd.DataFrame, existing: list[dict], events_path: str,
-                latest_date: str, recent_sessions: int = 5, suggest=None) -> Plan:
+def plan_issues(
+    ticker: str,
+    moves: pd.DataFrame,
+    existing: list[dict],
+    events_path: str,
+    latest_date: str,
+    recent_sessions: int = 5,
+    suggest=None,
+) -> Plan:
     """Decide which issues to open, edit or close. `existing` is every issue with the label, open or
     closed, as dicts with number, state, title and body. `latest_date` is the last trading day in the
     data; moves in the `recent_sessions` sessions up to it get their own issues. `suggest`, if given,
     maps a move to news suggestions (a list, or None when the search failed) for the issue bodies."""
     from quality import sessions
+
     plan = Plan()
     by_marker = {}
     for issue in existing:
@@ -190,29 +243,30 @@ def plan_issues(ticker: str, moves: pd.DataFrame, existing: list[dict], events_p
             by_marker[(m.group(1), m.group(3))] = issue
 
     unexplained = moves[~moves["explained"]].sort_values("date")
-    window = sessions(pd.Timestamp(latest_date) - pd.Timedelta(days=recent_sessions * 3 + 7),
-                      latest_date)[-recent_sessions:]
+    window = sessions(pd.Timestamp(latest_date) - pd.Timedelta(days=recent_sessions * 3 + 7), latest_date)[
+        -recent_sessions:
+    ]
     recent = unexplained[pd.to_datetime(unexplained["date"]).isin(window)]
     backlog = unexplained[~unexplained["date"].isin(recent["date"])]
     open_moves = {d for (k, d), i in by_marker.items() if k == "move" and i["state"] == "open"}
-    backlog = backlog[~backlog["date"].isin(open_moves)]     # those still have their own issues
+    backlog = backlog[~backlog["date"].isin(open_moves)]  # those still have their own issues
 
     for move in recent.to_dict("records"):
-        if ("move", move["date"]) not in by_marker:          # never reopen one closed by hand
+        if ("move", move["date"]) not in by_marker:  # never reopen one closed by hand
             found = suggest(move) if suggest else NOT_SEARCHED
             plan.create.append(move_issue(move, events_path, found))
 
-    if suggest:   # refresh open move issues (recent or not) with the latest suggestions
+    if suggest:  # refresh open move issues (recent or not) with the latest suggestions
         for move in unexplained.to_dict("records"):
-            issue = by_marker.get(("move", move["date"]))
-            if issue is None or issue["state"] != "open":
+            open_issue = by_marker.get(("move", move["date"]))
+            if open_issue is None or open_issue["state"] != "open":
                 continue
             found = suggest(move)
-            if found is None:                                 # keep what the issue already says
+            if found is None:  # keep what the issue already says
                 continue
             title, body = move_issue(move, events_path, found)
-            if (issue.get("body") or "").strip() != body.strip() or issue["title"] != title:
-                plan.update.append((issue["number"], title, body))
+            if (open_issue.get("body") or "").strip() != body.strip() or open_issue["title"] != title:
+                plan.update.append((open_issue["number"], title, body))
 
     explained_dates = set(moves.loc[moves["explained"], "date"])
     for (kind, date), issue in by_marker.items():
@@ -237,9 +291,15 @@ class GitHub:
 
     def __init__(self, repo: str, token: str):
         import requests
+
         self.s = requests.Session()
-        self.s.headers.update({"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
-                               "X-GitHub-Api-Version": "2022-11-28"})
+        self.s.headers.update(
+            {
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+            }
+        )
         self.base = f"https://api.github.com/repos/{repo}"
 
     def _call(self, method, path, **kw):
@@ -250,13 +310,18 @@ class GitHub:
     def ensure_label(self):
         r = self.s.get(f"{self.base}/labels/{LABEL}", timeout=30)
         if r.status_code == 404:
-            self._call("POST", "/labels", json={"name": LABEL, "color": "FBCA04",
-                                                "description": "Big move with no logged event"})
+            self._call(
+                "POST",
+                "/labels",
+                json={"name": LABEL, "color": "FBCA04", "description": "Big move with no logged event"},
+            )
 
     def issues(self) -> list[dict]:
         out, page = [], 1
         while True:
-            batch = self._call("GET", "/issues", params={"labels": LABEL, "state": "all", "per_page": 100, "page": page})
+            batch = self._call(
+                "GET", "/issues", params={"labels": LABEL, "state": "all", "per_page": 100, "page": page}
+            )
             out += [i for i in batch if "pull_request" not in i]
             if len(batch) < 100:
                 return out
@@ -287,12 +352,14 @@ def apply(plan: Plan, gh: GitHub) -> None:
 def run(cfg) -> tuple[pd.DataFrame, str]:
     """Write the ticker's unexplained_moves.csv; return the moves and the last trading day in the data."""
     import warehouse
+
     closes = warehouse.closes_wide(tickers=[cfg.symbol, cfg.sector])
     since = config.settings()["prices_start"]
     events = warehouse.read("events", "ticker = ?", [cfg.symbol])
     filings = warehouse.read("filings", "ticker = ?", [cfg.symbol])
-    moves = find_unexplained(closes, events, filings, cfg.sector, config.threshold("big_move_pct"),
-                             _setting("window_sessions", 1))
+    moves = find_unexplained(
+        closes, events, filings, cfg.sector, config.threshold("big_move_pct"), _setting("window_sessions", 1)
+    )
     moves = moves[moves["date"] >= since].reset_index(drop=True)
     cfg.ensure_dirs()
     moves.to_csv(cfg.path("unexplained_moves.csv"), index=False)
@@ -319,6 +386,7 @@ def main() -> None:
         existing = gh.issues()
 
     from config import ROOT
+
     for t in [t.upper() for t in (args.tickers or config.tracked())]:
         cfg = config.get(t)
         moves, latest = run(cfg)
@@ -328,6 +396,7 @@ def main() -> None:
         suggest = None
         if not args.no_news:
             import news
+
             searcher = news.Searcher(cfg.path("news_cache"))
             suggest = lambda m, s=searcher, c=cfg: news.suggest(s, c.symbol, c.name, m["date"], m["move_pct"])  # noqa: E731
         plan = plan_issues(t, moves, existing, events_path, latest, _setting("recent_sessions", 5), suggest)
@@ -344,6 +413,7 @@ def main() -> None:
             for number, comment in plan.close:
                 print(f"    would close #{number}: {comment}")
         else:
+            assert gh is not None  # only None in a dry run
             apply(plan, gh)
 
 

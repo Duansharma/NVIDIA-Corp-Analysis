@@ -15,7 +15,7 @@ Usage:
 import argparse
 import html
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -31,14 +31,28 @@ REPO_URL = "https://github.com/Duansharma/NVIDIA-Corp-Analysis"
 # Reference palette: categorical slots in fixed order, light and dark steps (validated with the
 # dataviz skill's validator; the light steps below 3:1 get direct labels and tables as relief)
 PALETTE = {
-    "light": {"surface": "#ffffff", "text": "#191919", "muted": "#666666", "grid": "#e6e6e6", "neutral": "#c9c9c9",
-              "series": ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
-              "up": "#257de0", "down": "#ec4647",
-              "ordinal": ["#84b9f3", "#2370cd", "#0e3d7e"]},
-    "dark": {"surface": "#191919", "text": "#efefef", "muted": "#9c9c9c", "grid": "#333333", "neutral": "#555555",
-             "series": ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"],
-             "up": "#338ced", "down": "#eb6263",
-             "ordinal": ["#1757ac", "#338ced", "#9dc8f7"]},
+    "light": {
+        "surface": "#ffffff",
+        "text": "#191919",
+        "muted": "#666666",
+        "grid": "#e6e6e6",
+        "neutral": "#c9c9c9",
+        "series": ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
+        "up": "#257de0",
+        "down": "#ec4647",
+        "ordinal": ["#84b9f3", "#2370cd", "#0e3d7e"],
+    },
+    "dark": {
+        "surface": "#191919",
+        "text": "#efefef",
+        "muted": "#9c9c9c",
+        "grid": "#333333",
+        "neutral": "#555555",
+        "series": ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"],
+        "up": "#338ced",
+        "down": "#eb6263",
+        "ordinal": ["#1757ac", "#338ced", "#9dc8f7"],
+    },
 }
 REGIME_SLOT = {"calm": 0, "normal": 1, "stressed": 2}
 
@@ -137,17 +151,31 @@ def build_ticker(cfg) -> dict | None:
     last = summary.iloc[-1] if not summary.empty else None
     tiles = [
         {"label": "Last close", "value": f"${close.iloc[-1]:,.2f}", "note": close.index[-1].date().isoformat()},
-        {"label": "From all time high", "value": f"{(full.iloc[-1] / high.iloc[-1] - 1) * 100:+.1f}%",
-         "note": f"high ${high.iloc[-1]:,.2f}"},
+        {
+            "label": "From all time high",
+            "value": f"{(full.iloc[-1] / high.iloc[-1] - 1) * 100:+.1f}%",
+            "note": f"high ${high.iloc[-1]:,.2f}",
+        },
     ]
     if last is not None:
-        tiles.append({"label": f"{last['month']} so far" if not bool(last["complete"]) else last["month"],
-                      "value": f"{last['month_return_pct']:+.1f}%",
-                      "note": f"{last['stock_minus_sector_pct']:+.1f} pts vs {sector}" if pd.notna(last.get("stock_minus_sector_pct")) else ""})
+        tiles.append(
+            {
+                "label": f"{last['month']} so far" if not bool(last["complete"]) else last["month"],
+                "value": f"{last['month_return_pct']:+.1f}%",
+                "note": f"{last['stock_minus_sector_pct']:+.1f} pts vs {sector}"
+                if pd.notna(last.get("stock_minus_sector_pct"))
+                else "",
+            }
+        )
     if not regimes.empty:
         r = regimes.iloc[-1]
-        tiles.append({"label": "Volatility regime", "value": str(r["regime"]),
-                      "note": f"{r['realized_vol_annual_pct']:.0f}% annualized, {r['month']}"})
+        tiles.append(
+            {
+                "label": "Volatility regime",
+                "value": str(r["regime"]),
+                "note": f"{r['realized_vol_annual_pct']:.0f}% annualized, {r['month']}",
+            }
+        )
 
     # ---- price with events
     ev_rows = []
@@ -157,27 +185,60 @@ def build_ticker(cfg) -> dict | None:
             side = "right" if bool(e.get("after_close")) else "left"
             p = dates.searchsorted(pd.Timestamp(e["date"]), side=side)
             if p < len(dates) and dates[p] >= since:
-                ev_rows.append({"date": dates[p].date().isoformat(), "close": float(close.iloc[p]),
-                                "label": str(e["short"]), "detail": str(e["event"])})
+                ev_rows.append(
+                    {
+                        "date": dates[p].date().isoformat(),
+                        "close": float(close.iloc[p]),
+                        "label": str(e["short"]),
+                        "detail": str(e["event"]),
+                    }
+                )
     earn_pts = []
     for _, e in earnings.iterrows():
         d = pd.Timestamp(e["day0"])
         if d >= since and d in close.index:
-            earn_pts.append({"date": d.date().isoformat(), "close": float(close.loc[d]),
-                             "label": f"Earnings ({e['raw_1d_pct']:+.1f}%)"})
+            earn_pts.append(
+                {
+                    "date": d.date().isoformat(),
+                    "close": float(close.loc[d]),
+                    "label": f"Earnings ({e['raw_1d_pct']:+.1f}%)",
+                }
+            )
     price = {
         "traces": [
-            {"type": "scatter", "mode": "lines", "x": _dates(close.index), "y": _list(close.round(2)),
-             "name": f"{sym} close", "meta": {"color": "s0"}, "line": {"width": 2},
-             "hovertemplate": "%{x}<br>$%{y:.2f}<extra></extra>"},
-            {"type": "scatter", "mode": "markers", "x": [e["date"] for e in earn_pts], "y": [e["close"] for e in earn_pts],
-             "name": "Earnings", "text": [e["label"] for e in earn_pts], "meta": {"color": "s1"},
-             "marker": {"size": 9, "symbol": "diamond"}, "hovertemplate": "%{x}<br>%{text}<extra></extra>"},
-            {"type": "scatter", "mode": "markers", "x": [e["date"] for e in ev_rows], "y": [e["close"] for e in ev_rows],
-             "name": "News event (hover for details)", "text": [e["label"] for e in ev_rows],
-             "customdata": [e["detail"] for e in ev_rows], "meta": {"color": "s7"},
-             "marker": {"size": 10, "symbol": "circle"},
-             "hovertemplate": "%{x}<br><b>%{text}</b><br>%{customdata}<extra></extra>"},
+            {
+                "type": "scatter",
+                "mode": "lines",
+                "x": _dates(close.index),
+                "y": _list(close.round(2)),
+                "name": f"{sym} close",
+                "meta": {"color": "s0"},
+                "line": {"width": 2},
+                "hovertemplate": "%{x}<br>$%{y:.2f}<extra></extra>",
+            },
+            {
+                "type": "scatter",
+                "mode": "markers",
+                "x": [e["date"] for e in earn_pts],
+                "y": [e["close"] for e in earn_pts],
+                "name": "Earnings",
+                "text": [e["label"] for e in earn_pts],
+                "meta": {"color": "s1"},
+                "marker": {"size": 9, "symbol": "diamond"},
+                "hovertemplate": "%{x}<br>%{text}<extra></extra>",
+            },
+            {
+                "type": "scatter",
+                "mode": "markers",
+                "x": [e["date"] for e in ev_rows],
+                "y": [e["close"] for e in ev_rows],
+                "name": "News event (hover for details)",
+                "text": [e["label"] for e in ev_rows],
+                "customdata": [e["detail"] for e in ev_rows],
+                "meta": {"color": "s7"},
+                "marker": {"size": 10, "symbol": "circle"},
+                "hovertemplate": "%{x}<br><b>%{text}</b><br>%{customdata}<extra></extra>",
+            },
         ],
         "layout": {"yaxis": {"title": "Close (USD)"}, "hovermode": "closest"},
     }
@@ -186,148 +247,373 @@ def build_ticker(cfg) -> dict | None:
     sig = news["mm_sector_sig_0d"].fillna(False).astype(bool).tolist() if not news.empty else []
     ev_fig = {
         "traces": [
-            {"type": "bar", "x": _list(news["label"]), "y": _list(news["stock_0d_pct"]), "name": f"{sym} on day 0",
-             "meta": {"color": "neutral"}, "hovertemplate": "%{x}<br>Raw move %{y:+.1f}%<extra></extra>"},
-            {"type": "bar", "x": _list(news["label"]), "y": _list(news["mm_sector_car_0d_pct"]),
-             "name": f"Abnormal vs {sector} (market model)",
-             "meta": {"colors": ["s0" if s else "s0faint" for s in sig]},
-             "text": ["significant" if s else "" for s in sig], "textposition": "outside", "showlegend": False,
-             "customdata": _list(news["mm_sector_t_0d"]),
-             "hovertemplate": "%{x}<br>Abnormal %{y:+.1f}%<br>t = %{customdata:.1f}<extra></extra>"},
-            {"type": "scatter", "mode": "markers", "x": [None], "y": [None], "name": f"Abnormal vs {sector}, significant",
-             "meta": {"color": "s0"}, "marker": {"symbol": "square", "size": 12}},
-            {"type": "scatter", "mode": "markers", "x": [None], "y": [None], "name": "not significant",
-             "meta": {"color": "s0faint"}, "marker": {"symbol": "square", "size": 12}},
+            {
+                "type": "bar",
+                "x": _list(news["label"]),
+                "y": _list(news["stock_0d_pct"]),
+                "name": f"{sym} on day 0",
+                "meta": {"color": "neutral"},
+                "hovertemplate": "%{x}<br>Raw move %{y:+.1f}%<extra></extra>",
+            },
+            {
+                "type": "bar",
+                "x": _list(news["label"]),
+                "y": _list(news["mm_sector_car_0d_pct"]),
+                "name": f"Abnormal vs {sector} (market model)",
+                "meta": {"colors": ["s0" if s else "s0faint" for s in sig]},
+                "text": ["significant" if s else "" for s in sig],
+                "textposition": "outside",
+                "showlegend": False,
+                "customdata": _list(news["mm_sector_t_0d"]),
+                "hovertemplate": "%{x}<br>Abnormal %{y:+.1f}%<br>t = %{customdata:.1f}<extra></extra>",
+            },
+            {
+                "type": "scatter",
+                "mode": "markers",
+                "x": [None],
+                "y": [None],
+                "name": f"Abnormal vs {sector}, significant",
+                "meta": {"color": "s0"},
+                "marker": {"symbol": "square", "size": 12},
+            },
+            {
+                "type": "scatter",
+                "mode": "markers",
+                "x": [None],
+                "y": [None],
+                "name": "not significant",
+                "meta": {"color": "s0faint"},
+                "marker": {"symbol": "square", "size": 12},
+            },
         ],
         "layout": {"barmode": "group", "yaxis": {"title": "Day 0 return (%)"}, "hovermode": "closest"},
     }
-    ev_table = _t(news, [("day0", "Day 0", "date"), ("label", "Event", "str"), ("stock_0d_pct", f"{sym}", "pct"),
-                         ("mm_sector_car_0d_pct", f"Abnormal vs {sector}", "pct"), ("mm_sector_t_0d", "t", "num"),
-                         ("mm_sector_sig_0d", "Significant day 0", "sig"), ("mm_sector_car_3d_pct", "Abnormal days 0 to 3", "pct"),
-                         ("mm_sector_sig_3d", "Significant days 0 to 3", "sig")])
+    ev_table = _t(
+        news,
+        [
+            ("day0", "Day 0", "date"),
+            ("label", "Event", "str"),
+            ("stock_0d_pct", f"{sym}", "pct"),
+            ("mm_sector_car_0d_pct", f"Abnormal vs {sector}", "pct"),
+            ("mm_sector_t_0d", "t", "num"),
+            ("mm_sector_sig_0d", "Significant day 0", "sig"),
+            ("mm_sector_car_3d_pct", "Abnormal days 0 to 3", "pct"),
+            ("mm_sector_sig_3d", "Significant days 0 to 3", "sig"),
+        ],
+    )
 
     # ---- comparison (growth of 100, direct labels at line ends)
     growth = c / c.iloc[0] * 100
     comp_traces = []
     for i, t in enumerate(growth.columns):
-        comp_traces.append({"type": "scatter", "mode": "lines", "x": _dates(growth.index), "y": _list(growth[t].round(2)),
-                            "name": t, "meta": {"color": f"s{i}"}, "line": {"width": 2.5 if t == sym else 1.5},
-                            "hovertemplate": f"{t} %{{y:.1f}}<extra></extra>"})
+        comp_traces.append(
+            {
+                "type": "scatter",
+                "mode": "lines",
+                "x": _dates(growth.index),
+                "y": _list(growth[t].round(2)),
+                "name": t,
+                "meta": {"color": f"s{i}"},
+                "line": {"width": 2.5 if t == sym else 1.5},
+                "hovertemplate": f"{t} %{{y:.1f}}<extra></extra>",
+            }
+        )
     ends = growth.iloc[-1]
-    gap = (growth.max().max() - growth.min().min()) * 0.045        # keep labels at least this far apart
-    placed, ys = {}, sorted(ends.items(), key=lambda kv: kv[1])
+    gap = (growth.max().max() - growth.min().min()) * 0.045  # keep labels at least this far apart
+    placed: dict[str, float] = {}
+    ys = sorted(ends.items(), key=lambda kv: kv[1])
     for t, v in ys:
         y = float(v)
         if placed and y - max(placed.values()) < gap:
             y = max(placed.values()) + gap
         placed[t] = y
-    end_labels = [{"x": _dates(growth.index[-1:])[0], "y": placed[t], "text": f"{t} {ends[t]:.0f}",
-                   "xanchor": "left", "yanchor": "middle", "showarrow": False, "font": {"size": 11}}
-                  for t in growth.columns]
-    comp = {"traces": comp_traces, "layout": {"yaxis": {"title": f"Growth of 100 since {since.date().isoformat()}"},
-                                              "hovermode": "x unified", "annotations": end_labels,
-                                              "margin": {"r": 80}}}
+    end_labels = [
+        {
+            "x": _dates(growth.index[-1:])[0],
+            "y": placed[t],
+            "text": f"{t} {ends[t]:.0f}",
+            "xanchor": "left",
+            "yanchor": "middle",
+            "showarrow": False,
+            "font": {"size": 11},
+        }
+        for t in growth.columns
+    ]
+    comp = {
+        "traces": comp_traces,
+        "layout": {
+            "yaxis": {"title": f"Growth of 100 since {since.date().isoformat()}"},
+            "hovermode": "x unified",
+            "annotations": end_labels,
+            "margin": {"r": 80},
+        },
+    }
 
     # ---- monthly stats (last 24 months)
     m = summary.tail(24)
     monthly = {
         "traces": [
-            {"type": "bar", "x": _list(m["month"]), "y": _list(m["month_return_pct"]), "name": sym, "meta": {"color": "s0"},
-             "hovertemplate": f"%{{x}}<br>{sym} %{{y:+.1f}}%<extra></extra>"},
-            {"type": "bar", "x": _list(m["month"]), "y": _list(m["sector_return_pct"]), "name": f"{sector} (sector)",
-             "meta": {"color": "s1"}, "hovertemplate": f"%{{x}}<br>{sector} %{{y:+.1f}}%<extra></extra>"},
+            {
+                "type": "bar",
+                "x": _list(m["month"]),
+                "y": _list(m["month_return_pct"]),
+                "name": sym,
+                "meta": {"color": "s0"},
+                "hovertemplate": f"%{{x}}<br>{sym} %{{y:+.1f}}%<extra></extra>",
+            },
+            {
+                "type": "bar",
+                "x": _list(m["month"]),
+                "y": _list(m["sector_return_pct"]),
+                "name": f"{sector} (sector)",
+                "meta": {"color": "s1"},
+                "hovertemplate": f"%{{x}}<br>{sector} %{{y:+.1f}}%<extra></extra>",
+            },
         ],
         "layout": {"barmode": "group", "yaxis": {"title": "Monthly return (%)"}, "hovermode": "x unified"},
     }
-    monthly_table = _t(m.iloc[::-1].head(12), [
-        ("month", "Month", "str"), ("month_return_pct", "Return", "pct"), ("stock_minus_sector_pct", f"vs {sector}", "pct"),
-        ("stock_minus_market_pct", f"vs {market}", "pct"), ("max_drawdown_pct", "Max drawdown", "pct"),
-        ("realized_vol_annual_pct", "Volatility", "vol"), ("vol_regime", "Regime", "str"),
-        ("big_move_days", "5%+ days", "int"), ("beta_vs_market", f"Beta vs {market}", "num")])
+    monthly_table = _t(
+        m.iloc[::-1].head(12),
+        [
+            ("month", "Month", "str"),
+            ("month_return_pct", "Return", "pct"),
+            ("stock_minus_sector_pct", f"vs {sector}", "pct"),
+            ("stock_minus_market_pct", f"vs {market}", "pct"),
+            ("max_drawdown_pct", "Max drawdown", "pct"),
+            ("realized_vol_annual_pct", "Volatility", "vol"),
+            ("vol_regime", "Regime", "str"),
+            ("big_move_days", "5%+ days", "int"),
+            ("beta_vs_market", f"Beta vs {market}", "num"),
+        ],
+    )
 
     # ---- regimes
     reg_fig = {
-        "traces": [{"type": "bar", "x": _list(regimes["month"]), "y": _list(regimes["realized_vol_annual_pct"]),
-                    "name": "Realized volatility", "text": _list(regimes["regime"]), "showlegend": False,
-                    "meta": {"colors": [f"o{REGIME_SLOT.get(r, 1)}" for r in regimes["regime"]]},
-                    "hovertemplate": "%{x}<br>%{y:.0f}% annualized<br>%{text}<extra></extra>"}]
-        + [{"type": "scatter", "mode": "markers", "x": [None], "y": [None], "name": name, "meta": {"color": f"o{slot}"},
-            "marker": {"symbol": "square", "size": 12}} for name, slot in REGIME_SLOT.items()],
+        "traces": [
+            {
+                "type": "bar",
+                "x": _list(regimes["month"]),
+                "y": _list(regimes["realized_vol_annual_pct"]),
+                "name": "Realized volatility",
+                "text": _list(regimes["regime"]),
+                "showlegend": False,
+                "meta": {"colors": [f"o{REGIME_SLOT.get(r, 1)}" for r in regimes["regime"]]},
+                "hovertemplate": "%{x}<br>%{y:.0f}% annualized<br>%{text}<extra></extra>",
+            }
+        ]
+        + [
+            {
+                "type": "scatter",
+                "mode": "markers",
+                "x": [None],
+                "y": [None],
+                "name": name,
+                "meta": {"color": f"o{slot}"},
+                "marker": {"symbol": "square", "size": 12},
+            }
+            for name, slot in REGIME_SLOT.items()
+        ],
         "layout": {"yaxis": {"title": "Realized volatility (%, annualized)"}, "hovermode": "closest", "bargap": 0.15},
     }
     reg_summary = _csv(cfg.path("regime_summary.csv"))
-    reg_table = _t(reg_summary, [("regime", "Regime", "str"), ("months", "Months", "int"), ("avg_vol_pct", "Avg volatility", "vol"),
-                                 ("avg_next_1m_return_pct", "Next month, avg", "pct"),
-                                 ("next_1m_positive_pct", "Next month up (%)", "int"),
-                                 ("avg_next_3m_return_pct", "Next 3 months, avg", "pct")]) if not reg_summary.empty else None
+    reg_table = (
+        _t(
+            reg_summary,
+            [
+                ("regime", "Regime", "str"),
+                ("months", "Months", "int"),
+                ("avg_vol_pct", "Avg volatility", "vol"),
+                ("avg_next_1m_return_pct", "Next month, avg", "pct"),
+                ("next_1m_positive_pct", "Next month up (%)", "int"),
+                ("avg_next_3m_return_pct", "Next 3 months, avg", "pct"),
+            ],
+        )
+        if not reg_summary.empty
+        else None
+    )
 
     # ---- drawdowns
     under = (full / full.cummax() - 1) * 100
     dd_fig = {
-        "traces": [{"type": "scatter", "mode": "lines", "x": _dates(under.index), "y": _list(under.round(2)),
-                    "name": "Below previous high", "fill": "tozeroy", "meta": {"color": "down"}, "line": {"width": 1.5},
-                    "hovertemplate": "%{x}<br>%{y:.1f}% below the high<extra></extra>"}],
+        "traces": [
+            {
+                "type": "scatter",
+                "mode": "lines",
+                "x": _dates(under.index),
+                "y": _list(under.round(2)),
+                "name": "Below previous high",
+                "fill": "tozeroy",
+                "meta": {"color": "down"},
+                "line": {"width": 1.5},
+                "hovertemplate": "%{x}<br>%{y:.1f}% below the high<extra></extra>",
+            }
+        ],
         "layout": {"yaxis": {"title": "Below previous high (%)"}, "hovermode": "x unified"},
     }
-    dd_table = _t(dd.sort_values("depth_pct").head(8), [
-        ("peak_date", "Peak", "date"), ("trough_date", "Trough", "date"), ("depth_pct", "Depth", "pct"),
-        ("days_to_trough", "Days to trough", "int"), ("days_to_recover", "Days to recover", "int"), ("status", "Status", "str")])
+    dd_table = _t(
+        dd.sort_values("depth_pct").head(8),
+        [
+            ("peak_date", "Peak", "date"),
+            ("trough_date", "Trough", "date"),
+            ("depth_pct", "Depth", "pct"),
+            ("days_to_trough", "Days to trough", "int"),
+            ("days_to_recover", "Days to recover", "int"),
+            ("status", "Status", "str"),
+        ],
+    )
 
     # ---- earnings
     e_sig = earnings["mm_sig_1d"].fillna(False).astype(bool).tolist() if not earnings.empty else []
     earn_fig = {
         "traces": [
-            {"type": "bar", "x": _list(pd.to_datetime(earnings["day0"]).dt.strftime("%b %Y")), "y": _list(earnings["raw_1d_pct"]), "name": "Next session",
-             "meta": {"color": "neutral"}, "hovertemplate": "%{x}<br>%{y:+.1f}%<extra></extra>"},
-            {"type": "bar", "x": _list(pd.to_datetime(earnings["day0"]).dt.strftime("%b %Y")), "y": _list(earnings["mm_car_1d_pct"]),
-             "name": f"Abnormal vs {sector}", "meta": {"colors": ["s0" if s else "s0faint" for s in e_sig]},
-             "customdata": _list(earnings["mm_t_1d"]), "showlegend": False,
-             "hovertemplate": "%{x}<br>Abnormal %{y:+.1f}%<br>t = %{customdata:.1f}<extra></extra>"},
-            {"type": "scatter", "mode": "markers", "x": [None], "y": [None], "name": f"Abnormal vs {sector}, significant",
-             "meta": {"color": "s0"}, "marker": {"symbol": "square", "size": 12}},
-            {"type": "scatter", "mode": "markers", "x": [None], "y": [None], "name": "not significant",
-             "meta": {"color": "s0faint"}, "marker": {"symbol": "square", "size": 12}},
+            {
+                "type": "bar",
+                "x": _list(pd.to_datetime(earnings["day0"]).dt.strftime("%b %Y")),
+                "y": _list(earnings["raw_1d_pct"]),
+                "name": "Next session",
+                "meta": {"color": "neutral"},
+                "hovertemplate": "%{x}<br>%{y:+.1f}%<extra></extra>",
+            },
+            {
+                "type": "bar",
+                "x": _list(pd.to_datetime(earnings["day0"]).dt.strftime("%b %Y")),
+                "y": _list(earnings["mm_car_1d_pct"]),
+                "name": f"Abnormal vs {sector}",
+                "meta": {"colors": ["s0" if s else "s0faint" for s in e_sig]},
+                "customdata": _list(earnings["mm_t_1d"]),
+                "showlegend": False,
+                "hovertemplate": "%{x}<br>Abnormal %{y:+.1f}%<br>t = %{customdata:.1f}<extra></extra>",
+            },
+            {
+                "type": "scatter",
+                "mode": "markers",
+                "x": [None],
+                "y": [None],
+                "name": f"Abnormal vs {sector}, significant",
+                "meta": {"color": "s0"},
+                "marker": {"symbol": "square", "size": 12},
+            },
+            {
+                "type": "scatter",
+                "mode": "markers",
+                "x": [None],
+                "y": [None],
+                "name": "not significant",
+                "meta": {"color": "s0faint"},
+                "marker": {"symbol": "square", "size": 12},
+            },
         ],
-        "layout": {"barmode": "group", "yaxis": {"title": "Return (%)"}, "hovermode": "closest",
-                   "xaxis": {"type": "category", "tickangle": -60, "tickfont": {"size": 10}},
-                   "margin": {"b": 80}},
+        "layout": {
+            "barmode": "group",
+            "yaxis": {"title": "Return (%)"},
+            "hovermode": "closest",
+            "xaxis": {"type": "category", "tickangle": -60, "tickfont": {"size": 10}},
+            "margin": {"b": 80},
+        },
     }
     earn_summary = _csv(cfg.path("earnings_summary.csv"))
-    earn_table = _t(earn_summary, [("group", "Releases", "str"), ("releases", "Count", "int"), ("avg_move_pct", "Avg move", "pct"),
-                                   ("avg_abs_move_pct", "Avg size", "abs"), ("up_pct", "Up (%)", "int"),
-                                   ("significant_1d", "Significant", "int")]) if not earn_summary.empty else None
+    earn_table = (
+        _t(
+            earn_summary,
+            [
+                ("group", "Releases", "str"),
+                ("releases", "Count", "int"),
+                ("avg_move_pct", "Avg move", "pct"),
+                ("avg_abs_move_pct", "Avg size", "abs"),
+                ("up_pct", "Up (%)", "int"),
+                ("significant_1d", "Significant", "int"),
+            ],
+        )
+        if not earn_summary.empty
+        else None
+    )
 
-    return {"symbol": sym, "name": cfg.name, "sector": sector, "market": market, "tiles": tiles,
-            "figures": {"price": price, "events": ev_fig, "comparison": comp, "monthly": monthly, "regimes": reg_fig,
-                        "drawdowns": dd_fig, "earnings": earn_fig},
-            "tables": {"events": ev_table, "monthly": monthly_table, "regimes": reg_table, "drawdowns": dd_table,
-                       "earnings": earn_table}}
+    return {
+        "symbol": sym,
+        "name": cfg.name,
+        "sector": sector,
+        "market": market,
+        "tiles": tiles,
+        "figures": {
+            "price": price,
+            "events": ev_fig,
+            "comparison": comp,
+            "monthly": monthly,
+            "regimes": reg_fig,
+            "drawdowns": dd_fig,
+            "earnings": earn_fig,
+        },
+        "tables": {
+            "events": ev_table,
+            "monthly": monthly_table,
+            "regimes": reg_table,
+            "drawdowns": dd_table,
+            "earnings": earn_table,
+        },
+    }
 
 
 SECTIONS = [
-    ("price", "Price and events", "Daily close with news events and earnings marked. Hover a marker for what happened.", None),
-    ("events", "How much of each move was company specific",
-     "Raw day 0 move next to the abnormal return from the market model (the move beyond what the sector predicts). "
-     "Solid bars are significant at 5%; faded bars are not.", "events"),
-    ("comparison", "Against the sector, the market and peers", "Growth of 100 for each ticker since the start of the data.", None),
-    ("monthly", "Monthly stats", "Monthly return for the stock and its sector. The table has the last 12 months.", "monthly"),
-    ("regimes", "Volatility regimes",
-     "Each month's realized volatility, labeled calm, normal or stressed against all months since 2018. "
-     "The table shows what followed each regime.", "regimes"),
-    ("drawdowns", "Drawdowns", "How far the stock was below its previous high on each day. The table lists the deepest falls.", "drawdowns"),
-    ("earnings", "Earnings reactions",
-     "Every quarterly earnings release: the next session's move and the abnormal move vs the sector. "
-     "Solid bars are significant at 5%.", "earnings"),
+    (
+        "price",
+        "Price and events",
+        "Daily close with news events and earnings marked. Hover a marker for what happened.",
+        None,
+    ),
+    (
+        "events",
+        "How much of each move was company specific",
+        "Raw day 0 move next to the abnormal return from the market model (the move beyond what the sector predicts). "
+        "Solid bars are significant at 5%; faded bars are not.",
+        "events",
+    ),
+    (
+        "comparison",
+        "Against the sector, the market and peers",
+        "Growth of 100 for each ticker since the start of the data.",
+        None,
+    ),
+    (
+        "monthly",
+        "Monthly stats",
+        "Monthly return for the stock and its sector. The table has the last 12 months.",
+        "monthly",
+    ),
+    (
+        "regimes",
+        "Volatility regimes",
+        "Each month's realized volatility, labeled calm, normal or stressed against all months since 2018. "
+        "The table shows what followed each regime.",
+        "regimes",
+    ),
+    (
+        "drawdowns",
+        "Drawdowns",
+        "How far the stock was below its previous high on each day. The table lists the deepest falls.",
+        "drawdowns",
+    ),
+    (
+        "earnings",
+        "Earnings reactions",
+        "Every quarterly earnings release: the next session's move and the abnormal move vs the sector. "
+        "Solid bars are significant at 5%.",
+        "earnings",
+    ),
 ]
 
 
 def render(payloads: list[dict], generated: str) -> str:
     from plotly.offline import get_plotlyjs
+
     sections = "\n".join(
         f'<section id="{key}"><h2>{title}</h2><p class="note">{note}</p><div class="chart" id="chart-{key}"></div>'
-        + (f'<div class="table-wrap" id="table-{tkey}"></div>' if tkey else "") + "</section>"
-        for key, title, note, tkey in SECTIONS)
-    options = "".join(f'<option value="{p["symbol"]}">{p["symbol"]} ({html.escape(p["name"])})</option>' for p in payloads)
+        + (f'<div class="table-wrap" id="table-{tkey}"></div>' if tkey else "")
+        + "</section>"
+        for key, title, note, tkey in SECTIONS
+    )
+    options = "".join(
+        f'<option value="{p["symbol"]}">{p["symbol"]} ({html.escape(p["name"])})</option>' for p in payloads
+    )
     data = json.dumps({p["symbol"]: p for p in payloads}, separators=(",", ":"), default=_clean)
     palette = json.dumps(PALETTE)
     return f"""<!DOCTYPE html>
@@ -465,7 +751,7 @@ def build(out_dir: Path = SITE) -> Path:
     payloads = [p for p in (build_ticker(config.get(t)) for t in tickers) if p]
     if not payloads:
         raise SystemExit("No ticker has data in the warehouse yet")
-    generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    generated = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / "index.html"
     out.write_text(render(payloads, generated))

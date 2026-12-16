@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from event_study import event_study, market_model  # noqa: E402
+from event_study import event_study, market_model
 
 ALPHA, BETA, NOISE = 0.0005, 1.8, 0.005
 ARGS = dict(estimation_days=120, gap_days=10, min_obs=60, alpha=0.05)
@@ -21,7 +21,7 @@ def simulate(n=400, seed=1, jumps=None):
     stock = ALPHA + BETA * bench + rng.normal(0, NOISE, n)
     for pos, size in (jumps or {}).items():
         stock[pos] += size
-    stock[0] = bench[0] = np.nan          # pct_change leaves the first return empty
+    stock[0] = bench[0] = np.nan  # pct_change leaves the first return empty
     return stock, bench
 
 
@@ -55,7 +55,7 @@ def test_t_statistic_is_correctly_sized():
 
 
 def test_another_event_in_the_estimation_window_is_left_out():
-    stock, bench = simulate(jumps={300: 0.10, 220: 0.30})     # a 30% shock 80 days earlier
+    stock, bench = simulate(jumps={300: 0.10, 220: 0.30})  # a 30% shock 80 days earlier
     dirty = market_model(stock, bench, 300, set(), **ARGS)
     clean = market_model(stock, bench, 300, set(range(219, 224)), **ARGS)
     assert clean["n"] == 115
@@ -66,7 +66,7 @@ def test_another_event_in_the_estimation_window_is_left_out():
 
 def test_too_little_history_gives_no_model():
     stock, bench = simulate(jumps={100: 0.10})
-    fit = market_model(stock, bench, 100, set(), **ARGS)        # needs 130 sessions before day 0
+    fit = market_model(stock, bench, 100, set(), **ARGS)  # needs 130 sessions before day 0
     assert fit["n"] == 0 and np.isnan(fit["beta"]) and not fit["sig_0d"]
 
 
@@ -84,19 +84,23 @@ def test_event_study_adds_market_model_columns_and_skips_overlap():
     spy_r = 0.5 * smh_r + rng.normal(0, 0.004, len(days))
     stock_r = ALPHA + BETA * smh_r + rng.normal(0, NOISE, len(days))
     stock_r[300] += 0.10
-    stock_r[230] += 0.25                                   # an earlier logged event, inside the window
-    closes = pd.DataFrame({"NVDA": 100 * np.cumprod(1 + stock_r), "SMH": 100 * np.cumprod(1 + smh_r),
-                           "SPY": 100 * np.cumprod(1 + spy_r)}, index=days)
-    events = pd.DataFrame([
-        {"date": days[300], "label": "Jump", "detail": "", "kind": "news", "source": "", "after_close": False},
-        {"date": days[230], "label": "Earlier", "detail": "", "kind": "news", "source": "", "after_close": False},
-        {"date": days[150], "label": "Quiet", "detail": "", "kind": "news", "source": "", "after_close": False},
-    ])
+    stock_r[230] += 0.25  # an earlier logged event, inside the window
+    closes = pd.DataFrame(
+        {"NVDA": 100 * np.cumprod(1 + stock_r), "SMH": 100 * np.cumprod(1 + smh_r), "SPY": 100 * np.cumprod(1 + spy_r)},
+        index=days,
+    )
+    events = pd.DataFrame(
+        [
+            {"date": days[300], "label": "Jump", "detail": "", "kind": "news", "source": "", "after_close": False},
+            {"date": days[230], "label": "Earlier", "detail": "", "kind": "news", "source": "", "after_close": False},
+            {"date": days[150], "label": "Quiet", "detail": "", "kind": "news", "source": "", "after_close": False},
+        ]
+    )
     study = event_study(closes, events, benches=["SMH"], sector="SMH", market="SPY").set_index("label")
     jump = study.loc["Jump"]
     assert jump["mm_sector_beta"] == pytest.approx(BETA, abs=0.15)
-    assert jump["mm_sector_n"] == 115                      # the earlier event's days were left out
+    assert jump["mm_sector_n"] == 115  # the earlier event's days were left out
     assert jump["mm_sector_car_0d_pct"] == pytest.approx(10.0, abs=1.5) and jump["mm_sector_sig_0d"]
     assert jump["mm_market_sig_0d"]
-    assert "abn_vs_SMH_0d_pct" in study.columns            # the simple columns are still there
+    assert "abn_vs_SMH_0d_pct" in study.columns  # the simple columns are still there
     assert not study.loc["Quiet", "mm_sector_sig_0d"]

@@ -27,7 +27,7 @@ Exit code 1 when any error is found.
 import argparse
 import json
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
 
@@ -36,7 +36,7 @@ import pandas as pd
 
 import config
 
-REPORT_JSON = config.get().path("quality_report.json")   # default ticker; main() uses the ticker's own
+REPORT_JSON = config.get().path("quality_report.json")  # default ticker; main() uses the ticker's own
 REPORT_MD = config.get().path("quality_report.md")
 
 # Thresholds come from config.yaml (thresholds.quality)
@@ -62,6 +62,7 @@ class Issue:
 @lru_cache(maxsize=1)
 def _calendar():
     import exchange_calendars as xc
+
     return xc.get_calendar("XNYS")
 
 
@@ -76,11 +77,11 @@ def sessions(start, end) -> pd.DatetimeIndex:
 def last_completed_session(now: datetime | None = None) -> pd.Timestamp:
     """The most recent session whose close has passed."""
     cal = _calendar()
-    now = pd.Timestamp(now or datetime.now(timezone.utc))
-    now = now.tz_localize("UTC") if now.tzinfo is None else now.tz_convert("UTC")
-    today_ny = now.tz_convert("America/New_York").tz_localize(None).normalize()
+    ts = pd.Timestamp(now or datetime.now(UTC))
+    ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
+    today_ny = ts.tz_convert("America/New_York").tz_localize(None).normalize()
     session = cal.date_to_session(min(today_ny, cal.last_session), direction="previous")
-    if cal.session_close(session) > now:
+    if cal.session_close(session) > ts:
         session = cal.previous_session(session)
     return pd.Timestamp(session).tz_localize(None) if pd.Timestamp(session).tzinfo else pd.Timestamp(session)
 
@@ -101,10 +102,16 @@ def _date(d) -> str:
     return pd.Timestamp(d).date().isoformat()
 
 
-def check_series(close: pd.Series, ticker: str, ohlc: pd.DataFrame | None = None,
-                 sector: pd.Series | None = None, event_dates: set | None = None,
-                 now: datetime | None = None, check_stale_feed: bool = True,
-                 strict_outliers: bool = True) -> list[Issue]:
+def check_series(
+    close: pd.Series,
+    ticker: str,
+    ohlc: pd.DataFrame | None = None,
+    sector: pd.Series | None = None,
+    event_dates: set | None = None,
+    now: datetime | None = None,
+    check_stale_feed: bool = True,
+    strict_outliers: bool = True,
+) -> list[Issue]:
     """Run every single ticker check on a daily close series (index = dates).
     strict_outliers: an unexplained outlier is an error (for the stock, which has an event log);
     otherwise it is a warning (benchmarks and peers, which don't)."""
@@ -117,7 +124,7 @@ def check_series(close: pd.Series, ticker: str, ohlc: pd.DataFrame | None = None
     close.index = pd.DatetimeIndex(pd.to_datetime(close.index))
     close = close.sort_index()
     if close.empty:
-        return issues + [Issue("bad_bar", "error", ticker, "", "no rows")]
+        return [*issues, Issue("bad_bar", "error", ticker, "", "no rows")]
 
     expected = sessions(close.index[0], close.index[-1])
     for d in expected.difference(close.index):
@@ -135,8 +142,15 @@ def check_series(close: pd.Series, ticker: str, ohlc: pd.DataFrame | None = None
         lo_bad = o["low"] > o[["open", "close"]].min(axis=1) + 1e-6
         hi_bad = o["high"] < o[["open", "close"]].max(axis=1) - 1e-6
         for d in o.index[lo_bad | hi_bad]:
-            issues.append(Issue("bad_bar", "error", ticker, _date(d),
-                                f"high {o.at[d, 'high']} / low {o.at[d, 'low']} outside open {o.at[d, 'open']} / close {o.at[d, 'close']}"))
+            issues.append(
+                Issue(
+                    "bad_bar",
+                    "error",
+                    ticker,
+                    _date(d),
+                    f"high {o.at[d, 'high']} / low {o.at[d, 'low']} outside open {o.at[d, 'open']} / close {o.at[d, 'close']}",
+                )
+            )
 
     valid = close[~bad]
     same = valid.diff().eq(0)
@@ -145,35 +159,73 @@ def check_series(close: pd.Series, ticker: str, ohlc: pd.DataFrame | None = None
     for rid, length in runs.items():
         if length + 1 >= STALE_RUN:
             first = valid.index[run_id == rid][0]
-            issues.append(Issue("stale_close", "error", ticker, _date(first),
-                                f"close stuck at {valid[first]} for {int(length) + 1} sessions"))
+            issues.append(
+                Issue(
+                    "stale_close",
+                    "error",
+                    ticker,
+                    _date(first),
+                    f"close stuck at {valid[first]} for {int(length) + 1} sessions",
+                )
+            )
 
     last_done = last_completed_session(now)
     for d in close.index[close.index > last_done]:
-        issues.append(Issue("unfinished_session", "error", ticker, _date(d),
-                            f"session hasn't closed yet (last completed session is {_date(last_done)}); "
-                            "the close is a live price"))
+        issues.append(
+            Issue(
+                "unfinished_session",
+                "error",
+                ticker,
+                _date(d),
+                f"session hasn't closed yet (last completed session is {_date(last_done)}); the close is a live price",
+            )
+        )
     if check_stale_feed:
         behind = len(sessions(close.index[-1], last_done)) - 1
         if behind > STALE_SESSIONS:
-            issues.append(Issue("stale_feed", "error", ticker, _date(close.index[-1]),
-                                f"latest row is {behind} sessions behind {_date(last_done)}"))
+            issues.append(
+                Issue(
+                    "stale_feed",
+                    "error",
+                    ticker,
+                    _date(close.index[-1]),
+                    f"latest row is {behind} sessions behind {_date(last_done)}",
+                )
+            )
 
     ret = valid.pct_change().dropna()
-    ratio = (1 + ret)
+    ratio = 1 + ret
     for d, r in ratio.items():
         for s in SPLIT_RATIOS:
             if abs(r / s - 1) < SPLIT_TOLERANCE:
-                issues.append(Issue("possible_split", "error", ticker, _date(d),
-                                    f"close changed by a factor of {r:.3f}, close to a {s:g} split; prices may be unadjusted"))
+                issues.append(
+                    Issue(
+                        "possible_split",
+                        "error",
+                        ticker,
+                        _date(d),
+                        f"close changed by a factor of {r:.3f}, close to a {s:g} split; prices may be unadjusted",
+                    )
+                )
                 break
 
     for i in range(1, len(ret)):
         a, b = ret.iloc[i - 1], ret.iloc[i]
-        if abs(a) >= SPIKE_MOVE and abs(b) >= SPIKE_MOVE * 0.8 and np.sign(a) != np.sign(b) \
-                and abs((1 + a) * (1 + b) - 1) < 0.05:
-            issues.append(Issue("spike_reversal", "error", ticker, _date(ret.index[i - 1]),
-                                f"{a:+.1%} then {b:+.1%} the next day, likely a bad print"))
+        if (
+            abs(a) >= SPIKE_MOVE
+            and abs(b) >= SPIKE_MOVE * 0.8
+            and np.sign(a) != np.sign(b)
+            and abs((1 + a) * (1 + b) - 1) < 0.05
+        ):
+            issues.append(
+                Issue(
+                    "spike_reversal",
+                    "error",
+                    ticker,
+                    _date(ret.index[i - 1]),
+                    f"{a:+.1%} then {b:+.1%} the next day, likely a bad print",
+                )
+            )
 
     # Robust spread from the previous 60 sessions (at least 20): median and median absolute deviation
     # of the same window, so the check works once 20 sessions exist
@@ -188,12 +240,20 @@ def check_series(close: pd.Series, ticker: str, ohlc: pd.DataFrame | None = None
         sector_explains = pd.notna(sector_move) and abs(sector_move) > abs(ret[d]) / 3
         if near_event or sector_explains:
             reason = "event on record" if near_event else f"sector moved {sector_move:+.1%}"
-            issues.append(Issue("outlier_move", "warning", ticker, _date(d),
-                                f"{ret[d]:+.1%} (z {z[d]:.0f}), explained: {reason}"))
+            issues.append(
+                Issue("outlier_move", "warning", ticker, _date(d), f"{ret[d]:+.1%} (z {z[d]:.0f}), explained: {reason}")
+            )
         else:
-            issues.append(Issue("outlier_move", "error" if strict_outliers else "warning", ticker, _date(d),
-                                f"{ret[d]:+.1%} (z {z[d]:.0f}) with no event on record and no sector move; "
-                                "add it to the ticker's events file (config.yaml) if it is real"))
+            issues.append(
+                Issue(
+                    "outlier_move",
+                    "error" if strict_outliers else "warning",
+                    ticker,
+                    _date(d),
+                    f"{ret[d]:+.1%} (z {z[d]:.0f}) with no event on record and no sector move; "
+                    "add it to the ticker's events file (config.yaml) if it is real",
+                )
+            )
     return issues
 
 
@@ -208,14 +268,27 @@ def check_sources(prices: pd.DataFrame, closes: pd.DataFrame, ticker: str) -> li
     both = pd.concat([a, b], axis=1, keys=["prices", "closes"], sort=True).dropna()
     # Adjusted prices are rescaled when a dividend goes ex; compare day to day changes, not levels
     gap = (both["prices"].pct_change() - both["closes"].pct_change()).abs()
-    return [Issue("source_mismatch", "error", ticker, _date(d),
-                  f"daily return differs by {gap[d]:.2%} between prices and market_closes")
-            for d in gap.index[gap > SOURCE_TOLERANCE]]
+    return [
+        Issue(
+            "source_mismatch",
+            "error",
+            ticker,
+            _date(d),
+            f"daily return differs by {gap[d]:.2%} between prices and market_closes",
+        )
+        for d in gap.index[gap > SOURCE_TOLERANCE]
+    ]
 
 
-def run_checks(prices: pd.DataFrame, closes: pd.DataFrame, events: pd.DataFrame | None = None,
-               stock: str | None = None, sector: str | None = None, now: datetime | None = None,
-               check_stale_feed: bool = True) -> list[Issue]:
+def run_checks(
+    prices: pd.DataFrame,
+    closes: pd.DataFrame,
+    events: pd.DataFrame | None = None,
+    stock: str | None = None,
+    sector: str | None = None,
+    now: datetime | None = None,
+    check_stale_feed: bool = True,
+) -> list[Issue]:
     """stock defaults to the first column of closes; sector to the stock's sector in config.yaml."""
     stock = stock or (closes.columns[0] if not closes.empty else config.get().symbol)
     if sector is None:
@@ -226,36 +299,60 @@ def run_checks(prices: pd.DataFrame, closes: pd.DataFrame, events: pd.DataFrame 
     if not prices.empty:
         ohlc_cols = ["open", "high", "low", "close"]
         ohlc = prices[ohlc_cols] if all(c in prices for c in ohlc_cols) else None
-        issues += check_series(prices["close"], stock, ohlc=ohlc,
-                               sector=closes.get(sector) if not closes.empty else None,
-                               event_dates=event_dates, now=now, check_stale_feed=check_stale_feed)
+        issues += check_series(
+            prices["close"],
+            stock,
+            ohlc=ohlc,
+            sector=closes.get(sector) if not closes.empty else None,
+            event_dates=event_dates,
+            now=now,
+            check_stale_feed=check_stale_feed,
+        )
     for t in closes.columns:
-        issues += check_series(closes[t].dropna(), f"{t} (market_closes)",
-                               sector=closes[sector] if t != sector and sector in closes else None,
-                               event_dates=event_dates if t == stock else set(),
-                               now=now, check_stale_feed=check_stale_feed, strict_outliers=(t == stock))
+        issues += check_series(
+            closes[t].dropna(),
+            f"{t} (market_closes)",
+            sector=closes[sector] if t != sector and sector in closes else None,
+            event_dates=event_dates if t == stock else set(),
+            now=now,
+            check_stale_feed=check_stale_feed,
+            strict_outliers=(t == stock),
+        )
     issues += check_sources(prices, closes, stock)
     return issues
 
 
-def write_report(issues: list[Issue], json_path: Path = REPORT_JSON, md_path: Path = REPORT_MD,
-                 tables: dict | None = None) -> dict:
+def write_report(
+    issues: list[Issue], json_path: Path = REPORT_JSON, md_path: Path = REPORT_MD, tables: dict | None = None
+) -> dict:
     errors = [i for i in issues if i.severity == "error"]
     warnings = [i for i in issues if i.severity == "warning"]
-    report = {"status": "fail" if errors else "pass", "errors": len(errors), "warnings": len(warnings),
-              "tables": tables or {}, "issues": [asdict(i) for i in issues]}
+    status = "fail" if errors else "pass"
+    report = {
+        "status": status,
+        "errors": len(errors),
+        "warnings": len(warnings),
+        "tables": tables or {},
+        "issues": [asdict(i) for i in issues],
+    }
     json_path.write_text(json.dumps(report, indent=2) + "\n")
 
-    lines = ["# Data quality report", "",
-             f"**Status: {report['status'].upper()}** ({len(errors)} errors, {len(warnings)} warnings)", ""]
+    lines = [
+        "# Data quality report",
+        "",
+        f"**Status: {status.upper()}** ({len(errors)} errors, {len(warnings)} warnings)",
+        "",
+    ]
     if tables:
         lines += ["| Table | Rows | First | Last |", "|---|---|---|---|"]
         lines += [f"| {t} | {v['rows']} | {v['first']} | {v['last']} |" for t, v in tables.items()]
         lines.append("")
     if issues:
         lines += ["| Severity | Check | Ticker | Date | Detail |", "|---|---|---|---|---|"]
-        lines += [f"| {i.severity} | {i.check} | {i.ticker} | {i.date} | {i.detail} |"
-                  for i in sorted(issues, key=lambda i: (i.severity != "error", i.check, i.date))]
+        lines += [
+            f"| {i.severity} | {i.check} | {i.ticker} | {i.date} | {i.detail} |"
+            for i in sorted(issues, key=lambda i: (i.severity != "error", i.check, i.date))
+        ]
     else:
         lines.append("All checks passed.")
     md_path.write_text("\n".join(lines) + "\n")
@@ -274,12 +371,13 @@ def with_earnings(events: pd.DataFrame, filings: pd.DataFrame) -> pd.DataFrame:
 
 def run(cfg, check_stale_feed: bool = True) -> dict:
     import warehouse
+
     prices = warehouse.prices_wide(cfg.symbol)
     closes = warehouse.closes_wide(tickers=cfg.market_tickers)
-    events = with_earnings(warehouse.read("events", "ticker = ?", [cfg.symbol]),
-                           warehouse.read("filings", "ticker = ?", [cfg.symbol]))
-    issues = run_checks(prices, closes, events, stock=cfg.symbol, sector=cfg.sector,
-                        check_stale_feed=check_stale_feed)
+    events = with_earnings(
+        warehouse.read("events", "ticker = ?", [cfg.symbol]), warehouse.read("filings", "ticker = ?", [cfg.symbol])
+    )
+    issues = run_checks(prices, closes, events, stock=cfg.symbol, sector=cfg.sector, check_stale_feed=check_stale_feed)
     tables = {}
     for name, df in [("prices", prices), ("market_closes", closes)]:
         if not df.empty:

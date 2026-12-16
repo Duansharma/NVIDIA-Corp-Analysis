@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from run_month import month_range, parse_month, run_month, upsert_summary  # noqa: E402
+from run_month import month_range, parse_month, run_month, upsert_summary
 
 SAMPLE = Path(__file__).resolve().parents[1] / "data" / "sample_nov2026.csv"
 TODAY = date(2026, 11, 27)
@@ -23,7 +23,11 @@ def test_parse_month_keywords():
     assert str(parse_month("previous", TODAY)) == "2026-10"
     assert str(parse_month("2025-01", TODAY)) == "2025-01"
     assert [str(m) for m in month_range(pd.Period("2026-10"), pd.Period("2027-01"))] == [
-        "2026-10", "2026-11", "2026-12", "2027-01"]
+        "2026-10",
+        "2026-11",
+        "2026-12",
+        "2027-01",
+    ]
 
 
 def test_run_month_writes_folder_and_summary(prices, tmp_path):

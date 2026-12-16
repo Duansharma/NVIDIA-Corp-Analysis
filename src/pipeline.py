@@ -43,12 +43,14 @@ def refresh_market(cfg):
 
 def _gated(step):
     """A quality gate inside a step raises SystemExit; report it as this ticker's failure."""
+
     def wrapper(cfg, *args, **kwargs):
         try:
             return step(cfg, *args, **kwargs)
         except SystemExit as e:
             print(f"{cfg.symbol} stopped: {e}")
             return "fail"
+
     wrapper.__name__, wrapper.__doc__ = step.__name__, step.__doc__
     return wrapper
 
@@ -70,8 +72,9 @@ def daily(cfg) -> str:
     warehouse.export_csvs(cfg)
     unexplained.run(cfg)
     report = quality.run(cfg)
-    print(f"{cfg.symbol} quality: {report['status'].upper()} "
-          f"({report['errors']} errors, {report['warnings']} warnings)")
+    print(
+        f"{cfg.symbol} quality: {report['status'].upper()} ({report['errors']} errors, {report['warnings']} warnings)"
+    )
     return report["status"]
 
 
@@ -87,8 +90,9 @@ def monthly(cfg, month=None, start=None, end=None) -> str:
     run_month.run(cfg, month=month, start=start, end=end)
     warehouse.export_csvs(cfg)
     report = quality.run(cfg, check_stale_feed=False)
-    print(f"{cfg.symbol} quality: {report['status'].upper()} "
-          f"({report['errors']} errors, {report['warnings']} warnings)")
+    print(
+        f"{cfg.symbol} quality: {report['status'].upper()} ({report['errors']} errors, {report['warnings']} warnings)"
+    )
     return report["status"]
 
 

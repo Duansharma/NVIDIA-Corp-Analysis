@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-import quality  # noqa: E402
+import quality
 
 NOW = pd.Timestamp("2026-11-30T22:00Z")  # after Monday's close
 
@@ -21,8 +21,16 @@ def clean():
     rng = np.random.default_rng(3)
     sector = pd.Series(100 * np.cumprod(1 + rng.normal(0, 0.01, len(days))), index=days)
     stock = pd.Series(150 * np.cumprod(1 + rng.normal(0, 0.015, len(days))), index=days)
-    prices = pd.DataFrame({"open": stock * 0.995, "high": stock * 1.01, "low": stock * 0.99,
-                           "close": stock, "adj_close": stock, "volume": 1_000_000})
+    prices = pd.DataFrame(
+        {
+            "open": stock * 0.995,
+            "high": stock * 1.01,
+            "low": stock * 0.99,
+            "close": stock,
+            "adj_close": stock,
+            "volume": 1_000_000,
+        }
+    )
     closes = pd.DataFrame({"NVDA": stock, "SMH": sector})
     return prices, closes
 
@@ -41,8 +49,8 @@ def test_clean_data_passes(clean):
 
 def test_calendar_knows_holidays():
     nov = quality.sessions("2026-11-23", "2026-11-30")
-    assert pd.Timestamp("2026-11-26") not in nov       # Thanksgiving
-    assert pd.Timestamp("2026-11-27") in nov           # half day, still a session
+    assert pd.Timestamp("2026-11-26") not in nov  # Thanksgiving
+    assert pd.Timestamp("2026-11-27") in nov  # half day, still a session
 
 
 def test_missing_session(clean):
@@ -97,21 +105,21 @@ def test_stale_feed(clean):
 
 def test_feed_is_not_stale_just_because_today_is_unfinished(clean):
     prices, closes = clean
-    midday = pd.Timestamp("2026-12-01T17:00Z")        # Tuesday 12 PM ET, Monday's row is the latest
+    midday = pd.Timestamp("2026-12-01T17:00Z")  # Tuesday 12 PM ET, Monday's row is the latest
     assert quality.run_checks(prices, closes, now=midday) == []
 
 
 def test_unadjusted_split(clean):
     prices, closes = clean
     broken = prices.copy()
-    broken.loc["2026-10-01":, ["open", "high", "low", "close"]] /= 4   # 4:1 split, not adjusted
+    broken.loc["2026-10-01":, ["open", "high", "low", "close"]] /= 4  # 4:1 split, not adjusted
     assert "possible_split" in checks(run(broken, closes))
 
 
 def test_spike_that_reverses(clean):
     prices, closes = clean
     broken = prices.copy()
-    broken.iloc[90, :4] *= 1.35                                         # one bad print
+    broken.iloc[90, :4] *= 1.35  # one bad print
     issues = run(broken, closes)
     assert "spike_reversal" in checks(issues)
 
@@ -167,7 +175,7 @@ def test_report_files(clean, tmp_path):
 
 def test_live_bar_during_market_hours(clean):
     prices, closes = clean
-    during = pd.Timestamp("2026-12-01T18:00Z")            # Tuesday 1 PM ET, market open
+    during = pd.Timestamp("2026-12-01T18:00Z")  # Tuesday 1 PM ET, market open
     live = prices.iloc[[-1]].set_axis([pd.Timestamp("2026-12-01")])
     issues = quality.run_checks(pd.concat([prices, live]), closes, now=during)
     assert checks(issues) == ["unfinished_session"]
@@ -183,8 +191,8 @@ def test_completed_only_drops_the_live_bar(clean):
 
 
 def test_outlier_check_needs_only_20_sessions_of_history(clean):
-    prices, closes = clean
+    prices, _closes = clean
     short = prices.iloc[-25:].copy()
-    short.iloc[-2:, :5] *= 1.30                 # a jump with 23 sessions before it
+    short.iloc[-2:, :5] *= 1.30  # a jump with 23 sessions before it
     issues = quality.check_series(short["close"], "NVDA", now=NOW, check_stale_feed=False)
     assert "outlier_move" in checks(issues)

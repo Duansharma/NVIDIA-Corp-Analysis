@@ -1,5 +1,9 @@
 # NVIDIA Corp Analysis
 
+[![CI](https://github.com/Duansharma/NVIDIA-Corp-Analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/Duansharma/NVIDIA-Corp-Analysis/actions/workflows/ci.yml)
+[![Daily data refresh](https://github.com/Duansharma/NVIDIA-Corp-Analysis/actions/workflows/daily.yml/badge.svg)](https://github.com/Duansharma/NVIDIA-Corp-Analysis/actions/workflows/daily.yml)
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Duansharma/NVIDIA-Corp-Analysis/main/badges/coverage.json)](https://github.com/Duansharma/NVIDIA-Corp-Analysis/actions/workflows/ci.yml)
+
 A small data pipeline that collects daily prices and SEC filings for a stock, lines them up with major news events, and measures how much the stock is moving against its sector and the market. NVIDIA (NVDA) is the main subject; any ticker can be added in `config.yaml`, and AMD and AVGO are already configured.
 
 It started as an analysis of November 2026, one of NVIDIA's most volatile months: seven straight weekly losses, the CEO resigning and being reinstated 11 days later, a 14% one day drop on Nov 20, and a 31% one day jump on Nov 23.
@@ -277,6 +281,24 @@ Run the tests with `pytest -q`.
 
 1. In the repo settings, add a secret named `SEC_USER_AGENT` with your name and email. SEC EDGAR requires this to identify who is downloading. Filings are skipped without it. (Already set for this repo.)
 2. Under Actions, enable workflows and run **Daily data refresh** once by hand to check it works.
+
+## Contributing: running the checks
+
+Every push and pull request runs the CI workflow (`.github/workflows/ci.yml`) with three jobs: **ruff** for lint and formatting, **mypy** on `src/`, and **pytest** with coverage (the dbt build runs as one of the tests). Each run's summary page has a coverage table by file. On `main` the coverage badge above is updated by committing `badges/coverage.json`, which shields.io reads, so no outside account is needed. Data commits from the daily and monthly runs skip CI because they don't change code.
+
+The same checks locally:
+
+```bash
+pip install -r requirements-dev.txt
+ruff check            # lint (add --fix for the safe fixes)
+ruff format           # format; CI runs ruff format --check
+mypy                  # type check src/
+pytest --cov          # tests with a coverage report
+```
+
+All tool settings are in `pyproject.toml`. Ruff runs pycodestyle, pyflakes, import sorting, bugbear, pyupgrade, simplify and ruff's own rules at a 120 character line length. Mypy checks function bodies even without annotations (`check_untyped_defs`). pandas is treated as untyped: pandas-stubs flags so much correct DataFrame code that its errors would hide real ones. yfinance, exchange_calendars, plotly, scipy, matplotlib and duckdb don't ship the types mypy needs, so they are treated the same way.
+
+Coverage is about 83% of `src/`. The gaps are mostly the network code: downloads from Yahoo and EDGAR, and the GitHub issue client. Tests replace those with fixtures, so the parsing and logic around them is covered.
 
 ## Notes and limits
 

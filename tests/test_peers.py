@@ -14,9 +14,9 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from compare import beta, monthly_vs_peers, relative_performance, summary_stats  # noqa: E402
-from event_study import event_study, load_event_list  # noqa: E402
-from run_month import market_stats, run_month  # noqa: E402
+from compare import beta, monthly_vs_peers, relative_performance, summary_stats
+from event_study import event_study, load_event_list
+from run_month import market_stats, run_month
 
 EVENT_DAY = pd.Timestamp("2026-11-10")
 
@@ -29,10 +29,17 @@ def market():
     smh[idx.get_loc(EVENT_DAY)] = 0.0
     nvda = 2 * smh
     nvda[idx.get_loc(EVENT_DAY)] = 0.10
-    rets = pd.DataFrame({
-        "NVDA": nvda, "SMH": smh, "QQQ": smh * 0.5, "SPY": smh * 0.4,
-        "AMD": rng.normal(0, 0.02, len(idx)), "AVGO": rng.normal(0, 0.015, len(idx)),
-    }, index=idx)
+    rets = pd.DataFrame(
+        {
+            "NVDA": nvda,
+            "SMH": smh,
+            "QQQ": smh * 0.5,
+            "SPY": smh * 0.4,
+            "AMD": rng.normal(0, 0.02, len(idx)),
+            "AVGO": rng.normal(0, 0.015, len(idx)),
+        },
+        index=idx,
+    )
     rets.iloc[0] = 0
     return (1 + rets).cumprod() * 100
 
@@ -40,13 +47,20 @@ def market():
 @pytest.fixture
 def events(tmp_path):
     path = tmp_path / "events.csv"
-    pd.DataFrame([
-        {"date": "2026-11-10", "short": "Jump", "event": "Synthetic 10% jump", "source": "test"},
-        {"date": "2026-11-08", "short": "Weekend", "event": "Sunday news, day 0 is Monday", "source": "test"},
-        {"date": "2026-12-15", "short": "Future", "event": "After the data ends", "source": "test"},
-        {"date": "2026-11-17", "short": "Earnings", "event": "Reported after the close", "source": "test",
-         "after_close": True},
-    ]).to_csv(path, index=False)
+    pd.DataFrame(
+        [
+            {"date": "2026-11-10", "short": "Jump", "event": "Synthetic 10% jump", "source": "test"},
+            {"date": "2026-11-08", "short": "Weekend", "event": "Sunday news, day 0 is Monday", "source": "test"},
+            {"date": "2026-12-15", "short": "Future", "event": "After the data ends", "source": "test"},
+            {
+                "date": "2026-11-17",
+                "short": "Earnings",
+                "event": "Reported after the close",
+                "source": "test",
+                "after_close": True,
+            },
+        ]
+    ).to_csv(path, index=False)
     return load_event_list(path, tmp_path / "missing_filings.csv")
 
 
@@ -92,8 +106,17 @@ def test_event_near_data_end_has_blank_long_window(market, events):
 
 def test_run_month_writes_peer_outputs(market, events, tmp_path):
     prices = pd.DataFrame({"close": market["NVDA"], "volume": 1})
-    row = run_month(pd.Period("2026-11"), "NVDA", prices, None, 5.0, out_root=tmp_path,
-                    today=date(2026, 11, 28), market=market, event_list=events)
+    row = run_month(
+        pd.Period("2026-11"),
+        "NVDA",
+        prices,
+        None,
+        5.0,
+        out_root=tmp_path,
+        today=date(2026, 11, 28),
+        market=market,
+        event_list=events,
+    )
     folder = tmp_path / "months" / "2026-11"
     assert (folder / "relative.csv").exists()
     study = pd.read_csv(folder / "event_study.csv")

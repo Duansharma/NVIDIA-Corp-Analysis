@@ -20,16 +20,28 @@ ROOT = HERE.parent
 def main() -> None:
     cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
     tracked = set(cfg.get("tracked") or [cfg["default_ticker"]])
-    tickers = pd.DataFrame([{"ticker": t, "sector": v["sector"], "market": cfg["market_benchmark"],
-                             "tracked": str(t in tracked).lower()} for t, v in cfg["tickers"].items()])
+    tickers = pd.DataFrame(
+        [
+            {
+                "ticker": t,
+                "sector": v["sector"],
+                "market": cfg["market_benchmark"],
+                "tracked": str(t in tracked).lower(),
+            }
+            for t, v in cfg["tickers"].items()
+        ]
+    )
     tickers.to_csv(HERE / "seeds" / "tickers.csv", index=False)
 
     cal = xc.get_calendar("XNYS")
     s = pd.Series(cal.sessions_in_range("2018-01-01", cal.last_session))
-    months = (pd.DataFrame({"session": s.dt.date, "month": s.dt.to_period("M").astype(str)})
-              .groupby("month")["session"].agg(first_session="min", last_session="max", sessions="count")
-              .reset_index())
-    months = months.iloc[:-1]                      # the calendar's last month is cut off
+    months = (
+        pd.DataFrame({"session": s.dt.date, "month": s.dt.to_period("M").astype(str)})
+        .groupby("month")["session"]
+        .agg(first_session="min", last_session="max", sessions="count")
+        .reset_index()
+    )
+    months = months.iloc[:-1]  # the calendar's last month is cut off
     months.to_csv(HERE / "seeds" / "nyse_months.csv", index=False)
     print(f"seeds: {len(tickers)} tickers, NYSE months {months['month'].iloc[0]} to {months['month'].iloc[-1]}")
 

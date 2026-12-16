@@ -3,12 +3,11 @@ import sys
 from datetime import date
 from pathlib import Path
 
-import pandas as pd
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-import news  # noqa: E402
-import unexplained as ux  # noqa: E402
-from test_unexplained import LATEST, issue, moves_frame  # noqa: E402
+from test_unexplained import LATEST, issue, moves_frame
+
+import news
+import unexplained as ux
 
 FIX = Path(__file__).parent / "fixtures"
 GDELT = (FIX / "gdelt_nvda_2026-12-04.json").read_text()
@@ -36,7 +35,7 @@ def searcher(tmp_path, get, **kw):
 
 def test_parse_gdelt_keeps_english_and_converts_times():
     arts = news.parse_gdelt(GDELT)
-    assert len(arts) == 5                                   # the German article is dropped
+    assert len(arts) == 5  # the German article is dropped
     assert arts[0].published == "2026-12-04T15:30:00+00:00" and arts[0].source == "reuters.com"
 
 
@@ -59,22 +58,24 @@ def test_rank_prefers_company_stock_direction_cause_and_major_source():
     titles = [s.title for s in top]
     assert titles[0] == "Nvidia shares fall as Justice Department widens probe"
     assert top[0].label == "Probe" and top[0].event_date == "2026-12-04" and not top[0].after_close
-    assert "Nvidia shares slide as Justice Department widens probe" not in titles   # near duplicate
-    assert all("Apple" not in t for t in titles)                                    # not the company
-    assert titles.index("Nvidia stock jumps after upgrade") > 0                     # wrong direction
+    assert "Nvidia shares slide as Justice Department widens probe" not in titles  # near duplicate
+    assert all("Apple" not in t for t in titles)  # not the company
+    assert titles.index("Nvidia stock jumps after upgrade") > 0  # wrong direction
 
 
 def test_evening_news_the_day_before_is_logged_after_close():
     top = news.rank(news.parse_gdelt(GDELT), "NVDA", "NVIDIA", -7.8, "2026-12-04")
     ceo = next(s for s in top if s.title.startswith("Nvidia CEO"))
-    assert ceo.event_date == "2026-12-03" and ceo.after_close is True   # 18:00 ET on Dec 3
+    assert ceo.event_date == "2026-12-03" and ceo.after_close is True  # 18:00 ET on Dec 3
 
 
 def test_events_row_is_valid_csv():
     top = news.rank(news.parse_gdelt(GDELT), "NVDA", "NVIDIA", -7.8, "2026-12-04")
     row = news.events_row(top[0], -7.8)
-    assert row == ("2026-12-04,Probe,Nvidia shares fall as Justice Department widens probe (reuters.com),"
-                   "https://www.reuters.com/technology/nvidia-shares-fall-probe-2026-12-04/,False")
+    assert row == (
+        "2026-12-04,Probe,Nvidia shares fall as Justice Department widens probe (reuters.com),"
+        "https://www.reuters.com/technology/nvidia-shares-fall-probe-2026-12-04/,False"
+    )
 
 
 def test_search_is_cached_and_not_refetched(tmp_path):
@@ -97,7 +98,7 @@ def test_falls_back_to_google_when_gdelt_fails(tmp_path):
     get = FakeGet(gdelt=ConnectionError("blocked"))
     s = searcher(tmp_path, get)
     top = news.suggest(s, "NVDA", "NVIDIA", "2026-12-04", -7.8)
-    assert [x.title for x in top] == ["Nvidia stock drops on export curbs report"]   # Dec 1 item is outside the window
+    assert [x.title for x in top] == ["Nvidia stock drops on export curbs report"]  # Dec 1 item is outside the window
     assert top[0].label == "Export curbs" and s.failures[0].startswith("gdelt 2026-12-04: ConnectionError")
 
 
@@ -124,6 +125,7 @@ def test_gdelt_query_uses_name_ticker_and_utc_window():
 
 # the suggestions in the issues
 
+
 def fake_suggest(found):
     return lambda move: found
 
@@ -142,7 +144,7 @@ def test_new_issue_lists_headlines_and_a_ready_row():
 
 
 def test_existing_open_issue_gets_suggestions_once():
-    first = ux.plan_issues("NVDA", moves_frame(), [], "data/events.csv", LATEST)    # opened before this step
+    first = ux.plan_issues("NVDA", moves_frame(), [], "data/events.csv", LATEST)  # opened before this step
     existing = [issue(i + 1, b, title=t) for i, (t, b) in enumerate(first.create)]
     plan = ux.plan_issues("NVDA", moves_frame(), existing, "data/events.csv", LATEST, suggest=fake_suggest(SUG))
     assert {n for n, _, _ in plan.update} == {1, 2} and not plan.create
@@ -169,7 +171,9 @@ def test_older_move_with_open_issue_stays_out_of_backlog():
     existing = [issue(7, "<!-- unexplained-move:NVDA:2026-11-05 -->", title="old")]
     plan = ux.plan_issues("NVDA", moves, existing, "data/events.csv", LATEST)
     backlog = next(b for t, b in plan.create if t.startswith("Backlog"))
-    assert "2026-11-05" not in backlog and "Backlog: 1 unexplained" in next(t for t, _ in plan.create if t.startswith("Backlog"))
+    assert "2026-11-05" not in backlog and "Backlog: 1 unexplained" in next(
+        t for t, _ in plan.create if t.startswith("Backlog")
+    )
 
 
 def test_a_source_that_keeps_failing_is_skipped_for_the_run(tmp_path):

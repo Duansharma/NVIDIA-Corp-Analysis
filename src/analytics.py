@@ -19,6 +19,7 @@ import argparse
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -36,18 +37,22 @@ def _a(name):
 
 # ---------------------------------------------------------------- volatility regimes
 
+
 def monthly_volatility(close: pd.Series, last_session: pd.Timestamp | None = None) -> pd.DataFrame:
     """Per calendar month: trading days, return, annualized realized volatility, and whether the
     month is complete (its last NYSE session is in the data)."""
     from quality import sessions
+
     close = close.dropna().sort_index()
     rets = close.pct_change()
     month = close.index.to_period("M")
-    df = pd.DataFrame({
-        "trading_days": close.groupby(month).size(),
-        "close": close.groupby(month).last(),
-        "realized_vol_annual_pct": rets.groupby(month).std() * np.sqrt(252) * 100,
-    })
+    df = pd.DataFrame(
+        {
+            "trading_days": close.groupby(month).size(),
+            "close": close.groupby(month).last(),
+            "realized_vol_annual_pct": rets.groupby(month).std() * np.sqrt(252) * 100,
+        }
+    )
     df["return_pct"] = df["close"].pct_change() * 100
     last_session = last_session or close.index[-1]
     complete = []
@@ -66,8 +71,11 @@ def volatility_regimes(close: pd.Series, percentiles: tuple[float, float] = (33.
     df = monthly_volatility(close)
     done = df.loc[df["complete"], "realized_vol_annual_pct"].dropna()
     low, high = np.percentile(done, percentiles)
-    df["regime"] = np.where(df["realized_vol_annual_pct"] < low, "calm",
-                            np.where(df["realized_vol_annual_pct"] > high, "stressed", "normal"))
+    df["regime"] = np.where(
+        df["realized_vol_annual_pct"] < low,
+        "calm",
+        np.where(df["realized_vol_annual_pct"] > high, "stressed", "normal"),
+    )
     df.loc[df["realized_vol_annual_pct"].isna(), "regime"] = None
     r = df["return_pct"] / 100
     df["next_1m_return_pct"] = r.shift(-1) * 100
@@ -86,19 +94,24 @@ def regime_summary(regimes: pd.DataFrame) -> pd.DataFrame:
     for name in REGIMES:
         g = done[done["regime"] == name]
         nxt = g["next_1m_return_pct"].dropna()
-        rows.append({
-            "regime": name, "months": len(g),
-            "avg_vol_pct": round(g["realized_vol_annual_pct"].mean(), 1) if len(g) else np.nan,
-            "avg_return_pct": round(g["return_pct"].mean(), 2) if len(g) else np.nan,
-            "avg_next_1m_return_pct": round(nxt.mean(), 2) if len(nxt) else np.nan,
-            "next_1m_positive_pct": round((nxt > 0).mean() * 100, 0) if len(nxt) else np.nan,
-            "avg_next_3m_return_pct": round(g["next_3m_return_pct"].dropna().mean(), 2)
-            if g["next_3m_return_pct"].notna().any() else np.nan,
-        })
+        rows.append(
+            {
+                "regime": name,
+                "months": len(g),
+                "avg_vol_pct": round(g["realized_vol_annual_pct"].mean(), 1) if len(g) else np.nan,
+                "avg_return_pct": round(g["return_pct"].mean(), 2) if len(g) else np.nan,
+                "avg_next_1m_return_pct": round(nxt.mean(), 2) if len(nxt) else np.nan,
+                "next_1m_positive_pct": round((nxt > 0).mean() * 100, 0) if len(nxt) else np.nan,
+                "avg_next_3m_return_pct": round(g["next_3m_return_pct"].dropna().mean(), 2)
+                if g["next_3m_return_pct"].notna().any()
+                else np.nan,
+            }
+        )
     return pd.DataFrame(rows)
 
 
 # ---------------------------------------------------------------- drawdowns
+
 
 def drawdowns(close: pd.Series, min_pct: float = 10.0) -> pd.DataFrame:
     """Every peak to recovery episode whose trough is at least min_pct below the peak. Trading day
@@ -111,15 +124,20 @@ def drawdowns(close: pd.Series, min_pct: float = 10.0) -> pd.DataFrame:
     def record(recover_i):
         depth = (values[trough_i] / values[peak_i] - 1) * 100
         if round(depth, 6) <= -min_pct:  # rounded so an exact 10% fall counts despite float error
-            episodes.append({
-                "peak_date": dates[peak_i].date().isoformat(), "peak_close": round(float(values[peak_i]), 2),
-                "trough_date": dates[trough_i].date().isoformat(), "trough_close": round(float(values[trough_i]), 2),
-                "depth_pct": round(float(depth), 2), "days_to_trough": int(trough_i - peak_i),
-                "recovery_date": dates[recover_i].date().isoformat() if recover_i is not None else None,
-                "days_to_recover": int(recover_i - trough_i) if recover_i is not None else None,
-                "total_days": int((recover_i if recover_i is not None else len(values) - 1) - peak_i),
-                "status": "recovered" if recover_i is not None else "open",
-            })
+            episodes.append(
+                {
+                    "peak_date": dates[peak_i].date().isoformat(),
+                    "peak_close": round(float(values[peak_i]), 2),
+                    "trough_date": dates[trough_i].date().isoformat(),
+                    "trough_close": round(float(values[trough_i]), 2),
+                    "depth_pct": round(float(depth), 2),
+                    "days_to_trough": int(trough_i - peak_i),
+                    "recovery_date": dates[recover_i].date().isoformat() if recover_i is not None else None,
+                    "days_to_recover": int(recover_i - trough_i) if recover_i is not None else None,
+                    "total_days": int((recover_i if recover_i is not None else len(values) - 1) - peak_i),
+                    "status": "recovered" if recover_i is not None else "open",
+                }
+            )
 
     for i in range(1, len(values)):
         if values[i] >= values[peak_i]:
@@ -133,14 +151,25 @@ def drawdowns(close: pd.Series, min_pct: float = 10.0) -> pd.DataFrame:
                 trough_i = i
     if in_dd:
         record(None)
-    cols = ["peak_date", "peak_close", "trough_date", "trough_close", "depth_pct", "days_to_trough",
-            "recovery_date", "days_to_recover", "total_days", "status"]
+    cols = [
+        "peak_date",
+        "peak_close",
+        "trough_date",
+        "trough_close",
+        "depth_pct",
+        "days_to_trough",
+        "recovery_date",
+        "days_to_recover",
+        "total_days",
+        "status",
+    ]
     df = pd.DataFrame(episodes, columns=cols)
     df["days_to_recover"] = df["days_to_recover"].astype("Int64")
     return df
 
 
 # ---------------------------------------------------------------- earnings reactions
+
 
 def earnings_dates(filings: pd.DataFrame, items: list[str]) -> pd.DataFrame:
     if filings is None or filings.empty:
@@ -153,13 +182,15 @@ def earnings_dates(filings: pd.DataFrame, items: list[str]) -> pd.DataFrame:
     return out.drop_duplicates("filing_date").sort_values("filing_date").reset_index(drop=True)
 
 
-def earnings_reactions(closes: pd.DataFrame, filings: pd.DataFrame, sector: str,
-                       items: list[str] | None = None) -> pd.DataFrame:
+def earnings_reactions(
+    closes: pd.DataFrame, filings: pd.DataFrame, sector: str, items: list[str] | None = None
+) -> pd.DataFrame:
     """The stock is the first column of closes. Day 0 is the next session for releases after the close.
     1 day = day 0; 3 day = days 0 to 2. Abnormal = minus the sector over the same days; the market
     model fit leaves out the days around the other earnings releases."""
     from event_study import _mm_setting, market_model
-    stock = closes.columns[0]
+
+    closes.columns[0]
     dates = pd.DatetimeIndex(closes.index)
     px = closes.to_numpy()
     rets = closes.pct_change().to_numpy()
@@ -167,8 +198,13 @@ def earnings_reactions(closes: pd.DataFrame, filings: pd.DataFrame, sector: str,
     er = earnings_dates(filings, items or _a("earnings_items"))
     pos = [int(dates.searchsorted(r.filing_date, side="right" if r.after_close else "left")) for r in er.itertuples()]
     lo, hi = _mm_setting("exclude_window")
-    mm_args = dict(estimation_days=_mm_setting("estimation_days"), gap_days=_mm_setting("gap_days"),
-                   min_obs=_mm_setting("min_obs"), alpha=_mm_setting("significance"), horizons=(0, 2))
+    mm_args = dict(
+        estimation_days=_mm_setting("estimation_days"),
+        gap_days=_mm_setting("gap_days"),
+        min_obs=_mm_setting("min_obs"),
+        alpha=_mm_setting("significance"),
+        horizons=(0, 2),
+    )
 
     def window(col, p, h):
         if p < 1 or p + h >= len(dates):
@@ -176,22 +212,35 @@ def earnings_reactions(closes: pd.DataFrame, filings: pd.DataFrame, sector: str,
         return (px[p + h, col] / px[p - 1, col] - 1) * 100
 
     rows = []
-    for r, p in zip(er.itertuples(), pos):
+    for r, p in zip(er.itertuples(), pos, strict=True):
         if p >= len(dates) or p < 1:
             continue
         others = {q for o in pos if o != p for q in range(o + lo, o + hi + 1)}
         fit = market_model(rets[:, s_col], rets[:, b_col], p, others, **mm_args)
         raw1, raw3 = window(s_col, p, 0), window(s_col, p, 2)
         sec1, sec3 = window(b_col, p, 0), window(b_col, p, 2)
-        rows.append({
-            "filing_date": r.filing_date.date().isoformat(), "accepted_time_et": r.accepted_time_et,
-            "day0": dates[p].date().isoformat(), "quarter": f"{dates[p].year} Q{(dates[p].month - 1) // 3 + 1}",
-            "raw_1d_pct": raw1, "raw_3d_pct": raw3, "sector_1d_pct": sec1, "sector_3d_pct": sec3,
-            "abn_1d_pct": raw1 - sec1, "abn_3d_pct": raw3 - sec3,
-            "mm_beta": fit["beta"], "mm_n": fit["n"],
-            "mm_car_1d_pct": fit["car_0d_pct"], "mm_t_1d": fit["t_0d"], "mm_sig_1d": fit["sig_0d"],
-            "mm_car_3d_pct": fit["car_2d_pct"], "mm_t_3d": fit["t_2d"], "mm_sig_3d": fit["sig_2d"],
-        })
+        rows.append(
+            {
+                "filing_date": r.filing_date.date().isoformat(),
+                "accepted_time_et": r.accepted_time_et,
+                "day0": dates[p].date().isoformat(),
+                "quarter": f"{dates[p].year} Q{(dates[p].month - 1) // 3 + 1}",
+                "raw_1d_pct": raw1,
+                "raw_3d_pct": raw3,
+                "sector_1d_pct": sec1,
+                "sector_3d_pct": sec3,
+                "abn_1d_pct": raw1 - sec1,
+                "abn_3d_pct": raw3 - sec3,
+                "mm_beta": fit["beta"],
+                "mm_n": fit["n"],
+                "mm_car_1d_pct": fit["car_0d_pct"],
+                "mm_t_1d": fit["t_0d"],
+                "mm_sig_1d": fit["sig_0d"],
+                "mm_car_3d_pct": fit["car_2d_pct"],
+                "mm_t_3d": fit["t_2d"],
+                "mm_sig_3d": fit["sig_2d"],
+            }
+        )
     df = pd.DataFrame(rows)
     if df.empty:
         return df
@@ -204,30 +253,44 @@ def earnings_reactions(closes: pd.DataFrame, filings: pd.DataFrame, sector: str,
 def earnings_summary(er: pd.DataFrame, recent: int = 4) -> pd.DataFrame:
     if er.empty:
         return pd.DataFrame()
+
     def stats(g, label):
         r = g["raw_1d_pct"].dropna()
-        return {"group": label, "releases": len(g), "avg_move_pct": round(r.mean(), 2),
-                "avg_abs_move_pct": round(r.abs().mean(), 2), "up_pct": round((r > 0).mean() * 100, 0),
-                "avg_abnormal_1d_pct": round(g["mm_car_1d_pct"].dropna().mean(), 2),
-                "significant_1d": int(g["mm_sig_1d"].fillna(False).sum()),
-                "avg_3d_move_pct": round(g["raw_3d_pct"].dropna().mean(), 2)}
-    return pd.DataFrame([stats(er, "all"), stats(er.tail(recent), f"last {recent}"),
-                         stats(er.iloc[:-recent], f"before last {recent}")])
+        return {
+            "group": label,
+            "releases": len(g),
+            "avg_move_pct": round(r.mean(), 2),
+            "avg_abs_move_pct": round(r.abs().mean(), 2),
+            "up_pct": round((r > 0).mean() * 100, 0),
+            "avg_abnormal_1d_pct": round(g["mm_car_1d_pct"].dropna().mean(), 2),
+            "significant_1d": int(g["mm_sig_1d"].fillna(False).sum()),
+            "avg_3d_move_pct": round(g["raw_3d_pct"].dropna().mean(), 2),
+        }
+
+    return pd.DataFrame(
+        [stats(er, "all"), stats(er.tail(recent), f"last {recent}"), stats(er.iloc[:-recent], f"before last {recent}")]
+    )
 
 
 # ---------------------------------------------------------------- charts
+
 
 def plot_regimes(reg: pd.DataFrame, cuts: dict, out: Path, symbol: str) -> None:
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 6.5), sharex=True, gridspec_kw={"height_ratios": [2, 1]})
     x = np.arange(len(reg))
     from matplotlib.colors import to_rgba
-    colors = [to_rgba(REGIME_COLORS.get(r, "#cccccc"), 1.0 if done else 0.4)
-              for r, done in zip(reg["regime"], reg["complete"])]
+
+    colors = [
+        to_rgba(REGIME_COLORS.get(r, "#cccccc"), 1.0 if done else 0.4)
+        for r, done in zip(reg["regime"], reg["complete"], strict=True)
+    ]
     ax1.bar(x, reg["realized_vol_annual_pct"], color=colors)
     for k, ls in (("calm_below", "--"), ("stressed_above", "--")):
         ax1.axhline(cuts[k], color="black", linewidth=0.7, linestyle=ls)
     ax1.set_ylabel("Realized vol (%, annualized)")
-    ax1.set_title(f"{symbol} monthly volatility regimes (calm < {cuts['calm_below']}%, stressed > {cuts['stressed_above']}%)")
+    ax1.set_title(
+        f"{symbol} monthly volatility regimes (calm < {cuts['calm_below']}%, stressed > {cuts['stressed_above']}%)"
+    )
     for name, c in REGIME_COLORS.items():
         ax1.bar(np.nan, np.nan, color=c, label=name)
     ax1.legend(fontsize=8, loc="upper left")
@@ -254,8 +317,14 @@ def plot_drawdowns(close: pd.Series, dd: pd.DataFrame, out: Path, symbol: str) -
     ax.plot(under.index, under, color="#d9534f", linewidth=0.8)
     for row in dd.nsmallest(5, "depth_pct").itertuples():
         t = pd.Timestamp(row.trough_date)
-        ax.annotate(f"{row.depth_pct:.0f}%", (t, row.depth_pct), xytext=(0, -12), textcoords="offset points",
-                    ha="center", fontsize=8)
+        ax.annotate(
+            f"{row.depth_pct:.0f}%",
+            (t, row.depth_pct),
+            xytext=(0, -12),
+            textcoords="offset points",
+            ha="center",
+            fontsize=8,
+        )
     ax.set_ylabel("Below previous high (%)")
     ax.set_title(f"{symbol} drawdowns ({len(dd)} of {int(_a('drawdown_min_pct'))}% or more; five deepest labeled)")
     ax.grid(alpha=0.3)
@@ -272,7 +341,7 @@ def plot_earnings(er: pd.DataFrame, out: Path, symbol: str, sector: str) -> None
     fig, ax = plt.subplots(figsize=(max(10, len(er) * 0.35), 5))
     ax.bar(x - 0.2, er["raw_1d_pct"], 0.4, color="#2a6fdb", label=f"{symbol} next session (raw)")
     sig = er["mm_sig_1d"].fillna(False).astype(bool)
-    for xi, v, s in zip(x + 0.2, er["mm_car_1d_pct"], sig):
+    for xi, v, s in zip(x + 0.2, er["mm_car_1d_pct"], sig, strict=True):
         if pd.notna(v):
             ax.bar(xi, v, 0.4, color="#f0ad4e", alpha=1 if s else 0.3, hatch=None if s else "//", edgecolor="#f0ad4e")
             if s:
@@ -293,14 +362,17 @@ def plot_earnings(er: pd.DataFrame, out: Path, symbol: str, sector: str) -> None
 
 # ---------------------------------------------------------------- run
 
+
 def regime_for(ticker: str, month: str, root: Path | None = None) -> str | None:
     import warehouse
+
     df = warehouse.read("volatility_regimes", "ticker = ? AND month = ?", [ticker, month], root)
     return None if df.empty else df["regime"].iloc[0]
 
 
 def run(cfg) -> dict:
     import warehouse
+
     closes = warehouse.closes_wide(tickers=[cfg.symbol, cfg.sector])
     if closes.empty:
         print(f"{cfg.symbol}: no closes in the warehouse yet, skipping analytics")
@@ -329,9 +401,11 @@ def run(cfg) -> dict:
     plot_earnings(er, cfg.chart("earnings_reactions.png"), cfg.symbol, cfg.sector)
 
     open_dd = dd[dd["status"] == "open"]
-    print(f"{cfg.symbol}: {len(reg)} months ({', '.join(f'{r} {int((reg.regime == r).sum())}' for r in REGIMES)}), "
-          f"{len(dd)} drawdowns of {int(_a('drawdown_min_pct'))}%+"
-          f"{f' (open: {open_dd.depth_pct.iloc[-1]}%)' if len(open_dd) else ''}, {len(er)} earnings releases")
+    print(
+        f"{cfg.symbol}: {len(reg)} months ({', '.join(f'{r} {int((reg.regime == r).sum())}' for r in REGIMES)}), "
+        f"{len(dd)} drawdowns of {int(_a('drawdown_min_pct'))}%+"
+        f"{f' (open: {open_dd.depth_pct.iloc[-1]}%)' if len(open_dd) else ''}, {len(er)} earnings releases"
+    )
     return {"regimes": reg, "cuts": cuts, "drawdowns": dd, "earnings": er}
 
 

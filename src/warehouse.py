@@ -49,12 +49,18 @@ def _load_into(con: duckdb.DuckDBPyConnection, table: Table, root: Path) -> None
         con.execute(f'INSERT INTO "{table.name}" BY NAME SELECT * FROM read_parquet(?)', [str(path)])
 
 
+def _count(con: duckdb.DuckDBPyConnection, sql: str, params: list | None = None) -> int:
+    """Run a SELECT count(*) and return the number."""
+    row = con.execute(sql, params or []).fetchone()
+    return int(row[0]) if row else 0
+
+
 def _write(con: duckdb.DuckDBPyConnection, table: Table, root: Path) -> int:
     root.mkdir(parents=True, exist_ok=True)
     order = ", ".join(f'"{k}"' for k in table.key)
     con.execute(f"""COPY (SELECT * FROM "{table.name}" ORDER BY {order})
                     TO '{table_path(table.name, root)}' (FORMAT parquet, COMPRESSION zstd)""")
-    return con.execute(f'SELECT count(*) FROM "{table.name}"').fetchone()[0]
+    return _count(con, f'SELECT count(*) FROM "{table.name}"')
 
 
 def _drop_unchanged(table: Table, incoming: pd.DataFrame, root: Path) -> pd.DataFrame:
@@ -116,7 +122,7 @@ def delete_where(name: str, where: str, params: list | None = None, root: Path |
     table = TABLES[name]
     with duckdb.connect() as con:
         _load_into(con, table, root)
-        removed = con.execute(f'SELECT count(*) FROM "{name}" WHERE {where}', params or []).fetchone()[0]
+        removed = _count(con, f'SELECT count(*) FROM "{name}" WHERE {where}', params)
         con.execute(f'DELETE FROM "{name}" WHERE {where}', params or [])
         _write(con, table, root)
         return removed
@@ -151,6 +157,7 @@ def connect(root: Path | None = None) -> duckdb.DuckDBPyConnection:
 
 # CSV views of the tables, written to each ticker's data_dir, so scripts and readers keep working
 
+
 def prices_wide(ticker: str, root: Path | None = None) -> pd.DataFrame:
     root = root or WAREHOUSE
     df = read("prices", "ticker = ?", [ticker], root).drop(columns="ticker")
@@ -178,8 +185,17 @@ def closes_long(closes: pd.DataFrame) -> pd.DataFrame:
     return long.dropna(subset=["close"])
 
 
-FILINGS_CSV_COLUMNS = ["filing_date", "accepted_time_et", "after_close", "form", "items", "item_names",
-                       "description", "accession", "url"]
+FILINGS_CSV_COLUMNS = [
+    "filing_date",
+    "accepted_time_et",
+    "after_close",
+    "form",
+    "items",
+    "item_names",
+    "description",
+    "accession",
+    "url",
+]
 
 
 def monthly_summary_wide(ticker: str, root: Path | None = None) -> pd.DataFrame:
@@ -192,10 +208,29 @@ def monthly_summary_wide(ticker: str, root: Path | None = None) -> pd.DataFrame:
     wide = returns.pivot(index="month", columns="symbol", values="return_pct")
     wide.columns = [f"{c}_return_pct" for c in wide.columns]
     out = summary.merge(wide, left_on="month", right_index=True, how="left")
-    core = [c for c in summary.columns if c not in ("sector_return_pct", "market_return_pct",
-            "stock_minus_sector_pct", "stock_minus_market_pct", "beta_vs_market", "corr_vs_market", "vol_regime")]
-    tail = ["sector_return_pct", "market_return_pct", "stock_minus_sector_pct", "stock_minus_market_pct",
-            "beta_vs_market", "corr_vs_market", "vol_regime"]
+    core = [
+        c
+        for c in summary.columns
+        if c
+        not in (
+            "sector_return_pct",
+            "market_return_pct",
+            "stock_minus_sector_pct",
+            "stock_minus_market_pct",
+            "beta_vs_market",
+            "corr_vs_market",
+            "vol_regime",
+        )
+    ]
+    tail = [
+        "sector_return_pct",
+        "market_return_pct",
+        "stock_minus_sector_pct",
+        "stock_minus_market_pct",
+        "beta_vs_market",
+        "corr_vs_market",
+        "vol_regime",
+    ]
     return out[core + list(wide.columns) + tail]
 
 
@@ -246,13 +281,18 @@ def upgrade(root: Path | None = None, legacy_ticker: str | None = None) -> list[
     """Convert legacy tables in place. Safe to run more than once: tables already upgraded are skipped."""
     root = root or WAREHOUSE
     import config
+
     legacy_ticker = legacy_ticker or config.get().symbol
     done = []
     with duckdb.connect() as con:
+
         def cols(name):
             path = table_path(name, root)
-            return [r[0] for r in con.execute("DESCRIBE SELECT * FROM read_parquet(?)", [str(path)]).fetchall()] \
-                if path.exists() else []
+            return (
+                [r[0] for r in con.execute("DESCRIBE SELECT * FROM read_parquet(?)", [str(path)]).fetchall()]
+                if path.exists()
+                else []
+            )
 
         fc = cols("filings")
         if fc and "ticker" not in fc:
@@ -273,15 +313,26 @@ def upgrade(root: Path | None = None, legacy_ticker: str | None = None) -> list[
         mc = cols("monthly_summary")
         if "nvda_minus_SMH_pct" in mc:
             df = con.execute("SELECT * FROM read_parquet(?)", [str(table_path("monthly_summary", root))]).df()
-            symbols = [c[:-len("_return_pct")] for c in df.columns
-                       if c.endswith("_return_pct") and c != "month_return_pct"]
-            returns = df.melt(id_vars=["ticker", "month"], value_vars=[f"{s}_return_pct" for s in symbols],
-                              var_name="symbol", value_name="return_pct").dropna(subset=["return_pct"])
+            symbols = [
+                c[: -len("_return_pct")] for c in df.columns if c.endswith("_return_pct") and c != "month_return_pct"
+            ]
+            returns = df.melt(
+                id_vars=["ticker", "month"],
+                value_vars=[f"{s}_return_pct" for s in symbols],
+                var_name="symbol",
+                value_name="return_pct",
+            ).dropna(subset=["return_pct"])
             returns["symbol"] = returns["symbol"].str.replace("_return_pct", "", regex=False)
-            df = df.assign(sector="SMH", sector_return_pct=df["SMH_return_pct"],
-                           market_return_pct=df["SPY_return_pct"]).rename(columns={
-                "nvda_minus_SMH_pct": "stock_minus_sector_pct", "nvda_minus_SPY_pct": "stock_minus_market_pct",
-                "beta_vs_SPY": "beta_vs_market", "corr_vs_SPY": "corr_vs_market"})
+            df = df.assign(
+                sector="SMH", sector_return_pct=df["SMH_return_pct"], market_return_pct=df["SPY_return_pct"]
+            ).rename(
+                columns={
+                    "nvda_minus_SMH_pct": "stock_minus_sector_pct",
+                    "nvda_minus_SPY_pct": "stock_minus_market_pct",
+                    "beta_vs_SPY": "beta_vs_market",
+                    "corr_vs_SPY": "corr_vs_market",
+                }
+            )
             df = df.drop(columns=[f"{s}_return_pct" for s in symbols])
             df.loc[df["sector_return_pct"].isna(), "sector"] = None
             table_path("monthly_summary", root).unlink()
@@ -298,13 +349,22 @@ def info(root: Path | None = None) -> pd.DataFrame:
         path = table_path(name, root)
         df = read(name, root=root) if path.exists() else pd.DataFrame()
         tickers = ", ".join(sorted(df["ticker"].dropna().unique())) if "ticker" in df and not df.empty else ""
-        rows.append({"table": name, "rows": len(df), "kb": round(path.stat().st_size / 1024, 1) if path.exists() else 0,
-                     "tickers": tickers, "key": ", ".join(t.key), "mode": t.mode})
+        rows.append(
+            {
+                "table": name,
+                "rows": len(df),
+                "kb": round(path.stat().st_size / 1024, 1) if path.exists() else 0,
+                "tickers": tickers,
+                "key": ", ".join(t.key),
+                "mode": t.mode,
+            }
+        )
     return pd.DataFrame(rows)
 
 
 def main() -> None:
     import config
+
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("command", choices=["export", "info", "upgrade"])
     p.add_argument("--ticker", help="Ticker in config.yaml (default: default_ticker)")

@@ -13,3 +13,7 @@ dbt/target/
 dbt/logs/
 dbt/dbt_packages/
 dbt/.user.yml
+/coverage.json
+.coverage
+.mypy_cache/
+.ruff_cache/

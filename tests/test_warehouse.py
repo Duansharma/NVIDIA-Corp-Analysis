@@ -7,8 +7,8 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-import warehouse  # noqa: E402
-from schema import TABLES  # noqa: E402
+import warehouse
+from schema import TABLES
 
 
 def digest(path: Path) -> str:
@@ -16,8 +16,18 @@ def digest(path: Path) -> str:
 
 
 def prices(days, close=100.0, ticker="NVDA"):
-    return pd.DataFrame({"ticker": ticker, "date": [date(2026, 11, d) for d in days], "open": close,
-                         "high": close, "low": close, "close": close, "adj_close": close, "volume": 1000})
+    return pd.DataFrame(
+        {
+            "ticker": ticker,
+            "date": [date(2026, 11, d) for d in days],
+            "open": close,
+            "high": close,
+            "low": close,
+            "close": close,
+            "adj_close": close,
+            "volume": 1000,
+        }
+    )
 
 
 def test_upsert_adds_and_replaces(tmp_path):
@@ -45,13 +55,21 @@ def test_tickers_are_kept_apart(tmp_path):
 
 def test_replace_drops_stale_rows_for_that_ticker_only(tmp_path):
     def study(labels):
-        return pd.DataFrame({"event_date": date(2026, 11, 20), "day0": date(2026, 11, 20),
-                             "label": labels, "kind": "news", "stock_0d_pct": 1.0})
+        return pd.DataFrame(
+            {
+                "event_date": date(2026, 11, 20),
+                "day0": date(2026, 11, 20),
+                "label": labels,
+                "kind": "news",
+                "stock_0d_pct": 1.0,
+            }
+        )
+
     warehouse.replace("event_study", study(["A", "B"]), "NVDA", tmp_path)
     warehouse.replace("event_study", study(["X"]), "AMD", tmp_path)
     warehouse.replace("event_study", study(["A"]), "NVDA", tmp_path)  # B was removed from the event log
     df = warehouse.read("event_study", root=tmp_path)
-    assert sorted(zip(df["ticker"], df["label"])) == [("AMD", "X"), ("NVDA", "A")]
+    assert sorted(zip(df["ticker"], df["label"], strict=True)) == [("AMD", "X"), ("NVDA", "A")]
 
 
 def test_unknown_columns_are_rejected(tmp_path):
@@ -60,18 +78,21 @@ def test_unknown_columns_are_rejected(tmp_path):
 
 
 def test_missing_columns_become_null(tmp_path):
-    warehouse.upsert("monthly_summary", pd.DataFrame([{"ticker": "NVDA", "month": "2026-11",
-                                                       "month_return_pct": -26.46}]), tmp_path)
+    warehouse.upsert(
+        "monthly_summary", pd.DataFrame([{"ticker": "NVDA", "month": "2026-11", "month_return_pct": -26.46}]), tmp_path
+    )
     row = warehouse.read("monthly_summary", root=tmp_path).iloc[0]
     assert row["month_return_pct"] == -26.46 and pd.isna(row["beta_vs_market"])
 
 
 def test_closes_round_trip_and_sql(tmp_path):
-    wide = pd.DataFrame({"NVDA": [100.0, 110.0], "SMH": [50.0, 51.0]},
-                        index=pd.DatetimeIndex(["2026-11-26", "2026-11-27"], name="date"))
+    wide = pd.DataFrame(
+        {"NVDA": [100.0, 110.0], "SMH": [50.0, 51.0]}, index=pd.DatetimeIndex(["2026-11-26", "2026-11-27"], name="date")
+    )
     warehouse.upsert("market_closes", warehouse.closes_long(wide), tmp_path)
-    pd.testing.assert_frame_equal(warehouse.closes_wide(tmp_path, ["NVDA", "SMH"]), wide,
-                                  check_names=False, check_freq=False)
+    pd.testing.assert_frame_equal(
+        warehouse.closes_wide(tmp_path, ["NVDA", "SMH"]), wide, check_names=False, check_freq=False
+    )
     with warehouse.connect(tmp_path) as con:
         ret = con.execute("""SELECT close / lag(close) OVER (ORDER BY date) - 1 FROM market_closes
                              WHERE ticker = 'NVDA' ORDER BY date""").fetchall()[-1][0]
@@ -81,16 +102,34 @@ def test_closes_round_trip_and_sql(tmp_path):
 def test_upgrade_converts_legacy_tables(tmp_path):
     """Tables written before config.yaml (NVDA specific columns) convert in place, once."""
     import duckdb
+
     legacy = {
         "filings": pd.DataFrame({"accession": ["a1"], "filing_date": [date(2026, 11, 17)], "form": ["8-K"]}),
-        "event_study": pd.DataFrame({"ticker": ["NVDA"], "event_date": [date(2026, 11, 23)],
-                                     "day0": [date(2026, 11, 23)], "label": ["Huang reinstated"],
-                                     "kind": ["news"], "nvda_0d_pct": [31.48], "abn_vs_SMH_0d_pct": [16.45]}),
-        "monthly_summary": pd.DataFrame({"ticker": ["NVDA"], "month": ["2026-11"], "month_return_pct": [-25.45],
-                                         "SMH_return_pct": [-14.02], "SPY_return_pct": [-3.02],
-                                         "AMD_return_pct": [-15.26], "nvda_minus_SMH_pct": [-11.43],
-                                         "nvda_minus_SPY_pct": [-22.43], "beta_vs_SPY": [3.28],
-                                         "corr_vs_SPY": [0.7]}),
+        "event_study": pd.DataFrame(
+            {
+                "ticker": ["NVDA"],
+                "event_date": [date(2026, 11, 23)],
+                "day0": [date(2026, 11, 23)],
+                "label": ["Huang reinstated"],
+                "kind": ["news"],
+                "nvda_0d_pct": [31.48],
+                "abn_vs_SMH_0d_pct": [16.45],
+            }
+        ),
+        "monthly_summary": pd.DataFrame(
+            {
+                "ticker": ["NVDA"],
+                "month": ["2026-11"],
+                "month_return_pct": [-25.45],
+                "SMH_return_pct": [-14.02],
+                "SPY_return_pct": [-3.02],
+                "AMD_return_pct": [-15.26],
+                "nvda_minus_SMH_pct": [-11.43],
+                "nvda_minus_SPY_pct": [-22.43],
+                "beta_vs_SPY": [3.28],
+                "corr_vs_SPY": [0.7],
+            }
+        ),
     }
     with duckdb.connect() as con:
         for name, df in legacy.items():
@@ -99,12 +138,16 @@ def test_upgrade_converts_legacy_tables(tmp_path):
             con.unregister("df")
     done = warehouse.upgrade(tmp_path, "NVDA")
     assert len(done) == 3
-    assert warehouse.upgrade(tmp_path, "NVDA") == []               # second run does nothing
+    assert warehouse.upgrade(tmp_path, "NVDA") == []  # second run does nothing
     assert warehouse.read("filings", root=tmp_path)["ticker"].tolist() == ["NVDA"]
     assert warehouse.read("event_study", root=tmp_path)["stock_0d_pct"].tolist() == [31.48]
     s = warehouse.read("monthly_summary", root=tmp_path).iloc[0]
-    assert (s["sector"], s["sector_return_pct"], s["stock_minus_sector_pct"], s["beta_vs_market"]) == \
-        ("SMH", -14.02, -11.43, 3.28)
+    assert (s["sector"], s["sector_return_pct"], s["stock_minus_sector_pct"], s["beta_vs_market"]) == (
+        "SMH",
+        -14.02,
+        -11.43,
+        3.28,
+    )
     r = warehouse.read("monthly_returns", root=tmp_path).set_index("symbol")["return_pct"]
     assert r.to_dict() == {"AMD": -15.26, "SMH": -14.02, "SPY": -3.02}
     wide = warehouse.monthly_summary_wide("NVDA", tmp_path)
@@ -132,11 +175,11 @@ def test_tolerance_ignores_provider_noise_but_keeps_real_corrections(tmp_path):
     warehouse.upsert("market_closes", warehouse.closes_long(wide), tmp_path)
     before = digest(warehouse.table_path("market_closes", tmp_path))
     noisy = wide.copy()
-    noisy.iloc[0, 0] += 0.0002          # 0.00003%: Yahoo style revision, ignored
+    noisy.iloc[0, 0] += 0.0002  # 0.00003%: Yahoo style revision, ignored
     warehouse.upsert("market_closes", warehouse.closes_long(noisy), tmp_path)
     assert digest(warehouse.table_path("market_closes", tmp_path)) == before
     corrected = wide.copy()
-    corrected.iloc[1, 0] -= 0.40        # 0.07%: a dividend adjustment, stored
+    corrected.iloc[1, 0] -= 0.40  # 0.07%: a dividend adjustment, stored
     warehouse.upsert("market_closes", warehouse.closes_long(corrected), tmp_path)
     assert warehouse.closes_wide(tmp_path)["SPY"].iloc[1] == pytest.approx(601.1)
     assert warehouse.closes_wide(tmp_path)["SPY"].iloc[0] == pytest.approx(600.1234)
@@ -144,6 +187,7 @@ def test_tolerance_ignores_provider_noise_but_keeps_real_corrections(tmp_path):
 
 def test_tables_written_before_a_new_column_still_read(tmp_path):
     import duckdb
+
     old = pd.DataFrame({"ticker": ["NVDA"], "month": ["2026-11"], "month_return_pct": [-25.45]})
     with duckdb.connect() as con:
         con.register("old", old)

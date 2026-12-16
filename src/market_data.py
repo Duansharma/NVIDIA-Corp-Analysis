@@ -12,10 +12,10 @@ import pandas as pd
 
 import config
 
+
 def _download_one(yf, ticker: str, start: str, end: str | None, attempts: int = 3) -> pd.Series:
     for i in range(attempts):
-        df = yf.download(ticker, start=start, end=end, interval="1d", auto_adjust=True,
-                         progress=False, threads=False)
+        df = yf.download(ticker, start=start, end=end, interval="1d", auto_adjust=True, progress=False, threads=False)
         if not df.empty:
             close = df["Close"]
             if isinstance(close, pd.DataFrame):  # MultiIndex columns in recent yfinance
@@ -45,6 +45,7 @@ def fetch_closes(start: str, end: str | None = None, tickers: list[str] | None =
     closes.index.name = "date"
     # Drop days where any close is missing, and today's bar while the market is still open
     from quality import completed_only
+
     closes = completed_only(closes.dropna(how="any"))
     if closes.empty:
         raise SystemExit("Downloaded closes don't share any complete trading days.")
@@ -54,6 +55,7 @@ def fetch_closes(start: str, end: str | None = None, tickers: list[str] | None =
 def save_closes(closes: pd.DataFrame, cfg=None) -> pd.DataFrame:
     """Upsert into the warehouse, then write the ticker's CSV view from the full table."""
     import warehouse
+
     cfg = cfg or config.get()
     # Rounded so Yahoo's tiny daily revisions to adjusted prices don't rewrite unchanged rows
     warehouse.upsert("market_closes", warehouse.closes_long(closes.round(4)))
@@ -74,8 +76,9 @@ def main() -> None:
     p.add_argument("--end", default=None)
     args = p.parse_args()
     cfg = config.get(args.ticker)
-    closes = save_closes(fetch_closes(args.start or config.settings()["history_start"], args.end,
-                                      cfg.market_tickers), cfg)
+    closes = save_closes(
+        fetch_closes(args.start or config.settings()["history_start"], args.end, cfg.market_tickers), cfg
+    )
     print(f"Saved {len(closes)} days x {len(closes.columns)} tickers to {cfg.path('market_closes.csv')}")
 
 

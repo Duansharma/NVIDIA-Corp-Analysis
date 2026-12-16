@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-import market_data  # noqa: E402
+import market_data
 
 
 class FakeYF:

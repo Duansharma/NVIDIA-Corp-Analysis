@@ -6,15 +6,15 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-import analytics  # noqa: E402
-import fetch_filings  # noqa: E402
-import quality  # noqa: E402
-
+import analytics
+import fetch_filings
+import quality
 
 # ---------------------------------------------------------------- drawdowns
 
+
 def series(values, start="2026-01-02"):
-    return pd.Series(values, index=quality.sessions(start, "2026-12-31")[:len(values)], dtype=float)
+    return pd.Series(values, index=quality.sessions(start, "2026-12-31")[: len(values)], dtype=float)
 
 
 def test_drawdown_episodes_with_known_answers():
@@ -42,18 +42,19 @@ def test_new_low_extends_the_trough_not_a_new_episode():
 
 # ---------------------------------------------------------------- volatility regimes
 
+
 def regime_prices(vols_by_month, partial_last=False, seed=0):
     """Daily closes on NYSE days where each month's daily return volatility is set."""
-    rng = np.random.default_rng(seed)
+    np.random.default_rng(seed)
     closes, price = [], 100.0
     months = pd.period_range("2025-01", periods=len(vols_by_month), freq="M")
-    for m, vol in zip(months, vols_by_month):
+    for m, vol in zip(months, vols_by_month, strict=True):
         days = quality.sessions(m.start_time.normalize(), m.end_time.normalize())
         if partial_last and m == months[-1]:
             days = days[:5]
         # alternating up and down days: the month's daily volatility is exactly `vol`
         r = np.resize([vol, -vol], len(days)) + 0.002
-        for d, x in zip(days, r):
+        for d, x in zip(days, r, strict=True):
             price *= 1 + x
             closes.append((d, price))
     return pd.Series(dict(closes))
@@ -80,12 +81,13 @@ def test_next_month_return_is_the_following_month():
 def test_unfinished_month_is_marked_and_not_used_as_an_outcome():
     reg, _ = analytics.volatility_regimes(regime_prices([0.01, 0.02, 0.04, 0.01, 0.02], partial_last=True))
     assert not reg["complete"].iloc[-1] and reg["complete"].iloc[:-1].all()
-    assert pd.isna(reg["next_1m_return_pct"].iloc[-2])     # its next month is still in progress
+    assert pd.isna(reg["next_1m_return_pct"].iloc[-2])  # its next month is still in progress
     summary = analytics.regime_summary(reg)
     assert summary["months"].sum() == len(reg) - 1
 
 
 # ---------------------------------------------------------------- earnings reactions
+
 
 def earnings_world(seed=5):
     rng = np.random.default_rng(seed)
@@ -93,29 +95,32 @@ def earnings_world(seed=5):
     sec = rng.normal(0, 0.01, len(days))
     stock = 1.5 * sec + rng.normal(0, 0.006, len(days))
     jumps = {}
-    for when in ["2025-02-26", "2025-05-28", "2025-08-27", "2025-11-19", "2026-02-25"]:   # released after close
+    for when in ["2025-02-26", "2025-05-28", "2025-08-27", "2025-11-19", "2026-02-25"]:  # released after close
         p = days.searchsorted(pd.Timestamp(when), side="right")
         stock[p] += 0.08
         jumps[when] = days[p]
     closes = pd.DataFrame({"NVDA": 100 * np.cumprod(1 + stock), "SMH": 100 * np.cumprod(1 + sec)}, index=days)
     filings = pd.DataFrame(
         [{"filing_date": w, "accepted_time_et": "16:20:00", "after_close": True, "items": "2.02,9.01"} for w in jumps]
-        + [{"filing_date": "2025-06-30", "accepted_time_et": "16:05:00", "after_close": True, "items": "5.02"},
-           {"filing_date": "2026-05-27", "accepted_time_et": "08:00:00", "after_close": False, "items": "2.02"}])
+        + [
+            {"filing_date": "2025-06-30", "accepted_time_et": "16:05:00", "after_close": True, "items": "5.02"},
+            {"filing_date": "2026-05-27", "accepted_time_et": "08:00:00", "after_close": False, "items": "2.02"},
+        ]
+    )
     return closes, filings, jumps
 
 
 def test_earnings_reactions_use_the_next_session_and_find_the_jump():
     closes, filings, jumps = earnings_world()
     er = analytics.earnings_reactions(closes, filings, "SMH", ["2.02"]).set_index("filing_date")
-    assert len(er) == 6                                        # the 5.02 filing is not earnings
+    assert len(er) == 6  # the 5.02 filing is not earnings
     for when, day0 in jumps.items():
         row = er.loc[when]
         assert row["day0"] == day0.date().isoformat()
         assert row["mm_car_1d_pct"] == pytest.approx(8.0, abs=2.0) and row["mm_sig_1d"]
         assert row["mm_beta"] == pytest.approx(1.5, abs=0.15)
     pre_market = er.loc["2026-05-27"]
-    assert pre_market["day0"] == "2026-05-27"                  # before the open: same day
+    assert pre_market["day0"] == "2026-05-27"  # before the open: same day
     assert not pre_market["mm_sig_1d"]
 
 
@@ -129,11 +134,18 @@ def test_earnings_summary_groups():
 
 # ---------------------------------------------------------------- supporting changes
 
+
 def test_edgar_older_pages_are_fetched_back_to_since(monkeypatch):
-    main = {"name": "NVIDIA CORP", "filings": {
-        "recent": {"form": ["8-K"], "filingDate": ["2026-11-17"], "items": ["2.02"]},
-        "files": [{"name": "CIK0001045810-submissions-001.json", "filingFrom": "2019-01-01", "filingTo": "2022-12-31"},
-                  {"name": "CIK0001045810-submissions-002.json", "filingFrom": "2010-01-01", "filingTo": "2016-12-31"}]}}
+    main = {
+        "name": "NVIDIA CORP",
+        "filings": {
+            "recent": {"form": ["8-K"], "filingDate": ["2026-11-17"], "items": ["2.02"]},
+            "files": [
+                {"name": "CIK0001045810-submissions-001.json", "filingFrom": "2019-01-01", "filingTo": "2022-12-31"},
+                {"name": "CIK0001045810-submissions-002.json", "filingFrom": "2010-01-01", "filingTo": "2016-12-31"},
+            ],
+        },
+    }
     page1 = {"form": ["8-K", "4"], "filingDate": ["2021-08-18", "2021-08-01"], "items": ["2.02", ""]}
     fetched = []
 
@@ -144,14 +156,15 @@ def test_edgar_older_pages_are_fetched_back_to_since(monkeypatch):
     monkeypatch.setattr(fetch_filings, "_get_json", fake_get)
     monkeypatch.setattr(fetch_filings.time, "sleep", lambda s: None)
     data = fetch_filings.get_submissions("0001045810", "Test test@example.com", since="2018-01-01")
-    assert fetched == ["CIK0001045810.json", "CIK0001045810-submissions-001.json"]   # 2016 page skipped
+    assert fetched == ["CIK0001045810.json", "CIK0001045810-submissions-001.json"]  # 2016 page skipped
     assert data["filings"]["recent"]["filingDate"] == ["2026-11-17", "2021-08-18", "2021-08-01"]
     assert data["filings"]["recent"]["items"] == ["2.02", "2.02", ""]
 
 
 def test_earnings_filings_explain_big_moves_in_quality():
     events = pd.DataFrame(columns=["date", "short"])
-    filings = pd.DataFrame([{"filing_date": "2023-05-24", "items": "2.02,9.01"},
-                            {"filing_date": "2023-06-01", "items": "5.07"}])
+    filings = pd.DataFrame(
+        [{"filing_date": "2023-05-24", "items": "2.02,9.01"}, {"filing_date": "2023-06-01", "items": "5.07"}]
+    )
     merged = quality.with_earnings(events, filings)
     assert merged["date"].dt.date.astype(str).tolist() == ["2023-05-24"]

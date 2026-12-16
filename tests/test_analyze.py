@@ -5,12 +5,16 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from analyze import add_metrics, big_moves  # noqa: E402
+from analyze import add_metrics, big_moves
 
 # NVDA closes from November 2026 news reports (Nov 24 and 25 derived from reported % moves)
 CLOSES = {
-    "2026-11-19": 145.98, "2026-11-20": 125.53, "2026-11-23": 165.05,
-    "2026-11-24": 155.38, "2026-11-25": 149.30, "2026-11-27": 150.49,
+    "2026-11-19": 145.98,
+    "2026-11-20": 125.53,
+    "2026-11-23": 165.05,
+    "2026-11-24": 155.38,
+    "2026-11-25": 149.30,
+    "2026-11-27": 150.49,
 }
 
 

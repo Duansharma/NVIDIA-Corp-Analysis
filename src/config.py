@@ -1,9 +1,9 @@
 """Loads config.yaml. Scripts call `config.get(ticker)` instead of hard coding a stock.
 
-    cfg = config.get("AMD")
-    cfg.symbol, cfg.cik, cfg.sector, cfg.peers
-    cfg.market_tickers      # [stock, benchmarks..., peers...] with no duplicates
-    cfg.path("prices.csv")  # data/tickers/AMD/prices.csv
+cfg = config.get("AMD")
+cfg.symbol, cfg.cik, cfg.sector, cfg.peers
+cfg.market_tickers      # [stock, benchmarks..., peers...] with no duplicates
+cfg.path("prices.csv")  # data/tickers/AMD/prices.csv
 """
 
 import os

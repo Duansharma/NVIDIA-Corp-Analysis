@@ -16,11 +16,11 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-import config  # noqa: E402
-import fetch_prices  # noqa: E402
-import pipeline  # noqa: E402
-import quality  # noqa: E402
-import warehouse  # noqa: E402
+import config
+import fetch_prices
+import pipeline
+import quality
+import warehouse
 
 SYMBOLS = ["NVDA", "AMD", "AVGO", "SMH", "QQQ", "SPY"]
 
@@ -29,7 +29,7 @@ SYMBOLS = ["NVDA", "AMD", "AVGO", "SMH", "QQQ", "SPY"]
 def world(tmp_path, monkeypatch):
     data = tmp_path / "data"
     settings = yaml.safe_load((ROOT / "config.yaml").read_text())
-    for sym, t in settings["tickers"].items():
+    for t in settings["tickers"].values():
         t["data_dir"] = str(tmp_path / t["data_dir"])
         t["charts_dir"] = str(tmp_path / t["charts_dir"])
         src = ROOT / t["events"]
@@ -58,8 +58,9 @@ def world(tmp_path, monkeypatch):
 
     def fake_prices(ticker, start, end=None):
         c = closes.loc[start:end, ticker]
-        return pd.DataFrame({"open": c * 0.995, "high": c * 1.01, "low": c * 0.99, "close": c,
-                             "adj_close": c, "volume": 1_000_000})
+        return pd.DataFrame(
+            {"open": c * 0.995, "high": c * 1.01, "low": c * 0.99, "close": c, "adj_close": c, "volume": 1_000_000}
+        )
 
     monkeypatch.setattr(pipeline, "fetch_closes", fake_closes)
     monkeypatch.setattr("market_data.fetch_closes", fake_closes)
@@ -73,15 +74,25 @@ def test_daily_pipeline_for_another_ticker(world, symbol):
     cfg = config.get(symbol)
     assert pipeline.daily(cfg) == "pass"
 
-    for name in ["prices.csv", "market_closes.csv", "analysis.csv", "big_moves.csv", "relative_performance.csv", "unexplained_moves.csv",
-                 "monthly_vs_peers.csv", "event_study.csv", "monthly_summary.csv", "quality_report.md"]:
+    for name in [
+        "prices.csv",
+        "market_closes.csv",
+        "analysis.csv",
+        "big_moves.csv",
+        "relative_performance.csv",
+        "unexplained_moves.csv",
+        "monthly_vs_peers.csv",
+        "event_study.csv",
+        "monthly_summary.csv",
+        "quality_report.md",
+    ]:
         assert cfg.path(name).exists(), name
     for chart in [f"{symbol.lower()}.png", "relative_performance.png", "event_study.png"]:
         assert cfg.chart(chart).exists(), chart
 
     # its own comparison set: the other two chip stocks are peers, and it is not its own peer
     closes = pd.read_csv(cfg.path("market_closes.csv"), index_col=0)
-    assert list(closes.columns)[0] == symbol
+    assert next(iter(closes.columns)) == symbol
     assert set(closes.columns) == set(SYMBOLS)
 
     month = str(pd.Period(quality.last_completed_session(), freq="M"))
@@ -125,14 +136,14 @@ def test_monthly_backfill_for_another_ticker(world):
 def test_unexplained_move_blocks_only_that_ticker(world, monkeypatch):
     """A big AMD move with no AMD event fails AMD's quality check; AVGO still passes."""
     amd_cfg = config.get("AMD")
-    amd_cfg.events.write_text("date,short,event,source,after_close\n")   # forget the event log
+    amd_cfg.events.write_text("date,short,event,source,after_close\n")  # forget the event log
 
     real = fetch_prices.fetch_prices
 
     def jumpy(ticker, start, end=None):
         df = real(ticker, start, end)
         if ticker == "AMD":
-            df.iloc[-5:, :5] *= 1.30   # late enough in the 45 day download for 20 sessions of history
+            df.iloc[-5:, :5] *= 1.30  # late enough in the 45 day download for 20 sessions of history
         return df
 
     monkeypatch.setattr(fetch_prices, "fetch_prices", jumpy)
@@ -143,13 +154,15 @@ def test_unexplained_move_blocks_only_that_ticker(world, monkeypatch):
 
 
 def test_unknown_ticker_is_a_clear_error(world):
-    with pytest.raises(SystemExit, match="not in config.yaml"):
+    with pytest.raises(SystemExit, match=r"not in config\.yaml"):
         config.get("TSLA")
 
 
 def test_dashboard_builds_for_every_ticker_with_data(world):
-    import dashboard
     import json as _json
+
+    import dashboard
+
     for symbol in ["NVDA", "AMD"]:
         assert pipeline.daily(config.get(symbol)) == "pass"
     out = dashboard.build(world / "site")
@@ -158,6 +171,6 @@ def test_dashboard_builds_for_every_ticker_with_data(world):
     for key in ["price", "events", "comparison", "monthly", "regimes", "drawdowns", "earnings"]:
         assert f'id="chart-{key}"' in page
     data = _json.loads(page.split("const DATA = ", 1)[1].split(";\nconst PALETTE", 1)[0])
-    assert set(data) == {"NVDA", "AMD"}                       # AVGO has no data in this run
+    assert set(data) == {"NVDA", "AMD"}  # AVGO has no data in this run
     assert data["NVDA"]["tiles"][0]["label"] == "Last close"
     assert (world / "site" / ".nojekyll").exists()
