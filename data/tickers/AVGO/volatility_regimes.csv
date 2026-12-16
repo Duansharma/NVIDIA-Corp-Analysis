@@ -1,5 +1,5 @@
 month,trading_days,realized_vol_annual_pct,return_pct,complete,regime,next_1m_return_pct,next_3m_return_pct
-2018-02,19,37.65,-0.63,True,normal,-2.99,3.77
+2018-02,19,37.64,-0.63,True,normal,-2.99,3.77
 2018-03,21,37.73,-2.99,True,normal,-2.64,4.35
 2018-04,21,32.63,-2.64,True,normal,9.87,-2.04
 2018-05,22,20.07,9.87,True,calm,-2.45,-11.94
@@ -105,4 +105,4 @@ month,trading_days,realized_vol_annual_pct,return_pct,complete,regime,next_1m_re
 2026-09,21,30.53,-5.0,True,normal,-7.15,
 2026-10,22,45.31,-7.15,True,stressed,-0.55,
 2026-11,20,83.63,-0.55,True,stressed,,
-2026-12,4,87.46,-2.2,False,stressed,,
+2026-12,12,63.86,11.22,False,stressed,,

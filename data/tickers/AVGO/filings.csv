@@ -121,3 +121,4 @@ filing_date,accepted_time_et,after_close,form,items,item_names,description,acces
 2026-07-06,08:00:19,False,8-K,8.01,Other event,8-K,0001193125-26-295589,https://www.sec.gov/Archives/edgar/data/1730168/000119312526295589/d84378d8k.htm
 2026-09-02,16:26:04,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-26-000076,https://www.sec.gov/Archives/edgar/data/1730168/000173016826000076/avgo-20260902.htm
 2026-10-27,16:23:36,True,8-K,2.03,New debt or obligation,8-K,0001193125-26-434271,https://www.sec.gov/Archives/edgar/data/1730168/000119312526434271/d148323d8k.htm
+2026-12-09,16:17:56,True,8-K,"2.02,8.01,9.01",Earnings results; Other event,8-K,0001730168-26-000089,https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-20261209.htm
