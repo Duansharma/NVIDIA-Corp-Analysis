@@ -22,7 +22,7 @@ ignore = [
 [tool.ruff.lint.isort]
 known-first-party = [
     "analytics", "analyze", "compare", "config", "dashboard", "event_study", "fetch_filings",
-    "fetch_prices", "market_data", "news", "pipeline", "quality", "query", "run_month", "schema",
+    "fetch_prices", "forecast", "market_data", "news", "pipeline", "quality", "query", "run_month", "schema",
     "unexplained", "warehouse",
 ]
 
@@ -46,7 +46,7 @@ ignore_missing_imports = false
 [[tool.mypy.overrides]]
 # these libraries ship no type information we use (pandas-stubs is strict enough about dynamic
 # DataFrame code that it mostly flags correct pandas; pandas is treated as untyped instead)
-module = ["pandas.*", "yfinance.*", "exchange_calendars.*", "plotly.*", "scipy.*", "matplotlib.*", "duckdb.*"]
+module = ["pandas.*", "arch.*", "sklearn.*", "yfinance.*", "exchange_calendars.*", "plotly.*", "scipy.*", "matplotlib.*", "duckdb.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

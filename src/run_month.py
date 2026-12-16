@@ -205,6 +205,14 @@ def run_month(
         row["vol_regime"] = regime_for(ticker, str(month), warehouse_root or _warehouse_root(out_root))
     except Exception:  # regimes not computed yet for this warehouse
         row["vol_regime"] = None
+    try:  # next month's volatility forecasts made at the end of this month (src/forecast.py)
+        from forecast import MODELS, forecasts_for
+
+        nxt = forecasts_for(ticker, str(month), warehouse_root or _warehouse_root(out_root))
+    except Exception:  # forecasts not computed yet for this warehouse
+        MODELS, nxt = ("naive", "garch", "ridge"), {}
+    for m in MODELS:
+        row[f"next_month_vol_{m}_pct"] = nxt.get(m)
     returns: dict[str, float] = {}
     if market is not None and not market.loc[month.start_time : month.end_time].empty:
         upto = market.loc[: month.end_time]

@@ -42,6 +42,7 @@ A caveat on reading the longer windows: November's events overlap, so a [0,3] or
 | Daily closes for NVDA, SMH, QQQ, SPY, AMD, AVGO | `src/market_data.py` | `data/market_closes.csv` |
 | Relative performance: rolling beta and correlation, monthly returns vs peers | `src/compare.py` | `data/relative_performance.csv`, `data/monthly_vs_peers.csv`, `charts/relative_performance.png` |
 | Event study: reaction to each event, raw and vs the sector | `src/event_study.py` | `data/event_study.csv`, `charts/event_study.png` |
+| Next month's volatility: naive, GARCH and ridge forecasts with a walk forward backtest | `src/forecast.py` | `data/vol_forecast_scores.csv`, `charts/vol_forecast.png` |
 
 A GitHub Actions workflow (`.github/workflows/daily.yml`) runs the pipeline every weekday after the market closes and commits the updated data. The paths above are NVDA's; other tickers write the same files to their own folders (see below).
 
@@ -173,6 +174,44 @@ Earnings releases now also count as explanations in the data quality checks, sin
 The percentile cutoffs and drawdown threshold are under `analytics` in `config.yaml`.
 
 ![Earnings reactions](charts/earnings_reactions.png)
+
+## Volatility forecasts
+
+`src/forecast.py` forecasts next month's realized volatility three ways and backtests them walk forward from mid 2019. Each forecast is refit using only data up to the end of its origin month.
+
+* **Naive**: next month repeats this month. This is the baseline.
+* **GARCH(1,1)** with the `arch` package: fit on every daily return so far, with the variance forecast averaged over next month's trading days.
+* **Ridge regression** on log volatility. The features are this month's and last month's volatility, the 3 and 6 month averages, SPY's volatility, the drawdown, the month's return and how many events were logged. It trains only on outcomes already known at the origin. Features outside the training range are clipped, and so is the forecast, so a record month can't send it anywhere.
+
+Backtest over 88 months (targets Aug 2019 to Nov 2026), in volatility points. A ratio below 1 beats the baseline. The p value is a Diebold Mariano test of whether the difference in squared error could be luck. "Regime hit" is how often the forecast lands in the same calm, normal or stressed bucket as the actual month, with the bucket cutoffs also taken only from past months.
+
+| Ticker | Model | RMSE | MAE | RMSE vs naive | MAE vs naive | p vs naive | Regime hit |
+|---|---|---|---|---|---|---|---|
+| AMD | naive | 23.3 | 16.7 | 1.00 | 1.00 |  | 41% |
+| AMD | garch | 19.3 | 14.8 | 0.83 | 0.89 | 0.03 | 45% |
+| AMD | ridge | 21.6 | 15.2 | 0.93 | 0.91 | 0.34 | 36% |
+| AVGO | naive | 22.4 | 13.5 | 1.00 | 1.00 |  | 49% |
+| AVGO | garch | 18.6 | 11.8 | 0.83 | 0.87 | 0.08 | 49% |
+| AVGO | ridge | 19.3 | 12.4 | 0.86 | 0.92 | 0.15 | 49% |
+| NVDA | naive | 23.6 | 15.8 | 1.00 | 1.00 |  | 42% |
+| NVDA | garch | 20.4 | 14.9 | 0.86 | 0.94 | 0.04 | 49% |
+| NVDA | ridge | 21.8 | 14.5 | 0.92 | 0.92 | 0.31 | 41% |
+
+**What this shows.** GARCH beats the baseline for all three stocks, cutting RMSE by 13 to 17%. That gain is significant at 5% for NVDA and AMD, and close to it for AVGO (p = 0.08). Ridge also has lower RMSE than the baseline (7 to 14%), but **no ridge gain is statistically significant**, and its regime hit rate is no better than naive. For NVDA and AMD it is worse. None of the models saw November 2026 coming: NVDA's 138% month followed a 32% October, and every forecast for it was under 50%. Volatility forecasts are good at "it stays high after a shock" and bad at the shock itself. Regime hits of 36 to 49% beat a random guess (33%), but not by much.
+
+Forecasts for December 2026, made at the end of November:
+
+| Ticker | Naive | GARCH | Ridge |
+|---|---|---|---|
+| AMD | 130% | 69% | 66% |
+| AVGO | 84% | 68% | 55% |
+| NVDA | 138% | 122% | 138% |
+
+The ridge forecast for NVDA sits at the top of its training range (138%) because it is clipped there.
+
+The forecasts are stored in the `vol_forecasts` table (one row per target month and model, with the outcome once it's known). The scores go in `vol_forecast_scores` and `vol_forecast_scores.csv`, and the chart is `charts/vol_forecast.png` (`charts/<TICKER>/` for others). Each month's `summary.json` and the `monthly_summary` table carry the next month's forecasts as `next_month_vol_naive_pct`, `next_month_vol_garch_pct` and `next_month_vol_ridge_pct`. Both pipeline modes rerun the backtest, which takes about 2 seconds per ticker.
+
+![NVDA volatility forecasts vs actual](charts/vol_forecast.png)
 
 ## Unexplained big moves
 
