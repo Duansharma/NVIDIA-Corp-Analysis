@@ -4,9 +4,11 @@
 select coalesce(s.ticker, p.ticker) as ticker, coalesce(s.peak_date, cast(p.peak_date as date)) as peak_date,
        s.depth_pct, p.depth_pct as python_depth
 from (select s.* from {{ ref('mart_drawdowns') }} s join {{ ref('tickers') }} t using (ticker)
-      where t.tracked or s.recovery_date < date_trunc('month', current_date)) s
+      where (t.tracked or s.recovery_date < date_trunc('month', current_date))
+        and ({{ var('compare_current_month') }} or s.status = 'recovered')) s
 full outer join (select p.* from {{ source('warehouse', 'drawdowns') }} p join {{ ref('tickers') }} t using (ticker)
-                 where t.tracked or cast(p.recovery_date as date) < date_trunc('month', current_date)) p
+                 where (t.tracked or cast(p.recovery_date as date) < date_trunc('month', current_date))
+                   and ({{ var('compare_current_month') }} or p.status = 'recovered')) p
   on p.ticker = s.ticker and cast(p.peak_date as date) = s.peak_date
 where s.ticker is null or p.ticker is null
    or s.trough_date <> cast(p.trough_date as date)

@@ -6,9 +6,11 @@
 select coalesce(s.ticker, p.ticker) as ticker, coalesce(s.month, p.month) as month,
        s.month_return_pct as sql_return, p.month_return_pct as python_return
 from (select s.* from {{ ref('mart_monthly_summary') }} s join {{ ref('tickers') }} t using (ticker)
-      where s.has_prior_close and (t.tracked or s.complete)) s
+      where s.has_prior_close and (t.tracked or s.complete)
+        and ({{ var('compare_current_month') }} or s.month < strftime(current_date, '%Y-%m'))) s
 full outer join (select p.* from {{ source('warehouse', 'monthly_summary') }} p join {{ ref('tickers') }} t using (ticker)
                  where (t.tracked or p.complete)
+                   and ({{ var('compare_current_month') }} or p.month < strftime(current_date, '%Y-%m'))
                    and p.month > (select min(strftime(date, '%Y-%m')) from {{ ref('stg_prices') }} f where f.ticker = p.ticker)) p
   on p.ticker = s.ticker and p.month = s.month
 where s.ticker is null or p.ticker is null

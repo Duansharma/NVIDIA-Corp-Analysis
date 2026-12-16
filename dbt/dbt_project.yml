@@ -21,6 +21,11 @@ vars:
   # how far the SQL may differ from the Python output before a test fails
   pct_tolerance: 0.02      # on values the Python rounds to 2 decimals
   vol_tolerance: 0.1       # on volatility, rounded to 1 decimal
+  # The daily run builds dbt right after the pipeline, when every table is current, so it also
+  # compares the month in progress. The committed data between runs can be mid refresh (the
+  # monthly run updates benchmark closes without redoing the daily outputs), so the pytest build
+  # sets this to false and checks finished months only.
+  compare_current_month: true
 
 models:
   nvda_warehouse:

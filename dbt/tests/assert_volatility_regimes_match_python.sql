@@ -4,9 +4,11 @@
 {% set tol = var('pct_tolerance') %}
 select coalesce(s.ticker, p.ticker) as ticker, coalesce(s.month, p.month) as month, s.regime, p.regime as python_regime
 from (select s.* from {{ ref('mart_volatility_regimes') }} s join {{ ref('tickers') }} t using (ticker)
-      where t.tracked or s.month < strftime(current_date - interval 1 month, '%Y-%m')) s
+      where (t.tracked or s.month < strftime(current_date - interval 1 month, '%Y-%m'))
+        and ({{ var('compare_current_month') }} or s.month < strftime(current_date, '%Y-%m'))) s
 full outer join (select p.* from {{ source('warehouse', 'volatility_regimes') }} p join {{ ref('tickers') }} t using (ticker)
-                 where t.tracked or p.month < strftime(current_date - interval 1 month, '%Y-%m')) p
+                 where (t.tracked or p.month < strftime(current_date - interval 1 month, '%Y-%m'))
+                   and ({{ var('compare_current_month') }} or p.month < strftime(current_date, '%Y-%m'))) p
   on p.ticker = s.ticker and p.month = s.month
 where s.ticker is null or p.ticker is null
    or s.regime is distinct from p.regime

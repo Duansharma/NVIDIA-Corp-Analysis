@@ -13,4 +13,5 @@ from {{ source('warehouse', 'monthly_returns') }} p
 join {{ ref('tickers') }} t on t.ticker = p.ticker
 left join compounded c on c.symbol = p.symbol and c.month = p.month
 where (t.tracked or p.month < strftime(current_date, '%Y-%m'))
+  and ({{ var('compare_current_month') }} or p.month < strftime(current_date, '%Y-%m'))
   and (c.return_pct is null or abs(c.return_pct - p.return_pct) > {{ var('pct_tolerance') }})
