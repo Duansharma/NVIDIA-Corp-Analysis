@@ -4,11 +4,11 @@
 [![Daily data refresh](https://github.com/Duansharma/NVIDIA-Corp-Analysis/actions/workflows/daily.yml/badge.svg)](https://github.com/Duansharma/NVIDIA-Corp-Analysis/actions/workflows/daily.yml)
 [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Duansharma/NVIDIA-Corp-Analysis/main/badges/coverage.json)](https://github.com/Duansharma/NVIDIA-Corp-Analysis/actions/workflows/ci.yml)
 
-A small data pipeline that collects daily prices and SEC filings for a stock, lines them up with major news events, and measures how much the stock is moving against its sector and the market. NVIDIA (NVDA) is the main subject; any ticker can be added in `config.yaml`, and AMD and AVGO are already configured.
+A small data pipeline that collects daily prices and SEC filings for a stock, lines them up with major news events, and measures how much the stock is moving against its sector and the market. NVIDIA (NVDA) is the main subject; any ticker can be added in `config.yaml`, and six more chip stocks are already configured (AMD, AVGO, TSM, MU, INTC, QCOM).
 
 It started as an analysis of November 2026, one of NVIDIA's most volatile months: seven straight weekly losses, the CEO resigning and being reinstated 11 days later, a 14% one day drop on Nov 20, and a 31% one day jump on Nov 23.
 
-**[Open the live dashboard](https://duansharma.github.io/NVIDIA-Corp-Analysis/)**: interactive charts for NVDA, AMD and AVGO, rebuilt from the warehouse after every daily run. The [dbt docs](https://duansharma.github.io/NVIDIA-Corp-Analysis/dbt/) show every SQL model, its columns and tests, and the lineage graph.
+**[Open the live dashboard](https://duansharma.github.io/NVIDIA-Corp-Analysis/)**: interactive charts for all seven chip stocks, including a section on whether NVIDIA's November selloff spread to the others, rebuilt from the warehouse after every daily run. The [dbt docs](https://duansharma.github.io/NVIDIA-Corp-Analysis/dbt/) show every SQL model, its columns and tests, and the lineage graph.
 
 ## November 2026: what the data shows
 
@@ -39,10 +39,11 @@ A caveat on reading the longer windows: November's events overlap, so a [0,3] or
 | 8-K filings from SEC EDGAR | `src/fetch_filings.py` | `data/filings.csv` |
 | Daily % change, drawdown from high, 20 day volatility, big move flags | `src/analyze.py` | `data/analysis.csv`, `data/big_moves.csv`, `charts/nvda.png` |
 | Event log tying dates to news, with sources | hand curated | `data/events.csv` |
-| Daily closes for NVDA, SMH, QQQ, SPY, AMD, AVGO | `src/market_data.py` | `data/market_closes.csv` |
+| Daily closes for the seven chip stocks, SMH, QQQ and SPY | `src/market_data.py` | `data/market_closes.csv` |
 | Relative performance: rolling beta and correlation, monthly returns vs peers | `src/compare.py` | `data/relative_performance.csv`, `data/monthly_vs_peers.csv`, `charts/relative_performance.png` |
 | Event study: reaction to each event, raw and vs the sector | `src/event_study.py` | `data/event_study.csv`, `charts/event_study.png` |
 | Next month's volatility: naive, GARCH and ridge forecasts with a walk forward backtest | `src/forecast.py` | `data/vol_forecast_scores.csv`, `charts/vol_forecast.png` |
+| One month across all seven chip stocks: returns, correlation with NVDA, moves on NVIDIA's event days | `src/sector.py` | `data/sector/`, `charts/sector_<month>.png` |
 
 A GitHub Actions workflow (`.github/workflows/daily.yml`) runs the pipeline every weekday after the market closes and commits the updated data. The paths above are NVDA's; other tickers write the same files to their own folders (see below).
 
@@ -63,7 +64,11 @@ tickers:
     charts_dir: charts/AMD
 ```
 
-NVDA keeps its original locations (`data/`, `charts/`). AMD and AVGO write the same set of files to `data/tickers/<TICKER>/` and `charts/<TICKER>/`. All tickers share the one warehouse, and every table has a `ticker` column.
+Seven chip stocks are configured: NVDA, AMD, AVGO, TSM, MU, INTC and QCOM. NVDA keeps its original locations (`data/`, `charts/`), and the rest write the same set of files to `data/tickers/<TICKER>/` and `charts/<TICKER>/`. All tickers share the one warehouse, and every table has a `ticker` column. Only NVDA is in `tracked`. The others are refreshed by the monthly run, which also fetches their daily bars, so they have dashboard pages without the daily run opening unexplained move issues for them. Their event logs only cover the moves the quality checks flag, not every 5% day.
+
+Filing fetches check that EDGAR lists the configured ticker for the CIK, so a typo stops the run instead of storing another company's filings. TSMC is the exception among the seven: as a foreign private issuer it files 6-K and 20-F, never 8-K, so there is no item 2.02 to date its results. Its quarterly results days are logged in `data/tickers/TSM/events.csv` with the short label `Earnings`. The earnings reactions use those rows for any ticker that has no earnings 8-Ks.
+
+`acknowledged_data_issues` in `config.yaml` lists data quirks that were checked and can't be fixed at the source. One example is a TSM adjusted close that Yahoo repeats for 3 sessions in April 2018. A matching quality error becomes a warning that still appears in the report, with the note.
 
 `src/pipeline.py` runs every step for one or more tickers:
 
@@ -174,6 +179,33 @@ Earnings releases now also count as explanations in the data quality checks, sin
 The percentile cutoffs and drawdown threshold are under `analytics` in `config.yaml`.
 
 ![Earnings reactions](charts/earnings_reactions.png)
+
+## The chip sector: did NVIDIA's selloff spread?
+
+`src/sector.py` compares a month across all seven chip stocks against NVDA. It reports each stock's return against SMH and NVDA, its correlation and beta with NVDA's daily returns that month against the year before, and every stock's move on each of NVIDIA's event days. The monthly run builds it for the month it stores. Output: `data/sector/<month>_comparison.csv`, `_event_moves.csv` and `_spillover.csv`, the `sector_comparison` and `sector_event_moves` tables, `charts/sector_<month>.png` and a dashboard section.
+
+**November 2026.** SMH fell 14.0% for the month.
+
+| Stock | Return | vs SMH | vs NVDA | Corr with NVDA, Nov | Corr, prior year |
+|---|---|---|---|---|---|
+| NVDA | -25.5% | -11.4 | | | |
+| MU | -22.0% | -7.9 | +3.5 | 0.79 | 0.45 |
+| AMD | -15.3% | -1.2 | +10.2 | 0.47 | 0.53 |
+| TSM | -10.0% | +4.0 | +15.4 | 0.83 | 0.66 |
+| INTC | -10.0% | +4.1 | +15.5 | 0.79 | 0.40 |
+| AVGO | -0.5% | +13.5 | +24.9 | 0.42 | 0.53 |
+| QCOM | +3.6% | +17.6 | +29.1 | 0.66 | 0.20 |
+
+**Partly. The shocks that hit the whole market spread, and NVIDIA's own governance news did not.**
+
+* **These days hit every stock.** On the China chip report (Nov 5), every stock fell 9 to 18%. AMD and MU (-17%) fell further than NVDA (-9%). On the SEC probe day (Nov 20), all seven fell 7.5 to 14%. On the reinstatement day (Nov 23), all seven rose: NVDA 31.5% and the others 3 to 19%. SPY moved 3.6 to 4.7% on all three days, so these were market days as much as NVIDIA days.
+* **These days moved NVIDIA alone.** On the board probe (Nov 9), NVDA fell 4.3% while every peer rose: AMD +13.3%, AVGO +8.8%. When Huang resigned (Nov 12) and on Q3 results (Nov 18), NVDA fell 4.3% and 2.9% while AMD and AVGO gained 3.6 to 5.9%. Money rotated toward NVIDIA's closest rivals.
+* **Correlation went up where it was lowest.** MU, INTC, QCOM and TSM tracked NVDA much more closely in November than over the prior year (QCOM 0.20 → 0.66, INTC 0.40 → 0.79). AMD and AVGO, which gained the most on NVIDIA's own bad news, tracked it less.
+* **By the end of the month:** MU fell almost as far as NVDA. AMD fell about as much as the sector. AVGO and QCOM finished flat or up.
+
+SMH holds about a fifth NVDA, so "vs SMH" understates spillover a little on NVIDIA's own days. The raw moves and SPY's move are in `_event_moves.csv`.
+
+![Chip stocks in November 2026](charts/sector_2026-11.png)
 
 ## Volatility forecasts
 

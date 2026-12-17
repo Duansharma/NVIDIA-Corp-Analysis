@@ -30,6 +30,7 @@ import fetch_prices
 import forecast
 import quality
 import run_month
+import sector
 import unexplained
 import warehouse
 from market_data import fetch_closes, save_closes
@@ -85,6 +86,7 @@ def monthly(cfg, month=None, start=None, end=None) -> str:
     print(f"\n===== {cfg.symbol} ({cfg.name}) monthly =====")
     cfg.ensure_dirs()
     warehouse.sync_events(cfg)
+    fetch_prices.run(cfg)  # daily bars, so a ticker only the monthly run covers still gets a dashboard page
     if os.environ.get("SEC_USER_AGENT") and cfg.cik:
         fetch_filings.run(cfg)  # earnings history for the analytics
     refresh_market(cfg)
@@ -116,6 +118,14 @@ def main() -> None:
             results[t] = daily(cfg)
         else:
             results[t] = monthly(cfg, args.month, args.start, args.end)
+
+    if args.command == "monthly":
+        # the chip sector against NVIDIA, for the month asked for or else the last complete one
+        month = args.month if args.month and len(args.month) == 7 and args.month[4] == "-" else None
+        try:
+            sector.run(month)
+        except Exception as e:  # a comparison across tickers shouldn't fail a ticker's run
+            print(f"sector comparison skipped: {e}")
 
     print("\n===== summary =====")
     for t, status in results.items():

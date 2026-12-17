@@ -116,7 +116,14 @@ def event_moves(
                     "market_move_pct": rets[market].iloc[pos] if market in rets else np.nan,
                 }
             )
-    return pd.DataFrame(rows)
+    out = pd.DataFrame(rows)
+    if out.empty:
+        return out
+    # an earnings or executive 8-K on the same day as a logged event is the same news: keep the log's label
+    out["_filing"] = out["event"].astype(str).str.startswith("8-K")
+    logged = set(out.loc[~out["_filing"], "day0"])
+    out = out[~(out["_filing"] & out["day0"].isin(logged))]
+    return out.drop(columns="_filing").drop_duplicates(["day0", "ticker"]).reset_index(drop=True)
 
 
 def spillover_summary(moves: pd.DataFrame, anchor: str) -> pd.DataFrame:
@@ -156,10 +163,14 @@ def plot(comp: pd.DataFrame, moves: pd.DataFrame, out: Path, month: str, anchor:
     colors = ["#ec4647" if t == anchor else "#257de0" for t in c["ticker"]]
     ax1.barh(c["ticker"], c["month_return_pct"], color=colors, height=0.6)
     ax1.axvline(c["sector_return_pct"].iloc[0], color="#555", ls="--", lw=1)
-    ax1.text(c["sector_return_pct"].iloc[0], len(c) - 0.4, " SMH", color="#555", va="bottom", fontsize=9)
+    ax1.text(c["sector_return_pct"].iloc[0], -0.75, " SMH", color="#555", va="center", fontsize=9)
     for y, v in enumerate(c["month_return_pct"]):
         ax1.text(v, y, f" {v:+.1f}%", va="center", ha="left" if v >= 0 else "right", fontsize=9)
     ax1.axvline(0, color="#999", lw=0.8)
+    lo, hi = min(c["month_return_pct"].min(), 0), max(c["month_return_pct"].max(), 0)
+    pad = (hi - lo) * 0.25
+    ax1.set_xlim(lo - pad, hi + pad)
+    ax1.set_ylim(-1.2, len(c) - 0.5)
     ax1.set_title(f"Return in {month}")
     ax1.set_xlabel("%")
     for side in ("top", "right"):

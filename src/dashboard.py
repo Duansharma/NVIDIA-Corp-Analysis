@@ -127,6 +127,63 @@ def _csv(path: Path) -> pd.DataFrame:
         return pd.DataFrame()
 
 
+def sector_section() -> tuple[dict | None, dict | None]:
+    """The latest month in the sector tables: day 0 moves of every chip stock on NVIDIA's event
+    days (figure) and each stock's month against SMH and NVDA (table). Same on every ticker's page."""
+    comp = warehouse.read("sector_comparison")
+    moves = warehouse.read("sector_event_moves")
+    if comp.empty:
+        return None, None
+    month = comp["month"].max()
+    comp = comp[comp["month"] == month].sort_values("month_return_pct")
+    moves = moves[moves["month"] == month].sort_values("day0")
+    order = list(config.settings()["tickers"])
+    fig = None
+    if not moves.empty:
+        labels = {
+            d: f"{pd.Timestamp(d).strftime('%b %d')} {e}" for d, e in zip(moves["day0"], moves["event"], strict=True)
+        }
+        x = list(dict.fromkeys(labels[d] for d in moves["day0"]))
+        traces = []
+        for i, t in enumerate([t for t in order if t in set(moves["ticker"])]):
+            m = moves[moves["ticker"] == t]
+            traces.append(
+                {
+                    "type": "bar",
+                    "x": [labels[d] for d in m["day0"]],
+                    "y": _list(m["move_pct"]),
+                    "name": t,
+                    "meta": {"color": f"s{i}"},
+                    "customdata": _list(m["abnormal_vs_sector_pct"]),
+                    "hovertemplate": f"%{{x}}<br>{t} %{{y:+.1f}}% (%{{customdata:+.1f}} vs SMH)<extra></extra>",
+                }
+            )
+        fig = {
+            "traces": traces,
+            "layout": {
+                "barmode": "group",
+                "bargap": 0.25,
+                "xaxis": {"categoryorder": "array", "categoryarray": x},
+                "yaxis": {"title": f"Day 0 move in {month} (%)"},
+                "hovermode": "x unified",
+            },
+        }
+    table = _t(
+        comp,
+        [
+            ("ticker", "Stock", "str"),
+            ("month_return_pct", month, "pct"),
+            ("vs_sector_pct", "vs SMH", "pct"),
+            ("vs_anchor_pct", "vs NVDA", "pct"),
+            ("max_drawdown_pct", "Max drawdown", "pct"),
+            ("corr_month", f"Corr with NVDA, {month}", "num"),
+            ("corr_before", "Corr with NVDA, prior year", "num"),
+            ("beta_to_anchor", "Beta to NVDA", "num"),
+        ],
+    )
+    return fig, table
+
+
 def build_ticker(cfg) -> dict | None:
     closes = warehouse.closes_wide(tickers=cfg.market_tickers)
     # a ticker gets a page once its own pipeline has run, not just because it is someone's peer
@@ -528,6 +585,7 @@ def build_ticker(cfg) -> dict | None:
         else None
     )
 
+    sector_fig, sector_table = sector_section()
     return {
         "symbol": sym,
         "name": cfg.name,
@@ -542,6 +600,7 @@ def build_ticker(cfg) -> dict | None:
             "regimes": reg_fig,
             "drawdowns": dd_fig,
             "earnings": earn_fig,
+            "sector": sector_fig,
         },
         "tables": {
             "events": ev_table,
@@ -549,6 +608,7 @@ def build_ticker(cfg) -> dict | None:
             "regimes": reg_table,
             "drawdowns": dd_table,
             "earnings": earn_table,
+            "sector": sector_table,
         },
     }
 
@@ -598,6 +658,13 @@ SECTIONS = [
         "Every quarterly earnings release: the next session's move and the abnormal move vs the sector. "
         "Solid bars are significant at 5%.",
         "earnings",
+    ),
+    (
+        "sector",
+        "Did NVIDIA's selloff spread? The chip sector",
+        "Every chip stock's move on the days of NVIDIA's news in the last complete month (hover for the move "
+        "beyond SMH), and each stock's month against SMH and NVDA. Correlation is of daily returns with NVDA.",
+        "sector",
     ),
 ]
 
@@ -729,6 +796,7 @@ function draw() {{
   document.getElementById("tiles").innerHTML = d.tiles.map(t =>
     '<div class="tile"><div class="label">' + t.label + '</div><div class="value">' + t.value + '</div><div class="tnote">' + t.note + '</div></div>').join("");
   for (const [key, fig] of Object.entries(d.figures)) {{
+    if (!fig) {{ Plotly.purge("chart-" + key); continue; }}
     const f = themed(fig, p);
     Plotly.react("chart-" + key, f.traces, f.layout, {{ responsive: true, displaylogo: false }});
   }}
