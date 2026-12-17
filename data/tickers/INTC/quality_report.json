@@ -1,8 +1,13 @@
 {
   "status": "pass",
   "errors": 0,
-  "warnings": 4,
+  "warnings": 5,
   "tables": {
+    "prices": {
+      "rows": 491,
+      "first": "2025-01-02",
+      "last": "2026-12-16"
+    },
     "market_closes": {
       "rows": 2252,
       "first": "2018-01-02",
@@ -10,6 +15,13 @@
     }
   },
   "issues": [
+    {
+      "check": "outlier_move",
+      "severity": "warning",
+      "ticker": "INTC",
+      "date": "2025-09-18",
+      "detail": "+22.8% (z 10), explained: event on record"
+    },
     {
       "check": "outlier_move",
       "severity": "warning",
