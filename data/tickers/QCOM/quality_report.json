@@ -1,0 +1,28 @@
+{
+  "status": "pass",
+  "errors": 0,
+  "warnings": 2,
+  "tables": {
+    "market_closes": {
+      "rows": 2252,
+      "first": "2018-01-02",
+      "last": "2026-12-16"
+    }
+  },
+  "issues": [
+    {
+      "check": "outlier_move",
+      "severity": "warning",
+      "ticker": "QCOM (market_closes)",
+      "date": "2019-04-16",
+      "detail": "+23.2% (z 20), explained: event on record"
+    },
+    {
+      "check": "outlier_move",
+      "severity": "warning",
+      "ticker": "NVDA (market_closes)",
+      "date": "2026-11-23",
+      "detail": "+31.5% (z 12), explained: sector moved +15.0%"
+    }
+  ]
+}

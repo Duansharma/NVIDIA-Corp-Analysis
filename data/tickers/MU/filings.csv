@@ -1,0 +1,127 @@
+filing_date,accepted_time_et,after_close,form,items,item_names,description,accession,url
+2018-01-03,17:32:02,True,8-K,8.01,Other event,8-K,0000723125-18-000003,https://www.sec.gov/Archives/edgar/data/723125/000072312518000003/a20188-k1b5x1tradingplanar.htm
+2018-01-08,14:35:09,False,8-K,"8.01,9.01",Other event,8-K,0000723125-18-000007,https://www.sec.gov/Archives/edgar/data/723125/000072312518000007/a20188-k01082018.htm
+2018-01-19,12:59:23,False,8-K,5.07,Shareholder vote results,8-K,0000723125-18-000010,https://www.sec.gov/Archives/edgar/data/723125/000072312518000010/a8-k2017votingresults.htm
+2018-02-05,17:21:41,True,8-K,"5.02,8.01,9.01",Executive or director change; Other event,8-K 2.5.2018,0000723125-18-000015,https://www.sec.gov/Archives/edgar/data/723125/000072312518000015/a8k02052018.htm
+2018-02-07,16:16:51,True,8-K,8.01,Other event,8-K,0000723125-18-000017,https://www.sec.gov/Archives/edgar/data/723125/000072312518000017/a20188-k02072018.htm
+2018-03-22,16:01:31,True,8-K,"2.02,7.01,9.01",Earnings results; Reg FD disclosure,2018 Q2 8-K EARNINGS RELEASE,0000723125-18-000031,https://www.sec.gov/Archives/edgar/data/723125/000072312518000031/a2018q28-kearningsrelease.htm
+2018-04-23,16:35:36,True,8-K,8.01,Other event,8-K,0000723125-18-000043,https://www.sec.gov/Archives/edgar/data/723125/000072312518000043/a20188-k04202018.htm
+2018-05-15,16:42:31,True,8-K,8.01,Other event,8-K,0000723125-18-000049,https://www.sec.gov/Archives/edgar/data/723125/000072312518000049/a20188-k05152018.htm
+2018-05-21,17:10:22,True,8-K,"8.01,9.01",Other event,8-K 5.21.18 ANALYST CONF,0000723125-18-000052,https://www.sec.gov/Archives/edgar/data/723125/000072312518000052/a20188-kanalystconfpr.htm
+2018-06-20,16:06:34,True,8-K,"2.02,9.01",Earnings results,2018 Q3 8-K EARNINGS RELEASE,0000723125-18-000061,https://www.sec.gov/Archives/edgar/data/723125/000072312518000061/a2018q38-kearningsrelease.htm
+2018-07-03,16:44:36,True,8-K,"1.01,2.03",Material agreement; New debt or obligation,8-K,0000723125-18-000072,https://www.sec.gov/Archives/edgar/data/723125/000072312518000072/a20188-k07032018.htm
+2018-07-05,16:35:12,True,8-K,"8.01,9.01",Other event,8-K,0000723125-18-000074,https://www.sec.gov/Archives/edgar/data/723125/000072312518000074/a20188-k07052018pr.htm
+2018-07-17,08:03:30,False,8-K,"8.01,9.01",Other event,8-K,0000723125-18-000076,https://www.sec.gov/Archives/edgar/data/723125/000072312518000076/a20188-k07172018.htm
+2018-09-20,16:00:24,True,8-K,"2.02,9.01",Earnings results,2018 Q4 8-K EARNINGS RELEASE,0000723125-18-000085,https://www.sec.gov/Archives/edgar/data/723125/000072312518000085/a2018q48-kearningsrelease.htm
+2018-09-20,16:32:01,True,8-K,"5.02,9.01",Executive or director change,8-K,0000723125-18-000087,https://www.sec.gov/Archives/edgar/data/723125/000072312518000087/a20188-k9202018.htm
+2018-10-17,17:06:02,True,8-K,"5.02,5.03,9.01",Executive or director change; Bylaw or charter change,8-K,0000723125-18-000100,https://www.sec.gov/Archives/edgar/data/723125/000072312518000100/a20188-k10172018.htm
+2018-10-18,16:42:27,True,8-K,"8.01,9.01",Other event,8-K,0000723125-18-000115,https://www.sec.gov/Archives/edgar/data/723125/000072312518000115/a20188-k10182018.htm
+2018-11-14,16:53:47,True,8-K,5.02,Executive or director change,8-K,0000723125-18-000135,https://www.sec.gov/Archives/edgar/data/723125/000072312518000135/a20188-k1192018.htm
+2018-11-28,16:44:23,True,8-K,8.01,Other event,8-K,0000723125-18-000137,https://www.sec.gov/Archives/edgar/data/723125/000072312518000137/a20188-k11282018.htm
+2018-12-06,11:59:22,False,8-K,5.02,Executive or director change,8-K,0000723125-18-000145,https://www.sec.gov/Archives/edgar/data/723125/000072312518000145/a20188-k1262018.htm
+2018-12-18,16:00:39,True,8-K,"2.02,9.01",Earnings results,2019 Q1 8-K EARNINGS RELEASE,0000723125-18-000152,https://www.sec.gov/Archives/edgar/data/723125/000072312518000152/a2019q18-kearningsrelease.htm
+2019-01-14,16:51:18,True,8-K,"8.01,9.01",Other event,8-K,0000723125-19-000003,https://www.sec.gov/Archives/edgar/data/723125/000072312519000003/a20188-k01142019.htm
+2019-01-22,16:43:43,True,8-K,"5.03,5.07,9.01",Bylaw or charter change; Shareholder vote results,8-K,0000723125-19-000005,https://www.sec.gov/Archives/edgar/data/723125/000072312519000005/a8-k2018votingresultsandam.htm
+2019-02-01,17:02:38,True,8-K,8.01,Other event,8-K,0000723125-19-000007,https://www.sec.gov/Archives/edgar/data/723125/000072312519000007/a20198-k10b5x1tradingpland.htm
+2019-02-06,16:00:57,True,8-K,"1.01,8.01,9.01",Material agreement; Other event,8-K,0001104659-19-006069,https://www.sec.gov/Archives/edgar/data/723125/000110465919006069/a18-36862_48k.htm
+2019-03-20,16:00:37,True,8-K,"2.02,9.01",Earnings results,2019 Q2 8-K EARNINGS RELEASE,0000723125-19-000012,https://www.sec.gov/Archives/edgar/data/723125/000072312519000012/a2019q2-kearningsrelease.htm
+2019-04-12,16:44:35,True,8-K,8.01,Other event,8-K,0000723125-19-000020,https://www.sec.gov/Archives/edgar/data/723125/000072312519000020/a20198-k10b5x1tradingplana.htm
+2019-05-07,09:00:41,False,8-K,8.01,Other event,8-K,0000723125-19-000023,https://www.sec.gov/Archives/edgar/data/723125/000072312519000023/a20198-kimftclosingdate.htm
+2019-06-25,16:01:09,True,8-K,"2.02,9.01",Earnings results,2019 Q3 8-K EARNINGS RELEASE,0000723125-19-000032,https://www.sec.gov/Archives/edgar/data/723125/000072312519000032/a2019q38-kearningsrelease.htm
+2019-07-01,17:20:11,True,8-K,"5.02,5.03,9.01",Executive or director change; Bylaw or charter change,8-K,0000723125-19-000037,https://www.sec.gov/Archives/edgar/data/723125/000072312519000037/a20198-kwrightbodappointme.htm
+2019-07-09,16:16:20,True,8-K,"1.01,2.03",Material agreement; New debt or obligation,8-K,0001104659-19-039711,https://www.sec.gov/Archives/edgar/data/723125/000110465919039711/a19-12603_18k.htm
+2019-07-12,16:01:09,True,8-K,"1.01,8.01,9.01",Material agreement; Other event,8-K,0001104659-19-040167,https://www.sec.gov/Archives/edgar/data/723125/000110465919040167/a19-12548_48k.htm
+2019-07-19,16:39:04,True,8-K,"3.03,9.01",Item 3.03,8-K,0001104659-19-041113,https://www.sec.gov/Archives/edgar/data/723125/000110465919041113/a19-13014_18k.htm
+2019-09-26,16:00:32,True,8-K,"2.02,9.01",Earnings results,2019 Q4 8-K EARNINGS RELEASE,0000723125-19-000068,https://www.sec.gov/Archives/edgar/data/723125/000072312519000068/a2019q48-kearningsrelease.htm
+2019-10-17,11:16:13,False,8-K,"5.02,9.01",Executive or director change,8-K 2020 MAROSVARI CAO,0000723125-19-000091,https://www.sec.gov/Archives/edgar/data/723125/000072312519000091/a20208-kmarosvaricao.htm
+2019-11-01,16:59:52,True,8-K,"1.02,2.03",Agreement ended; New debt or obligation,8-K,0000723125-19-000146,https://www.sec.gov/Archives/edgar/data/723125/000072312519000146/a20198-kimftclosing.htm
+2019-12-11,12:57:07,False,8-K,5.02,Executive or director change,,0000723125-19-000165,https://www.sec.gov/Archives/edgar/data/723125/000072312519000165/a20198-kbyrneresignati.htm
+2019-12-18,16:00:40,True,8-K,"2.02,9.01",Earnings results,2020 Q1 EARNINGS RELEASE,0000723125-19-000172,https://www.sec.gov/Archives/edgar/data/723125/000072312519000172/a2020q18-kearningsrele.htm
+2020-01-23,17:45:16,True,8-K,"5.03,5.07,9.01",Bylaw or charter change; Shareholder vote results,8-K,0000723125-20-000007,https://www.sec.gov/Archives/edgar/data/723125/000072312520000007/mu-20200115.htm
+2020-03-12,17:25:35,True,8-K,1.02,Agreement ended,8-K,0000723125-20-000020,https://www.sec.gov/Archives/edgar/data/723125/000072312520000020/mu-20200309.htm
+2020-03-13,17:02:57,True,8-K,2.03,New debt or obligation,8-K,0000723125-20-000022,https://www.sec.gov/Archives/edgar/data/723125/000072312520000022/mu-20200312.htm
+2020-03-25,16:00:49,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-20-000030,https://www.sec.gov/Archives/edgar/data/723125/000072312520000030/mu-20200325.htm
+2020-04-24,16:00:47,True,8-K,"1.01,8.01,9.01",Material agreement; Other event,FORM 8-K,0001104659-20-050965,https://www.sec.gov/Archives/edgar/data/723125/000110465920050965/tm2016033-4_8k.htm
+2020-05-12,07:50:03,False,8-K,"7.01,9.01",Reg FD disclosure,8-K,0000723125-20-000041,https://www.sec.gov/Archives/edgar/data/723125/000072312520000041/mu-20200512.htm
+2020-05-14,14:05:02,False,8-K,8.01,Other event,8-K Q3 2020 DEBOER TRADING PLAN,0000723125-20-000047,https://www.sec.gov/Archives/edgar/data/723125/000072312520000047/mu-20200513.htm
+2020-05-22,13:45:59,False,8-K,"7.01,9.01",Reg FD disclosure,8-K,0000723125-20-000050,https://www.sec.gov/Archives/edgar/data/723125/000072312520000050/mu-20200522.htm
+2020-05-27,13:24:59,False,8-K,7.01,Reg FD disclosure,8-K,0000723125-20-000053,https://www.sec.gov/Archives/edgar/data/723125/000072312520000053/mu-20200527.htm
+2020-06-29,16:02:05,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-20-000063,https://www.sec.gov/Archives/edgar/data/723125/000072312520000063/mu-20200629.htm
+2020-08-04,16:10:29,True,8-K,"5.02,5.03,9.01",Executive or director change; Bylaw or charter change,FORM 8-K,0001104659-20-090285,https://www.sec.gov/Archives/edgar/data/723125/000110465920090285/tm2026510-1_8k.htm
+2020-09-21,16:44:09,True,8-K,5.02,Executive or director change,8-K,0000723125-20-000074,https://www.sec.gov/Archives/edgar/data/723125/000072312520000074/mu-20200921.htm
+2020-09-29,16:00:38,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-20-000079,https://www.sec.gov/Archives/edgar/data/723125/000072312520000079/mu-20200929.htm
+2020-12-01,09:00:18,False,8-K,"7.01,9.01",Reg FD disclosure,8-K,0000723125-20-000094,https://www.sec.gov/Archives/edgar/data/723125/000072312520000094/mu-20201201.htm
+2020-12-01,16:31:24,True,8-K,5.02,Executive or director change,8-K,0000723125-20-000097,https://www.sec.gov/Archives/edgar/data/723125/000072312520000097/mu-20201201.htm
+2021-01-07,16:00:45,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-21-000009,https://www.sec.gov/Archives/edgar/data/723125/000072312521000009/mu-20210107.htm
+2021-01-15,16:01:03,True,8-K,"5.02,5.03,5.07,9.01",Executive or director change; Bylaw or charter change; Shareholder vote results,8-K,0000723125-21-000015,https://www.sec.gov/Archives/edgar/data/723125/000072312521000015/mu-20210113.htm
+2021-02-16,16:28:09,True,8-K,"5.02,5.03,9.01",Executive or director change; Bylaw or charter change,8-K,0000723125-21-000018,https://www.sec.gov/Archives/edgar/data/723125/000072312521000018/mu-20210215.htm
+2021-03-03,09:05:06,False,8-K,"7.01,9.01",Reg FD disclosure,8-K,0000723125-21-000021,https://www.sec.gov/Archives/edgar/data/723125/000072312521000021/mu-20210303.htm
+2021-03-16,16:43:04,True,8-K,"7.01,9.01",Reg FD disclosure,8-K,0000723125-21-000024,https://www.sec.gov/Archives/edgar/data/723125/000072312521000024/mu-20210316.htm
+2021-03-31,16:00:40,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-21-000028,https://www.sec.gov/Archives/edgar/data/723125/000072312521000028/mu-20210331.htm
+2021-05-17,16:01:20,True,8-K,"1.01,1.02,2.03",Material agreement; Agreement ended; New debt or obligation,8-K,0000723125-21-000040,https://www.sec.gov/Archives/edgar/data/723125/000072312521000040/mu-20210514.htm
+2021-06-30,16:00:41,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-21-000049,https://www.sec.gov/Archives/edgar/data/723125/000072312521000049/mu-20210630.htm
+2021-08-02,16:07:38,True,8-K,8.01,Other event,8-K,0000723125-21-000056,https://www.sec.gov/Archives/edgar/data/723125/000072312521000056/mu-20210802.htm
+2021-09-28,16:01:35,True,8-K,2.02,Earnings results,8-K,0000723125-21-000060,https://www.sec.gov/Archives/edgar/data/723125/000072312521000060/mu-20210928.htm
+2021-10-19,16:53:59,True,8-K,"1.01,9.01",Material agreement,8-K,0000723125-21-000067,https://www.sec.gov/Archives/edgar/data/723125/000072312521000067/mu-20211018.htm
+2021-11-01,16:35:33,True,8-K,"1.01,8.01,9.01",Material agreement; Other event,FORM 8-K,0001104659-21-132377,https://www.sec.gov/Archives/edgar/data/723125/000110465921132377/tm2129643d4_8k.htm
+2021-12-20,16:00:41,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-21-000086,https://www.sec.gov/Archives/edgar/data/723125/000072312521000086/mu-20211220.htm
+2022-01-10,16:23:55,True,8-K,"5.02,7.01,9.01",Executive or director change; Reg FD disclosure,FORM 8-K,0001104659-22-002742,https://www.sec.gov/Archives/edgar/data/723125/000110465922002742/tm222248d1_8k.htm
+2022-01-18,08:02:43,False,8-K,5.07,Shareholder vote results,8-K,0000723125-22-000008,https://www.sec.gov/Archives/edgar/data/723125/000072312522000008/mu-20220113.htm
+2022-03-29,16:00:37,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-22-000012,https://www.sec.gov/Archives/edgar/data/723125/000072312522000012/mu-20220329.htm
+2022-04-08,16:40:01,True,8-K,5.02,Executive or director change,8-K,0000723125-22-000020,https://www.sec.gov/Archives/edgar/data/723125/000072312522000020/mu-20220408.htm
+2022-05-12,14:09:06,False,8-K,8.01,Other event,8-K,0000723125-22-000025,https://www.sec.gov/Archives/edgar/data/723125/000072312522000025/mu-20220512.htm
+2022-06-30,16:00:27,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-22-000034,https://www.sec.gov/Archives/edgar/data/723125/000072312522000034/mu-20220630.htm
+2022-08-09,06:04:10,False,8-K,7.01,Reg FD disclosure,8-K,0000723125-22-000039,https://www.sec.gov/Archives/edgar/data/723125/000072312522000039/mu-20220809.htm
+2022-09-29,16:00:31,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-22-000044,https://www.sec.gov/Archives/edgar/data/723125/000072312522000044/mu-20220929.htm
+2022-10-31,16:12:30,True,8-K,"1.01,8.01,9.01",Material agreement; Other event,8-K,0000723125-22-000051,https://www.sec.gov/Archives/edgar/data/723125/000072312522000051/mu-20221031.htm
+2022-11-03,16:34:24,True,8-K,"1.01,2.03",Material agreement; New debt or obligation,8-K,0000723125-22-000053,https://www.sec.gov/Archives/edgar/data/723125/000072312522000053/mu-20221103.htm
+2022-11-16,08:55:33,False,8-K,"7.01,9.01",Reg FD disclosure,8-K,0000723125-22-000056,https://www.sec.gov/Archives/edgar/data/723125/000072312522000056/mu-20221116.htm
+2022-12-21,16:00:43,True,8-K,"2.02,2.05,9.01",Earnings results; Restructuring costs,8-K,0000723125-22-000070,https://www.sec.gov/Archives/edgar/data/723125/000072312522000070/mu-20221221.htm
+2023-01-05,16:15:42,True,8-K,"1.01,2.03",Material agreement; New debt or obligation,8-K,0000723125-23-000004,https://www.sec.gov/Archives/edgar/data/723125/000072312523000004/mu-20230105.htm
+2023-01-13,16:25:40,True,8-K,5.07,Shareholder vote results,8-K,0000723125-23-000007,https://www.sec.gov/Archives/edgar/data/723125/000072312523000007/mu-20230112.htm
+2023-02-09,16:40:46,True,8-K,5.02,Executive or director change,8-K,0000723125-23-000011,https://www.sec.gov/Archives/edgar/data/723125/000072312523000011/mu-20230205.htm
+2023-02-09,17:13:02,True,8-K,"1.01,8.01,9.01",Material agreement; Other event,8-K,0000723125-23-000014,https://www.sec.gov/Archives/edgar/data/723125/000072312523000014/mu-20230209.htm
+2023-03-28,16:01:45,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-23-000018,https://www.sec.gov/Archives/edgar/data/723125/000072312523000018/mu-20230328.htm
+2023-04-11,17:19:30,True,8-K,"1.01,8.01,9.01",Material agreement; Other event,8-K,0000723125-23-000026,https://www.sec.gov/Archives/edgar/data/723125/000072312523000026/mu-20230411.htm
+2023-05-22,06:13:08,False,8-K,7.01,Reg FD disclosure,8-K,0000723125-23-000028,https://www.sec.gov/Archives/edgar/data/723125/000072312523000028/mu-20230522.htm
+2023-06-16,09:30:58,False,8-K,7.01,Reg FD disclosure,8-K,0000723125-23-000034,https://www.sec.gov/Archives/edgar/data/723125/000072312523000034/mu-20230616.htm
+2023-06-28,16:00:29,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-23-000038,https://www.sec.gov/Archives/edgar/data/723125/000072312523000038/mu-20230628.htm
+2023-08-21,08:41:32,False,8-K,7.01,Reg FD disclosure,8-K,0000723125-23-000048,https://www.sec.gov/Archives/edgar/data/723125/000072312523000048/mu-20230821.htm
+2023-09-27,16:00:28,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-23-000051,https://www.sec.gov/Archives/edgar/data/723125/000072312523000051/mu-20230927.htm
+2023-11-28,09:00:13,False,8-K,"7.01,9.01",Reg FD disclosure,FORM 8-K,0001104659-23-121460,https://www.sec.gov/Archives/edgar/data/723125/000110465923121460/tm2331627d1_8k.htm
+2023-12-20,16:00:33,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-23-000071,https://www.sec.gov/Archives/edgar/data/723125/000072312523000071/mu-20231220.htm
+2024-01-12,16:01:56,True,8-K,"1.01,2.03,8.01,9.01",Material agreement; New debt or obligation; Other event,FORM 8-K,0001104659-24-003666,https://www.sec.gov/Archives/edgar/data/723125/000110465924003666/tm243238d1_8k.htm
+2024-01-19,16:14:12,True,8-K,5.07,Shareholder vote results,FORM 8-K,0001104659-24-005219,https://www.sec.gov/Archives/edgar/data/723125/000110465924005219/tm243636d1_8k.htm
+2024-03-11,16:29:16,True,8-K,"5.02,5.03,9.01",Executive or director change; Bylaw or charter change,FORM 8-K,0001104659-24-033011,https://www.sec.gov/Archives/edgar/data/723125/000110465924033011/tm248305d1_8k.htm
+2024-03-20,16:00:45,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-24-000004,https://www.sec.gov/Archives/edgar/data/723125/000072312524000004/mu-20240320.htm
+2024-04-11,21:06:30,True,8-K,7.01,Reg FD disclosure,FORM 8-K,0001104659-24-045952,https://www.sec.gov/Archives/edgar/data/723125/000110465924045952/tm2411566d1_8k.htm
+2024-04-19,06:07:10,False,8-K,7.01,Reg FD disclosure,FORM 8-K,0001104659-24-049030,https://www.sec.gov/Archives/edgar/data/723125/000110465924049030/tm2412269d1_8k.htm
+2024-06-26,16:00:36,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-24-000016,https://www.sec.gov/Archives/edgar/data/723125/000072312524000016/mu-20240626.htm
+2024-07-19,16:05:25,True,8-K,"5.03,9.01",Bylaw or charter change,FORM 8-K,0001104659-24-081160,https://www.sec.gov/Archives/edgar/data/723125/000110465924081160/tm2419510d1_8k.htm
+2024-08-07,08:45:51,False,8-K,7.01,Reg FD disclosure,FORM 8-K,0001104659-24-086571,https://www.sec.gov/Archives/edgar/data/723125/000110465924086571/tm2420905d1_8k.htm
+2024-09-25,16:00:27,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-24-000023,https://www.sec.gov/Archives/edgar/data/723125/000072312524000023/mu-20240925.htm
+2024-10-30,16:22:02,True,8-K,"5.02,5.03,9.01",Executive or director change; Bylaw or charter change,FORM 8-K,0001104659-24-112626,https://www.sec.gov/Archives/edgar/data/723125/000110465924112626/tm2425615d2_8k.htm
+2024-12-10,16:05:18,True,8-K,"1.01,7.01",Material agreement; Reg FD disclosure,FORM 8-K,0001104659-24-127174,https://www.sec.gov/Archives/edgar/data/723125/000110465924127174/tm2430615d1_8k.htm
+2024-12-18,16:00:20,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-24-000046,https://www.sec.gov/Archives/edgar/data/723125/000072312524000046/mu-20241218.htm
+2025-01-16,16:05:55,True,8-K,"1.01,2.03,8.01,9.01",Material agreement; New debt or obligation; Other event,FORM 8-K,0001104659-25-004100,https://www.sec.gov/Archives/edgar/data/723125/000110465925004100/tm2425615d5_8k.htm
+2025-01-21,16:01:53,True,8-K,"1.01,1.02,2.03,5.02,5.07,9.01",Material agreement; Agreement ended; New debt or obligation; Executive or director change; Shareholder vote results,FORM 8-K,0001104659-25-004879,https://www.sec.gov/Archives/edgar/data/723125/000110465925004879/tm253757d1_8k.htm
+2025-03-05,16:10:13,True,8-K,"5.02,9.01",Executive or director change,FORM 8-K,0001104659-25-020878,https://www.sec.gov/Archives/edgar/data/723125/000110465925020878/tm258327d1_8k.htm
+2025-03-12,16:05:43,True,8-K,"1.01,1.02,2.03",Material agreement; Agreement ended; New debt or obligation,FORM 8-K,0001104659-25-022973,https://www.sec.gov/Archives/edgar/data/723125/000110465925022973/tm258936d1_8k.htm
+2025-03-20,16:00:55,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-25-000006,https://www.sec.gov/Archives/edgar/data/723125/000072312525000006/mu-20250320.htm
+2025-04-29,16:04:16,True,8-K,"1.01,2.03,8.01,9.01",Material agreement; New debt or obligation; Other event,FORM 8-K,0001104659-25-041201,https://www.sec.gov/Archives/edgar/data/723125/000110465925041201/tm2513434d1_8k.htm
+2025-06-12,08:40:40,False,8-K,"8.01,9.01",Other event,FORM 8-K,0001104659-25-058741,https://www.sec.gov/Archives/edgar/data/723125/000110465925058741/tm2517778d1_8k.htm
+2025-06-25,16:03:10,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-25-000019,https://www.sec.gov/Archives/edgar/data/723125/000072312525000019/mu-20250625.htm
+2025-07-18,16:05:39,True,8-K,"5.03,9.01",Bylaw or charter change,FORM 8-K,0001104659-25-069019,https://www.sec.gov/Archives/edgar/data/723125/000110465925069019/tm2521153d1_8k.htm
+2025-08-11,08:05:18,False,8-K,"7.01,9.01",Reg FD disclosure,FORM 8-K,0001104659-25-075940,https://www.sec.gov/Archives/edgar/data/723125/000110465925075940/tm2522933d1_8k.htm
+2025-09-23,16:02:28,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-25-000024,https://www.sec.gov/Archives/edgar/data/723125/000072312525000024/mu-20250923.htm
+2025-10-21,16:09:06,True,8-K,"5.02,9.01",Executive or director change,FORM 8-K,0001104659-25-101237,https://www.sec.gov/Archives/edgar/data/723125/000110465925101237/tm2529116d1_8k.htm
+2025-12-17,16:03:26,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-25-000044,https://www.sec.gov/Archives/edgar/data/723125/000072312525000044/mu-20251217.htm
+2026-01-21,16:05:37,True,8-K,"5.03,5.07,9.01",Bylaw or charter change; Shareholder vote results,FORM 8-K,0001104659-26-005366,https://www.sec.gov/Archives/edgar/data/723125/000110465926005366/tm263707d1_8k.htm
+2026-03-18,16:02:14,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-26-000004,https://www.sec.gov/Archives/edgar/data/723125/000072312526000004/mu-20260318.htm
+2026-03-25,08:26:22,False,8-K,"8.01,9.01",Other event,FORM 8-K,0001104659-26-034174,https://www.sec.gov/Archives/edgar/data/723125/000110465926034174/tm269755d1_8k.htm
+2026-04-01,08:33:36,False,8-K,"8.01,9.01",Other event,FORM 8-K,0001104659-26-038249,https://www.sec.gov/Archives/edgar/data/723125/000110465926038249/tm2610810d1_8k.htm
+2026-06-09,16:13:47,True,8-K,"5.02,9.01",Executive or director change,FORM 8-K,0001104659-26-071845,https://www.sec.gov/Archives/edgar/data/723125/000110465926071845/tm2617112d1_8k.htm
+2026-06-24,16:02:01,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-26-000013,https://www.sec.gov/Archives/edgar/data/723125/000072312526000013/mu-20260624.htm
+2026-08-26,08:06:55,False,8-K,"5.02,9.01",Executive or director change,FORM 8-K,0001104659-26-101067,https://www.sec.gov/Archives/edgar/data/723125/000110465926101067/tm2624017d1_8k.htm
+2026-09-30,16:02:22,True,8-K,"2.02,9.01",Earnings results,8-K,0000723125-26-000018,https://www.sec.gov/Archives/edgar/data/723125/000072312526000018/mu-20260930.htm
+2026-11-05,16:33:48,True,8-K,"5.02,9.01",Executive or director change,FORM 8-K,0001104659-26-123389,https://www.sec.gov/Archives/edgar/data/723125/000110465926123389/tm2629062d1_8k.htm

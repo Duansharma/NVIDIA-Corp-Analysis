@@ -1,0 +1,4 @@
+model,months,first_target,last_target,rmse,mae,bias,regime_hit_pct,rmse_vs_naive,mae_vs_naive,dm_p_vs_naive
+naive,88,2019-08,2026-11,18.892,13.4,-0.615,44.318,1.0,1.0,
+garch,88,2019-08,2026-11,16.114,11.54,0.393,42.045,0.853,0.861,0.102
+ridge,88,2019-08,2026-11,18.194,12.105,-6.562,32.955,0.963,0.903,0.719

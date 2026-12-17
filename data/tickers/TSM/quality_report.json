@@ -1,0 +1,28 @@
+{
+  "status": "pass",
+  "errors": 0,
+  "warnings": 2,
+  "tables": {
+    "market_closes": {
+      "rows": 2252,
+      "first": "2018-01-02",
+      "last": "2026-12-16"
+    }
+  },
+  "issues": [
+    {
+      "check": "stale_close",
+      "severity": "warning",
+      "ticker": "TSM (market_closes)",
+      "date": "2018-04-25",
+      "detail": "close stuck at 31.1539 for 3 sessions (acknowledged: Yahoo's adjusted close repeats for 3 sessions in April 2018; history this old only feeds the volatility regimes and forecasts)"
+    },
+    {
+      "check": "outlier_move",
+      "severity": "warning",
+      "ticker": "NVDA (market_closes)",
+      "date": "2026-11-23",
+      "detail": "+31.5% (z 12), explained: sector moved +15.0%"
+    }
+  ]
+}

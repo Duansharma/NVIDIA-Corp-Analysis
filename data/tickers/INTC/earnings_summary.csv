@@ -1,0 +1,4 @@
+group,releases,avg_move_pct,avg_abs_move_pct,up_pct,avg_abnormal_1d_pct,significant_1d,avg_3d_move_pct
+all,37,-3.82,8.82,32.0,-4.18,28,-4.63
+last 4,4,-7.48,19.27,25.0,-5.58,3,-10.17
+before last 4,33,-3.37,7.55,33.0,-4.0,25,-3.96
