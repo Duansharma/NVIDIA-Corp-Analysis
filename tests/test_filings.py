@@ -121,3 +121,14 @@ def test_filings_flow_into_event_study(submissions, tmp_path):
     ceo = study[study["label"] == "8-K: Executive or director change"]
     assert set(ceo["day0"].astype(str)) == {"2026-11-12", "2026-11-23"}
     assert not ceo["same_day_as_news"].any()
+
+
+def test_check_cik_stops_on_a_mismatched_ticker():
+    import pytest
+
+    from fetch_filings import check_cik
+
+    check_cik({"name": "NVIDIA CORP", "tickers": ["NVDA"]}, "0001045810", "NVDA")
+    check_cik({"name": "OLD FILER"}, "0000000001", "XYZ")  # no tickers listed: nothing to check
+    with pytest.raises(SystemExit, match="not AMD"):
+        check_cik({"name": "NVIDIA CORP", "tickers": ["NVDA"]}, "0001045810", "AMD")

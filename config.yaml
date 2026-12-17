@@ -78,3 +78,42 @@ tickers:
     events: data/tickers/AVGO/events.csv
     data_dir: data/tickers/AVGO
     charts_dir: charts/AVGO
+
+  # The rest of the chip sector. Their peer is NVDA, so each one's report shows how it moved
+  # against NVIDIA. They are not in `tracked`, so the daily run and its issues leave them alone;
+  # the monthly run (or the workflow's tickers box) refreshes them.
+  TSM:
+    name: Taiwan Semiconductor
+    cik: "0001046179"          # a foreign private issuer: files 6-K and 20-F, never 8-K (see README)
+    sector: SMH
+    peers: [NVDA]
+    events: data/tickers/TSM/events.csv
+    data_dir: data/tickers/TSM
+    charts_dir: charts/TSM
+
+  MU:
+    name: Micron Technology
+    cik: "0000723125"
+    sector: SMH
+    peers: [NVDA]
+    events: data/tickers/MU/events.csv
+    data_dir: data/tickers/MU
+    charts_dir: charts/MU
+
+  INTC:
+    name: Intel
+    cik: "0000050863"
+    sector: SMH
+    peers: [NVDA]
+    events: data/tickers/INTC/events.csv
+    data_dir: data/tickers/INTC
+    charts_dir: charts/INTC
+
+  QCOM:
+    name: Qualcomm
+    cik: "0000804328"
+    sector: SMH
+    peers: [NVDA]
+    events: data/tickers/QCOM/events.csv
+    data_dir: data/tickers/QCOM
+    charts_dir: charts/QCOM

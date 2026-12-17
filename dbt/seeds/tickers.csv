@@ -2,3 +2,7 @@ ticker,sector,market,tracked
 NVDA,SMH,SPY,true
 AMD,SMH,SPY,false
 AVGO,SMH,SPY,false
+TSM,SMH,SPY,false
+MU,SMH,SPY,false
+INTC,SMH,SPY,false
+QCOM,SMH,SPY,false

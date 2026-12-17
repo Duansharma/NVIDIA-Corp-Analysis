@@ -125,13 +125,22 @@ def parse_filings(data: dict, cik: str, forms: list[str], since: str) -> pd.Data
     return df[cols].sort_values("filing_date").reset_index(drop=True)
 
 
-def fetch_filings(cik: str, forms: list[str], since: str) -> pd.DataFrame:
+def fetch_filings(cik: str, forms: list[str], since: str, symbol: str | None = None) -> pd.DataFrame:
     ua = os.environ.get("SEC_USER_AGENT")
     if not ua:
         raise SystemExit("Set SEC_USER_AGENT to 'Your Name your.email@example.com' (SEC requirement).")
     data = get_submissions(cik, ua, since)
-    print(f"EDGAR company for CIK {cik}: {data.get('name', 'unknown')}")
+    print(f"EDGAR company for CIK {cik}: {data.get('name', 'unknown')} {data.get('tickers', [])}")
+    check_cik(data, cik, symbol)
     return parse_filings(data, cik, forms, since)
+
+
+def check_cik(data: dict, cik: str, symbol: str | None) -> None:
+    """Stop if EDGAR lists tickers for this CIK and the configured symbol isn't one of them, so a
+    mistyped CIK can't file another company's 8-Ks under this ticker."""
+    listed = [str(t).upper() for t in data.get("tickers") or []]
+    if symbol and listed and symbol.upper() not in listed:
+        raise SystemExit(f"CIK {cik} is {data.get('name', '?')} {listed} on EDGAR, not {symbol}; fix config.yaml")
 
 
 def run(cfg, forms: list[str] | None = None, since: str | None = None) -> pd.DataFrame:
@@ -139,7 +148,7 @@ def run(cfg, forms: list[str] | None = None, since: str | None = None) -> pd.Dat
 
     if not cfg.cik:
         raise SystemExit(f"{cfg.symbol} has no cik in config.yaml")
-    df = fetch_filings(cfg.cik, forms or ["8-K"], since or config.settings()["filings_since"])
+    df = fetch_filings(cfg.cik, forms or ["8-K"], since or config.settings()["filings_since"], cfg.symbol)
     rows = df.copy()
     rows["filing_date"] = pd.to_datetime(rows["filing_date"]).dt.date
     warehouse.upsert("filings", rows.assign(ticker=cfg.symbol))
