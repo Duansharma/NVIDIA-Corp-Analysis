@@ -168,3 +168,18 @@ def test_earnings_filings_explain_big_moves_in_quality():
     )
     merged = quality.with_earnings(events, filings)
     assert merged["date"].dt.date.astype(str).tolist() == ["2023-05-24"]
+
+
+def test_earnings_from_events_for_a_foreign_filer():
+    from analytics import earnings_dates, earnings_from_events
+
+    events = pd.DataFrame(
+        {
+            "date": ["2026-04-16", "2026-05-01", "2026-07-16"],
+            "short": ["Earnings", "Deal", "earnings"],
+            "after_close": [False, False, False],
+        }
+    )
+    got = earnings_dates(earnings_from_events(events, ["2.02"]), ["2.02"])
+    assert got["filing_date"].dt.strftime("%Y-%m-%d").tolist() == ["2026-04-16", "2026-07-16"]
+    assert earnings_from_events(events.iloc[0:0], ["2.02"]).empty

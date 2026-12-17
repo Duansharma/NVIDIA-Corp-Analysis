@@ -182,6 +182,22 @@ def earnings_dates(filings: pd.DataFrame, items: list[str]) -> pd.DataFrame:
     return out.drop_duplicates("filing_date").sort_values("filing_date").reset_index(drop=True)
 
 
+def earnings_from_events(events: pd.DataFrame, items: list[str]) -> pd.DataFrame:
+    """Event log rows labelled "Earnings", shaped like earnings filings so the same code can use them."""
+    cols = ["filing_date", "accepted_time_et", "after_close", "items"]
+    if events is None or events.empty:
+        return pd.DataFrame(columns=cols)
+    e = events[events["short"].astype(str).str.strip().str.lower() == "earnings"]
+    return pd.DataFrame(
+        {
+            "filing_date": pd.to_datetime(e["date"]),
+            "accepted_time_et": "",
+            "after_close": e["after_close"],
+            "items": items[0] if items else "2.02",
+        }
+    ).reset_index(drop=True)
+
+
 def earnings_reactions(
     closes: pd.DataFrame, filings: pd.DataFrame, sector: str, items: list[str] | None = None
 ) -> pd.DataFrame:
@@ -393,6 +409,10 @@ def run(cfg) -> dict:
     plot_drawdowns(close, dd, cfg.chart("drawdowns.png"), cfg.symbol)
 
     filings = warehouse.read("filings", "ticker = ?", [cfg.symbol])
+    if earnings_dates(filings, _a("earnings_items")).empty:
+        # a foreign private issuer such as TSMC files 6-K, not 8-K item 2.02, so its results dates
+        # come from the event log instead (rows whose short label is "Earnings")
+        filings = earnings_from_events(warehouse.read("events", "ticker = ?", [cfg.symbol]), _a("earnings_items"))
     er = earnings_reactions(closes, filings, cfg.sector)
     if not er.empty:
         warehouse.replace("earnings_reactions", er, cfg.symbol)
