@@ -280,6 +280,27 @@ def check_sources(prices: pd.DataFrame, closes: pd.DataFrame, ticker: str) -> li
     ]
 
 
+def acknowledge(issues: list[Issue], acknowledged: list[dict]) -> list[Issue]:
+    """Downgrade errors that config.yaml lists as checked and known (a quirk in the source data that
+    can't be fixed there) to warnings, keeping the note so the report still shows them."""
+    out = []
+    for i in issues:
+        match = next(
+            (
+                a
+                for a in acknowledged
+                if a.get("check") == i.check
+                and str(a.get("date")) == i.date
+                and i.ticker.split(" ")[0] == str(a.get("ticker", "")).upper()
+            ),
+            None,
+        )
+        if match and i.severity == "error":
+            i = Issue(i.check, "warning", i.ticker, i.date, f"{i.detail} (acknowledged: {match.get('note', '')})")
+        out.append(i)
+    return out
+
+
 def run_checks(
     prices: pd.DataFrame,
     closes: pd.DataFrame,
@@ -319,7 +340,7 @@ def run_checks(
             strict_outliers=(t == stock),
         )
     issues += check_sources(prices, closes, stock)
-    return issues
+    return acknowledge(issues, config.settings().get("acknowledged_data_issues") or [])
 
 
 def write_report(

@@ -196,3 +196,16 @@ def test_outlier_check_needs_only_20_sessions_of_history(clean):
     short.iloc[-2:, :5] *= 1.30  # a jump with 23 sessions before it
     issues = quality.check_series(short["close"], "NVDA", now=NOW, check_stale_feed=False)
     assert "outlier_move" in checks(issues)
+
+
+def test_acknowledged_issue_becomes_a_warning():
+    from quality import Issue, acknowledge
+
+    issues = [
+        Issue("stale_close", "error", "TSM (market_closes)", "2018-04-25", "stuck"),
+        Issue("stale_close", "error", "TSM (market_closes)", "2018-05-01", "stuck"),
+        Issue("stale_close", "error", "MU (market_closes)", "2018-04-25", "stuck"),
+    ]
+    out = acknowledge(issues, [{"ticker": "TSM", "check": "stale_close", "date": "2018-04-25", "note": "known"}])
+    assert [i.severity for i in out] == ["warning", "error", "error"]
+    assert out[0].detail.endswith("(acknowledged: known)")

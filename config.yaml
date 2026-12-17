@@ -31,6 +31,14 @@ thresholds:
     stale_sessions: 2          # sessions the feed may lag behind
     source_tolerance: 0.01     # disagreement between the two price downloads
 
+# Data quirks that were checked and can't be fixed at the source. A matching error in the quality
+# checks becomes a warning that still shows in the report, with this note.
+acknowledged_data_issues:
+  - ticker: TSM
+    check: stale_close
+    date: "2018-04-25"
+    note: Yahoo's adjusted close repeats for 3 sessions in April 2018; history this old only feeds the volatility regimes and forecasts
+
 # Event study market model (src/event_study.py): stock return = alpha + beta x benchmark return,
 # fitted separately against the stock's sector and against market_benchmark
 market_model:
