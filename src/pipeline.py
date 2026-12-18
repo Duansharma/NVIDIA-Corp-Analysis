@@ -28,6 +28,7 @@ import event_study
 import fetch_filings
 import fetch_prices
 import forecast
+import intraday
 import quality
 import run_month
 import sector
@@ -71,6 +72,11 @@ def daily(cfg) -> str:
     analytics.run(cfg)
     forecast.run(cfg)
     analyze.run(cfg, prices, since=(date.today() - timedelta(days=120)).isoformat())
+    try:  # intraday bars are a bonus: a Yahoo hiccup here shouldn't fail the day
+        intraday.run(cfg)
+        intraday.run_probe(cfg.symbol, cfg.path("intraday_coverage.json"))
+    except Exception as e:
+        print(f"{cfg.symbol}: intraday step skipped: {type(e).__name__}: {e}")
     run_month.run(cfg, month="current", market_file=str(cfg.path("market_closes.csv")))
     warehouse.export_csvs(cfg)
     unexplained.run(cfg)

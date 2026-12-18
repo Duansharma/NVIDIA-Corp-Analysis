@@ -65,6 +65,8 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline, "fetch_closes", fake_closes)
     monkeypatch.setattr("market_data.fetch_closes", fake_closes)
     monkeypatch.setattr(fetch_prices, "fetch_prices", fake_prices)
+    monkeypatch.setattr("intraday.fetch_bars", lambda *a, **k: pd.DataFrame())  # no Yahoo in tests
+    monkeypatch.setattr("intraday.run_probe", lambda *a, **k: [])
     yield tmp_path
     config.settings.cache_clear()
 

@@ -22,7 +22,7 @@ ignore = [
 [tool.ruff.lint.isort]
 known-first-party = [
     "analytics", "analyze", "compare", "config", "dashboard", "event_study", "fetch_filings",
-    "fetch_prices", "forecast", "market_data", "news", "sector", "pipeline", "quality", "query", "run_month", "schema",
+    "fetch_prices", "forecast", "intraday", "market_data", "news", "sector", "pipeline", "quality", "query", "run_month", "schema",
     "unexplained", "warehouse",
 ]
 
