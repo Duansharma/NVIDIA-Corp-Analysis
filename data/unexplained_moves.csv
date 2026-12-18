@@ -33,3 +33,4 @@ date,ticker,move_pct,sector,sector_move_pct,abnormal_vs_sector_pct,close,explain
 2026-12-04,NVDA,-7.81,SMH,-6.05,-1.76,138.81,,False
 2026-12-07,NVDA,-5.72,SMH,-3.96,-1.76,130.87,,False
 2026-12-10,NVDA,-5.46,SMH,-5.11,-0.35,125.57,Executive or director change,True
+2026-12-17,NVDA,11.75,SMH,8.33,3.43,137.77,,False

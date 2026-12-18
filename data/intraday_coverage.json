@@ -1,0 +1,48 @@
+{
+ "checked": "2026-12-18",
+ "symbol": "NVDA",
+ "results": [
+  {
+   "interval": "1m",
+   "days_back": 7,
+   "bars": 2876,
+   "note": ""
+  },
+  {
+   "interval": "1m",
+   "days_back": 28,
+   "bars": 2878,
+   "note": ""
+  },
+  {
+   "interval": "1m",
+   "days_back": 35,
+   "bars": 0,
+   "note": ""
+  },
+  {
+   "interval": "5m",
+   "days_back": 55,
+   "bars": 576,
+   "note": ""
+  },
+  {
+   "interval": "5m",
+   "days_back": 65,
+   "bars": 0,
+   "note": ""
+  },
+  {
+   "interval": "60m",
+   "days_back": 700,
+   "bars": 32,
+   "note": ""
+  },
+  {
+   "interval": "60m",
+   "days_back": 740,
+   "bars": 0,
+   "note": ""
+  }
+ ]
+}
