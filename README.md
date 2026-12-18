@@ -43,6 +43,7 @@ A caveat on reading the longer windows: November's events overlap, so a [0,3] or
 | Relative performance: rolling beta and correlation, monthly returns vs peers | `src/compare.py` | `data/relative_performance.csv`, `data/monthly_vs_peers.csv`, `charts/relative_performance.png` |
 | Event study: reaction to each event, raw and vs the sector | `src/event_study.py` | `data/event_study.csv`, `charts/event_study.png` |
 | Next month's volatility: naive, GARCH and ridge forecasts with a walk forward backtest | `src/forecast.py` | `data/vol_forecast_scores.csv`, `charts/vol_forecast.png` |
+| How fast each event's move happened: gap, first 15 and 60 minutes, premarket and after hours | `src/intraday.py` | `data/intraday_reactions.csv`, `charts/intraday_reactions.png` |
 | One month across all seven chip stocks: returns, correlation with NVDA, moves on NVIDIA's event days | `src/sector.py` | `data/sector/`, `charts/sector_<month>.png` |
 
 A GitHub Actions workflow (`.github/workflows/daily.yml`) runs the pipeline every weekday after the market closes and commits the updated data. The paths above are NVDA's; other tickers write the same files to their own folders (see below).
@@ -179,6 +180,45 @@ Earnings releases now also count as explanations in the data quality checks, sin
 The percentile cutoffs and drawdown threshold are under `analytics` in `config.yaml`.
 
 ![Earnings reactions](charts/earnings_reactions.png)
+
+## Intraday reactions: how fast did it happen?
+
+`src/intraday.py` stores intraday bars for the sessions around each event and measures how fast each move happened. Yahoo's free history is short, and shorter the finer the bars. The daily run checks the limits against Yahoo and writes the result to `data/intraday_coverage.json`. On Dec 18, 2026 they were:
+
+| Bars | Served back to | Checked |
+|---|---|---|
+| 1 minute | about 30 days (bars at 28 days, none at 35) | yes |
+| 5 minute | about 60 days (bars at 55, none at 65) | yes |
+| 1 hour | about 2 years (bars at 700 days, none at 740) | yes |
+
+All three include premarket and after hours trading. For every event, the run fetches day 0, the session after it, and the event's own session for after close news, at the finest interval Yahoo still has. Those bars go into the `intraday_bars` table and are never deleted. The daily run collects new events while Yahoo still has 1 minute bars for them, so the minute data stays after Yahoo ages it out. Events more than 2 years old have no intraday data, and an event logged after 30 days only gets 5 minute or hourly bars.
+
+Each event's day 0 is measured from the previous close, in the `intraday_reactions` table and `data/intraday_reactions.csv`:
+
+* the gap at the open
+* the move after 15 and 60 minutes, and each as a share of the full day
+* the last premarket trade
+* for after close news, the after hours move
+* the close
+
+The 15 minute number needs 1 or 5 minute bars. Hourly bars only give the first hour. A share over 100% means the stock was further along at that point than at the close, so the move partly reversed.
+
+**Which events have which bars.** Minute bars: the SEC probe (Nov 20), the reinstatement (Nov 23), the Shanghai report (Nov 27) and the Dec 10 executive 8-K. 5 minute bars: the China chip report (Nov 5), the board probe (Nov 9), Huang's resignation (Nov 12) and Q3 results (day 0 Nov 18). Hourly only: the 22 earlier events back to January 2025.
+
+**What November shows**
+
+| Day 0 | Event | Bars | Gap | After 15 min | After 60 min | Close |
+|---|---|---|---|---|---|---|
+| Nov 05 | China chip report | 5m | -2.1% | -4.1% | -6.9% | -9.3% |
+| Nov 09 | Board probe | 5m | -7.9% | -5.6% | -4.0% | -4.3% |
+| Nov 12 | Huang resigns | 5m | -14.1% | -8.0% | -5.1% | -4.5% |
+| Nov 18 | Q3 results (after close Nov 17) | 5m | +2.4% | -0.6% | -1.1% | -2.9% |
+| Nov 20 | SEC probe | 1m | -1.7% | -4.4% | -5.0% | -13.8% |
+| Nov 23 | Huang reinstated | 1m | +32.8% | +28.3% | +35.1% | +31.3% |
+
+The governance news was priced at once, then partly reversed. The board probe and the resignation hit hardest at the open: NVDA was 13% down in premarket before the resignation, and it won back two thirds of the gap within an hour. The reinstatement came out before the open, and the jump happened in premarket: about +8% at 8:54 AM, then +23% three minutes later and +33% by the open. The stock then held there. The China report and the SEC probe worked the other way: small gaps, then selling all day. The SEC probe day ended -13.8% after being only -5% at 10:30. The Q3 results gained 3.9% after hours and opened up 2.4%, then turned into a 2.9% loss.
+
+![NVDA intraday paths on recent event days](charts/intraday_reactions.png)
 
 ## The chip sector: did NVIDIA's selloff spread?
 

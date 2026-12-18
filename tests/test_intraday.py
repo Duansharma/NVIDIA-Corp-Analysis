@@ -162,3 +162,16 @@ def test_probe_records_errors_as_zero_bars(monkeypatch):
     res = {(r["interval"], r["days_back"]): r for r in I.probe("NVDA", fetch=fake, today=date(2026, 12, 18))}
     assert res[("1m", 28)]["bars"] == 2 and res[("1m", 35)]["bars"] == 0
     assert "not available" in res[("1m", 35)]["note"]
+
+
+def test_an_8k_on_a_logged_event_day_is_one_event():
+    days = pd.DatetimeIndex([WED, THU, FRI, MON])
+    ev = pd.DataFrame(
+        {
+            "date": [FRI, FRI, MON],
+            "label": ["8-K: Earnings results", "Results", "8-K: Other event"],
+            "after_close": [False] * 3,
+        }
+    )
+    w = I.event_windows(ev, days)
+    assert w["label"].tolist() == ["Results", "8-K: Other event"]

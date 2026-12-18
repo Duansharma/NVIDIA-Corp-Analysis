@@ -151,7 +151,12 @@ def event_windows(events: pd.DataFrame, trading_days: pd.DatetimeIndex) -> pd.Da
                 "day1": nxt,
             }
         )
-    return pd.DataFrame(rows).drop_duplicates(["event_date", "label"]).reset_index(drop=True)
+    out = pd.DataFrame(rows).drop_duplicates(["event_date", "label"])
+    # an 8-K on the same day 0 as a logged event is the same news: keep the event log's label
+    filing = out["label"].astype(str).str.startswith("8-K")
+    logged = set(out.loc[~filing, "day0"])
+    out = out[~(filing & out["day0"].isin(logged))]
+    return out.drop_duplicates("day0").reset_index(drop=True)
 
 
 def price_at(bars: pd.DataFrame, session: pd.Timestamp, hhmm: tuple[int, int]) -> float:
@@ -287,7 +292,7 @@ def plot(rx: pd.DataFrame, bars: pd.DataFrame, out: Path, symbol: str, n: int = 
     b = bars.copy()
     b["ts"] = pd.to_datetime(b["ts"])
     b["session_date"] = pd.to_datetime(b["session_date"])
-    fig, ax = plt.subplots(figsize=(11, 5.2))
+    fig, ax = plt.subplots(figsize=(13, 5.2))
     palette = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
     for color, r in zip(palette, recent.itertuples(), strict=False):
         d = b[(b["session_date"] == r.day0) & (b["interval"] == r.interval)]
@@ -318,7 +323,7 @@ def plot(rx: pd.DataFrame, bars: pd.DataFrame, out: Path, symbol: str, n: int = 
     ax.set_xlim(4, 20)
     ax.set_ylabel("% from the previous close")
     ax.set_title(f"{symbol} on day 0 of recent events, premarket to after hours (shaded)")
-    ax.legend(fontsize=8, frameon=False, loc="best")
+    ax.legend(fontsize=8, frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1))
     ax.grid(alpha=0.2)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
@@ -345,12 +350,14 @@ def run(cfg, today: date | None = None, fetch=None) -> pd.DataFrame:
     prices = warehouse.read("prices", "ticker = ?", [cfg.symbol])
     daily = None if prices.empty else prices.assign(date=pd.to_datetime(prices["date"])).set_index("date")["close"]
     rx = reactions(windows, bars, daily)
-    warehouse.replace("intraday_reactions", rx.round(4) if len(rx) else rx, cfg.symbol)
+    num = rx.select_dtypes("number").columns
+    rx[num] = rx[num].round(4)
+    warehouse.replace("intraday_reactions", rx, cfg.symbol)
     if rx.empty:
         print(f"{cfg.symbol}: no intraday bars for any event yet")
         return rx
     cfg.ensure_dirs()
-    rx.round(3).to_csv(cfg.path("intraday_reactions.csv"), index=False)
+    rx.to_csv(cfg.path("intraday_reactions.csv"), index=False)
     plot(rx, bars, cfg.chart("intraday_reactions.png"), cfg.symbol)
     counts = rx["interval"].value_counts().to_dict()
     print(f"{cfg.symbol}: intraday reactions for {len(rx)} events ({counts}), {len(bars)} bars stored")
