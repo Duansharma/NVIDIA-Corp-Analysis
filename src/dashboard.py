@@ -1006,6 +1006,8 @@ a {{ color: inherit; }}
   section {{ padding: 12px 10px; }}
   .chart {{ height: 320px; }}
   .tile .value {{ font-size: 21px; }}
+  .tiles {{ grid-template-columns: repeat(2, 1fr); gap: 8px; }}
+  .tile {{ padding: 8px 10px; }}
 }}
 </style>
 </head>
