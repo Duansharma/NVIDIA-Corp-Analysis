@@ -48,6 +48,17 @@ A caveat on reading the longer windows: November's events overlap, so a [0,3] or
 
 A GitHub Actions workflow (`.github/workflows/daily.yml`) runs the pipeline every weekday after the market closes and commits the updated data. The paths above are NVDA's; other tickers write the same files to their own folders (see below).
 
+## The dashboard
+
+`src/dashboard.py` builds the live page from the warehouse after every daily run. For each ticker it has the price with events marked, the event study, the comparison with the sector, market and peers, monthly stats, volatility regimes, next month's volatility forecast against what happened, drawdowns, earnings reactions, intraday paths around recent events, and the unexplained big moves with a suggested headline for each. The chip sector section is shared by every ticker.
+
+Range buttons (3M, 6M, 1Y, YTD, All) trim every time chart and the dated tables to the same window. The sector section is a fixed month, so it doesn't change. The page has a dark mode and a narrow layout for phones.
+
+The page used to be one 5.6 MB file with plotly.js and every ticker's data inside it. Now it is a 16 KB page: plotly.js comes from a pinned CDN with a subresource integrity hash, so a changed file is refused by the browser, and each ticker's data is a JSON file in `site/data/` loaded when you pick the ticker (about 940 KB for all seven, 180 KB for NVDA). A test checks that the hash matches the plotly.js bundled with the Python package, so the pinned version can't drift.
+
+    python src/dashboard.py             # site/index.html plus site/data/*.json
+    python src/dashboard.py --offline   # one self contained site/index.html, works without a network
+
 ## Configuration: any ticker
 
 Everything about a stock lives in `config.yaml`: its SEC CIK, sector benchmark, peers, events file and output folders, plus the shared benchmarks (SPY for beta, SMH and QQQ for the event study), history windows and every threshold. No script hard codes a ticker.

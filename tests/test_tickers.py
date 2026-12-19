@@ -172,7 +172,43 @@ def test_dashboard_builds_for_every_ticker_with_data(world):
     assert '<option value="NVDA">' in page and '<option value="AMD">' in page
     for key in ["price", "events", "comparison", "monthly", "regimes", "drawdowns", "earnings"]:
         assert f'id="chart-{key}"' in page
-    data = _json.loads(page.split("const DATA = ", 1)[1].split(";\nconst PALETTE", 1)[0])
-    assert set(data) == {"NVDA", "AMD"}  # AVGO has no data in this run
-    assert data["NVDA"]["tiles"][0]["label"] == "Last close"
+    # the page stays small: plotly.js comes from the pinned CDN and the data from per ticker files
+    assert dashboard.PLOTLY_CDN in page and dashboard.PLOTLY_SRI in page
+    assert "window.INLINE_DATA = null;" in page
+    assert out.stat().st_size < 100_000
+    files = {f.name for f in (world / "site" / "data").glob("*.json")}
+    assert files == {"NVDA.json", "AMD.json", "shared.json"}  # AVGO has no data in this run
+    nvda = _json.loads((world / "site" / "data" / "NVDA.json").read_text())
+    assert nvda["tiles"][0]["label"] == "Last close"
+    assert nvda["last_date"]
     assert (world / "site" / ".nojekyll").exists()
+
+
+def test_dashboard_offline_build_inlines_everything(world):
+    import json as _json
+
+    import dashboard
+
+    assert pipeline.daily(config.get("NVDA")) == "pass"
+    page = dashboard.build(world / "offline", offline=True).read_text()
+    assert dashboard.PLOTLY_CDN not in page
+    inline = _json.loads(page.split("window.INLINE_DATA = ", 1)[1].split(";\n", 1)[0])
+    assert {"NVDA", "shared"} <= set(inline)
+    assert not (world / "offline" / "data").exists()
+
+
+def test_cdn_plotly_matches_the_python_bundle():
+    """The SRI hash was taken from the npm file of this version; the Python package must ship the same
+    plotly.js, or the online and offline pages would differ."""
+    import base64
+    import hashlib
+
+    from plotly.offline import get_plotlyjs
+
+    import dashboard
+
+    assert get_plotlyjs().startswith(f"/**\n* plotly.js v{dashboard.PLOTLY_VERSION}") or (
+        f"v{dashboard.PLOTLY_VERSION}" in get_plotlyjs()[:200]
+    )
+    digest = base64.b64encode(hashlib.sha384(get_plotlyjs().encode()).digest()).decode()
+    assert f"sha384-{digest}" == dashboard.PLOTLY_SRI
