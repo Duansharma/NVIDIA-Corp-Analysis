@@ -103,7 +103,9 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           failed=$(jq -r '.results[] | select(.status == "fail" or .status == "error") | "* \(.unique_id): \(.status) \(.failures // "")"' dbt/target/run_results.json 2>/dev/null || echo "* see the run log")
-          body="$(printf 'dbt build failed in [%s run](%s), so nothing from this run was saved.\n\n%s\n' "${{ github.workflow }}" "$RUN_URL" "$failed")"
+          rows=$(DBT_DUCKDB_PATH=${{ github.workspace }}/dbt/target/nvda.duckdb python dbt/show_failures.py 2>&1 | head -60)
+          echo "$rows"
+          body="$(printf 'dbt build failed in [%s run](%s), so nothing from this run was saved.\n\n%s\n\nRows that failed:\n\n%s\n' "${{ github.workflow }}" "$RUN_URL" "$failed" "$rows")"
           gh label create dbt --color 5319E7 --description "dbt build or tests failed" --force
           existing=$(gh issue list --label dbt --state open --json number --jq '.[0].number')
           if [ -n "$existing" ]; then gh issue comment "$existing" --body "$body"
