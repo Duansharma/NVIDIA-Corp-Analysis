@@ -8,7 +8,7 @@ duckdb>=1.1
 exchange_calendars>=4.5
 pyyaml>=6.0
 scipy>=1.10
-plotly>=5.20
+plotly==7.2.0  # bundles plotly.js 4.1.1, the version the dashboard pins on the CDN with an SRI hash
 dbt-duckdb>=1.9
 arch>=7
 scikit-learn>=1.4

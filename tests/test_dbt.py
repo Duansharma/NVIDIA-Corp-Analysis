@@ -56,13 +56,15 @@ def test_dividend_readjustment_of_a_monthly_ticker_passes(tmp_path):
     """The daily run refreshes AVGO's closes as NVDA's peer, but AVGO's own drawdowns only monthly.
     After an ex-dividend day Yahoo scales every old adjusted close by the same factor, which broke
     the daily build from 2026-12-22. Depths and dates still match, so the build must pass."""
-    import pandas as pd
+    import duckdb
 
     warehouse = tmp_path / "warehouse"
     shutil.copytree(ROOT / "data" / "warehouse", warehouse)
-    closes = pd.read_parquet(warehouse / "market_closes.parquet")
-    avgo = closes["ticker"] == "AVGO"
-    closes.loc[avgo, "close"] = closes.loc[avgo, "close"] * 0.9985
-    closes.to_parquet(warehouse / "market_closes.parquet", index=False)
+    f = (warehouse / "market_closes.parquet").as_posix()
+    duckdb.execute(
+        f"copy (select * replace (case when ticker = 'AVGO' then close * 0.9985 else close end as close) "
+        f"from read_parquet('{f}')) to '{f}.new' (format parquet)"
+    )
+    os.replace(f + ".new", f)
     r = _build(tmp_path, warehouse)
     assert r.returncode == 0, r.stdout[-3000:]
